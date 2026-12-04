@@ -1,6 +1,6 @@
 # Arbre Généalogique Familial
 
-**Version 1.2.2**
+**Version 1.2.3**
 
 Application web professionnelle et interactive pour visualiser et gérer un arbre généalogique ascendant avec une interface moderne. Accès sécurisé par rôles (administrateur / visiteur).
 
@@ -243,6 +243,7 @@ Facultatif : l'application n'a besoin ni de Node.js ni d'étape de compilation.
 
 ## Historique des versions
 
+- **v1.2.3** - Qualité du code PHP (remarques SonarQube, comportement inchangé) ; le numéro d'un document ajouté est correctement renvoyé
 - **v1.2.2** - Correction importante : la restauration GEDCOM vidait la base sans rien importer ; restauration JSON réparée (dates à zéro) ; qualité du code de sauvegarde
 - **v1.2.1** - Corrections de sécurité et de fiabilité signalées par SonarQube et ESLint, sauvegarde et restauration (`api-backup.php`) incluses dans le dépôt, contenu de la sauvegarde mieux indiqué, libellés des formulaires, halo sur le résultat du convertisseur
 - **v1.2.0** - Documents et photos accessibles uniquement après connexion, règle de confidentialité unique, plus de fichiers orphelins ni de perte des documents partagés, correction du plantage de l'arbre quand les données arrivent avant le menu
