@@ -14,10 +14,23 @@ const EXTENSIONS_PAR_FORMAT = ['sql' => 'sql', 'json' => 'json', 'csv' => 'csv',
 // Les noms de tables entrent dans les requêtes : seuls ceux-ci sont acceptés
 const TABLES_AUTORISEES = ['membres', 'mariages', 'relations', 'documents', 'document_members', 'liens_verification'];
 
+const SQL_SANS_CLES_ETRANGERES = "SET FOREIGN_KEY_CHECKS=0";
+const SQL_AVEC_CLES_ETRANGERES = "SET FOREIGN_KEY_CHECKS=1";
+const GEDCOM_LIGNE_DATE = "2 DATE ";
+const GEDCOM_ID_INDIVIDU = '/@(I\d+)@/';
+const MESSAGE_FORMAT_INCONNU = 'Format non supporté';
+
+// Erreur propre à la sauvegarde et à la restauration
+class BackupException extends Exception {}
+
 function tablesAutorisees(mixed $tables): bool {
-    if (!is_array($tables)) return false;
+    if (!is_array($tables)) {
+        return false;
+    }
     foreach ($tables as $table) {
-        if (!in_array($table, TABLES_AUTORISEES, true)) return false;
+        if (!in_array($table, TABLES_AUTORISEES, true)) {
+            return false;
+        }
     }
     return true;
 }
@@ -116,7 +129,7 @@ function createBackup() {
     $format = $_POST['format'] ?? 'sql';
 
     if (!is_string($format) || !isset(EXTENSIONS_PAR_FORMAT[$format])) {
-        echo json_encode(['success' => false, 'message' => 'Format non supporté']);
+        echo json_encode(['success' => false, 'message' => MESSAGE_FORMAT_INCONNU]);
         return;
     }
 
@@ -150,8 +163,10 @@ function createBackup() {
             case 'gedcom':
                 createGEDCOMBackup($filepath);
                 break;
+            default:
+                throw new BackupException(MESSAGE_FORMAT_INCONNU);
         }
-        
+
         echo json_encode([
             'success' => true,
             'filename' => $filename,
@@ -226,8 +241,8 @@ function createCSVBackup(string $filepath, array $tables) {
     $zip = new ZipArchive();
     $zipPath = str_replace('.csv', '.zip', $filepath);
     
-    if ($zip->open($zipPath, ZipArchive::CREATE) !== TRUE) {
-        throw new Exception("Impossible de créer le fichier ZIP");
+    if ($zip->open($zipPath, ZipArchive::CREATE) !== true) {
+        throw new BackupException("Impossible de créer le fichier ZIP");
     }
     
     foreach ($tables as $table) {
@@ -373,8 +388,12 @@ function createGEDCOMBackup(string $filepath) {
 
     foreach ($mariages as $mariage) {
         $famId = 'F' . $mariage['id'];
-        if ($mariage['epoux_id']) $personFams[$mariage['epoux_id']][] = $famId;
-        if ($mariage['epouse_id']) $personFams[$mariage['epouse_id']][] = $famId;
+        if ($mariage['epoux_id']) {
+            $personFams[$mariage['epoux_id']][] = $famId;
+        }
+        if ($mariage['epouse_id']) {
+            $personFams[$mariage['epouse_id']][] = $famId;
+        }
         foreach ($mariageEnfants[$mariage['id']] as $enfantId) {
             $personFamc[$enfantId] = $famId;
         }
@@ -399,8 +418,12 @@ function createGEDCOMBackup(string $filepath) {
             $prenom = $membre['prenom'] ?: '';
             $nom = $membre['nom'] ?: '';
             $gedcom .= "1 NAME {$prenom} /{$nom}/\n";
-            if ($nom) $gedcom .= "2 SURN {$nom}\n";
-            if ($prenom) $gedcom .= "2 GIVN {$prenom}\n";
+            if ($nom) {
+                $gedcom .= "2 SURN {$nom}\n";
+            }
+            if ($prenom) {
+                $gedcom .= "2 GIVN {$prenom}\n";
+            }
         }
 
         if ($membre['sex'] && $membre['sex'] !== 'U') {
@@ -409,17 +432,27 @@ function createGEDCOMBackup(string $filepath) {
 
         if ($membre['date_naissance'] || $membre['lieu_naissance']) {
             $gedcom .= "1 BIRT\n";
-            if ($membre['lieu_naissance']) $gedcom .= "2 PLAC {$membre['lieu_naissance']}\n";
-            if ($membre['date_naissance']) $gedcom .= "2 DATE " . formatGedcomDate($membre['date_naissance']) . "\n";
+            if ($membre['lieu_naissance']) {
+                $gedcom .= "2 PLAC {$membre['lieu_naissance']}\n";
+            }
+            if ($membre['date_naissance']) {
+                $gedcom .= GEDCOM_LIGNE_DATE . formatGedcomDate($membre['date_naissance']) . "\n";
+            }
         }
 
         if ($membre['date_deces'] || $membre['lieu_deces']) {
             $gedcom .= "1 DEAT\n";
-            if ($membre['lieu_deces']) $gedcom .= "2 PLAC {$membre['lieu_deces']}\n";
-            if ($membre['date_deces']) $gedcom .= "2 DATE " . formatGedcomDate($membre['date_deces']) . "\n";
+            if ($membre['lieu_deces']) {
+                $gedcom .= "2 PLAC {$membre['lieu_deces']}\n";
+            }
+            if ($membre['date_deces']) {
+                $gedcom .= GEDCOM_LIGNE_DATE . formatGedcomDate($membre['date_deces']) . "\n";
+            }
         }
 
-        if ($membre['occupation']) $gedcom .= "1 OCCU {$membre['occupation']}\n";
+        if ($membre['occupation']) {
+            $gedcom .= "1 OCCU {$membre['occupation']}\n";
+        }
 
         if ($membre['notes']) {
             $notes = str_replace(["\r\n", "\n", "\r"], " ", trim($membre['notes']));
@@ -442,18 +475,26 @@ function createGEDCOMBackup(string $filepath) {
         $famId = 'F' . $mariage['id'];
         $gedcom .= "0 @{$famId}@ FAM\n";
 
-        if ($mariage['epoux_id']) $gedcom .= "1 HUSB @I{$mariage['epoux_id']}@\n";
-        if ($mariage['epouse_id']) $gedcom .= "1 WIFE @I{$mariage['epouse_id']}@\n";
+        if ($mariage['epoux_id']) {
+            $gedcom .= "1 HUSB @I{$mariage['epoux_id']}@\n";
+        }
+        if ($mariage['epouse_id']) {
+            $gedcom .= "1 WIFE @I{$mariage['epouse_id']}@\n";
+        }
 
         if ($mariage['date_mariage'] || $mariage['lieu_mariage']) {
             $gedcom .= "1 MARR\n";
-            if ($mariage['lieu_mariage']) $gedcom .= "2 PLAC {$mariage['lieu_mariage']}\n";
-            if ($mariage['date_mariage']) $gedcom .= "2 DATE " . formatGedcomDate($mariage['date_mariage']) . "\n";
+            if ($mariage['lieu_mariage']) {
+                $gedcom .= "2 PLAC {$mariage['lieu_mariage']}\n";
+            }
+            if ($mariage['date_mariage']) {
+                $gedcom .= GEDCOM_LIGNE_DATE . formatGedcomDate($mariage['date_mariage']) . "\n";
+            }
         }
 
         if ($mariage['date_fin'] && $mariage['type_fin'] === 'divorce') {
             $gedcom .= "1 DIV\n";
-            $gedcom .= "2 DATE " . formatGedcomDate($mariage['date_fin']) . "\n";
+            $gedcom .= GEDCOM_LIGNE_DATE . formatGedcomDate($mariage['date_fin']) . "\n";
         }
 
         if ($mariage['notes']) {
@@ -483,7 +524,9 @@ function createGEDCOMBackup(string $filepath) {
 }
 
 function formatGedcomDate(?string $date) {
-    if (empty($date)) return '';
+    if (empty($date)) {
+        return '';
+    }
     
     // Convertir la date MySQL (YYYY-MM-DD) en format GEDCOM (DD MMM YYYY)
     $months = [
@@ -530,9 +573,9 @@ function restoreBackup() {
                 restoreGEDCOMBackup($content);
                 break;
             default:
-                throw new Exception("Format non supporté");
+                throw new BackupException(MESSAGE_FORMAT_INCONNU);
         }
-        
+
         echo json_encode(['success' => true]);
     } catch (Exception $e) {
         echo json_encode(['success' => false, 'message' => $e->getMessage()]);
@@ -543,9 +586,9 @@ function restoreBackup() {
 function restoreSQLBackup(string $content) {
     $pdo = getConnection();
 
-    $pdo->exec("SET FOREIGN_KEY_CHECKS=0");
+    $pdo->exec(SQL_SANS_CLES_ETRANGERES);
     $pdo->exec($content);
-    $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
+    $pdo->exec(SQL_AVEC_CLES_ETRANGERES);
 }
 
 // Restaurer depuis JSON
@@ -554,18 +597,18 @@ function restoreJSONBackup(string $content) {
     $data = json_decode($content, true);
     
     if (!$data) {
-        throw new Exception("JSON invalide");
+        throw new BackupException("JSON invalide");
     }
 
     // Tout vérifier avant de vider la moindre table : les noms viennent du fichier importé
     if (!is_array($data) || !tablesAutorisees(array_keys($data))) {
-        throw new Exception("Le fichier contient une table non autorisée");
+        throw new BackupException("Le fichier contient une table non autorisée");
     }
     foreach ($data as $rows) {
         foreach ((array)$rows as $row) {
             foreach (array_keys((array)$row) as $colonne) {
-                if (!preg_match('/^[A-Za-z0-9_]+$/D', (string)$colonne)) {
-                    throw new Exception("Le fichier contient un nom de colonne non valide");
+                if (!preg_match('/^\w+$/D', (string)$colonne)) {
+                    throw new BackupException("Le fichier contient un nom de colonne non valide");
                 }
             }
         }
@@ -574,7 +617,7 @@ function restoreJSONBackup(string $content) {
     $pdo->beginTransaction();
 
     try {
-        $pdo->exec("SET FOREIGN_KEY_CHECKS=0");
+        $pdo->exec(SQL_SANS_CLES_ETRANGERES);
         foreach ($data as $table => $rows) {
             // Vider la table
             $pdo->exec("DELETE FROM `$table`");
@@ -591,11 +634,11 @@ function restoreJSONBackup(string $content) {
                 }
             }
         }
-        
-        $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
+
+        $pdo->exec(SQL_AVEC_CLES_ETRANGERES);
         $pdo->commit();
     } catch (Exception $e) {
-        $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
+        $pdo->exec(SQL_AVEC_CLES_ETRANGERES);
         $pdo->rollBack();
         throw $e;
     }
@@ -614,7 +657,9 @@ function restoreGEDCOMBackup(string $content) {
     
     foreach ($lines as $line) {
         $line = trim($line);
-        if (empty($line)) continue;
+        if (empty($line)) {
+            continue;
+        }
         
         $parts = explode(' ', $line, 3);
         $level = (int)$parts[0];
@@ -623,7 +668,7 @@ function restoreGEDCOMBackup(string $content) {
         
         // Nouveau record
         if ($level === 0) {
-            if (preg_match('/@(I\d+)@/', $tag, $matches)) {
+            if (preg_match(GEDCOM_ID_INDIVIDU, $tag, $matches)) {
                 $currentType = 'INDI';
                 $currentRecord = ['id' => $matches[1], 'data' => []];
             } elseif (preg_match('/@(F\d+)@/', $tag, $matches)) {
@@ -655,7 +700,7 @@ function restoreGEDCOMBackup(string $content) {
                 $families[] = $currentRecord;
             }
             $currentRecord = null;
-        } else if ($currentRecord) {
+        } elseif ($currentRecord) {
             $currentRecord['complete'] = true;
         }
     }
@@ -664,7 +709,7 @@ function restoreGEDCOMBackup(string $content) {
     $pdo->beginTransaction();
     
     try {
-        $pdo->exec("SET FOREIGN_KEY_CHECKS=0");
+        $pdo->exec(SQL_SANS_CLES_ETRANGERES);
         // Vider les tables
         $pdo->exec("DELETE FROM relations");
         $pdo->exec("DELETE FROM mariages");
@@ -677,7 +722,7 @@ function restoreGEDCOMBackup(string $content) {
             $gedcomId = $indi['id'];
             
             $stmt = $pdo->prepare("
-                INSERT INTO membres (prenom, nom, sex, date_naissance, lieu_naissance, 
+                INSERT INTO membres (prenom, nom, sex, date_naissance, lieu_naissance,
                                     date_deces, lieu_deces, occupation, notes)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ");
@@ -708,14 +753,17 @@ function restoreGEDCOMBackup(string $content) {
             
             if ($epoux_id || $epouse_id) {
                 $stmt = $pdo->prepare("
-                    INSERT INTO mariages (epoux_id, epouse_id, date_mariage, lieu_mariage, 
+                    INSERT INTO mariages (epoux_id, epouse_id, date_mariage, lieu_mariage,
                                          date_fin, type_fin, notes)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                 ");
                 
                 $type_fin = '';
-                if (isset($data['DIV_DATE'])) $type_fin = 'divorce';
-                elseif (isset($data['ANUL_DATE'])) $type_fin = 'annulation';
+                if (isset($data['DIV_DATE'])) {
+                    $type_fin = 'divorce';
+                } elseif (isset($data['ANUL_DATE'])) {
+                    $type_fin = 'annulation';
+                }
                 
                 $date_fin = $data['DIV_DATE'] ?? $data['ANUL_DATE'] ?? null;
                 
@@ -761,10 +809,10 @@ function restoreGEDCOMBackup(string $content) {
             }
         }
         
-        $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
+        $pdo->exec(SQL_AVEC_CLES_ETRANGERES);
         $pdo->commit();
     } catch (Exception $e) {
-        $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
+        $pdo->exec(SQL_AVEC_CLES_ETRANGERES);
         $pdo->rollBack();
         throw $e;
     }
@@ -795,6 +843,9 @@ function parseIndividualLine(array &$record, string $tag, string $value) {
         case 'NOTE':
             $record['data']['NOTE'] = $value;
             break;
+        default:
+            // Balise non reprise à l'import
+            break;
     }
 }
 
@@ -802,17 +853,17 @@ function parseIndividualLine(array &$record, string $tag, string $value) {
 function parseFamilyLine(array &$record, string $tag, string $value) {
     switch ($tag) {
         case 'HUSB':
-            if (preg_match('/@(I\d+)@/', $value, $matches)) {
+            if (preg_match(GEDCOM_ID_INDIVIDU, $value, $matches)) {
                 $record['data']['HUSB'] = $matches[1];
             }
             break;
         case 'WIFE':
-            if (preg_match('/@(I\d+)@/', $value, $matches)) {
+            if (preg_match(GEDCOM_ID_INDIVIDU, $value, $matches)) {
                 $record['data']['WIFE'] = $matches[1];
             }
             break;
         case 'CHIL':
-            if (preg_match('/@(I\d+)@/', $value, $matches)) {
+            if (preg_match(GEDCOM_ID_INDIVIDU, $value, $matches)) {
                 if (!isset($record['data']['CHIL'])) {
                     $record['data']['CHIL'] = [];
                 }
@@ -830,6 +881,9 @@ function parseFamilyLine(array &$record, string $tag, string $value) {
             break;
         case 'NOTE':
             $record['data']['NOTE'] = $value;
+            break;
+        default:
+            // Balise non reprise à l'import
             break;
     }
 }
@@ -860,12 +914,17 @@ function parseSubLine(array &$record, string $tag, string $value) {
                 $record['data']['NOTE'] .= "\n" . $value;
             }
             break;
+        default:
+            // Balise non reprise à l'import
+            break;
     }
 }
 
 // Convertir une date GEDCOM en format MySQL
 function parseGedcomDateToMySQL(string $gedcomDate) {
-    if (empty($gedcomDate)) return null;
+    if (empty($gedcomDate)) {
+        return null;
+    }
     
     $months = [
         'JAN' => '01', 'FEB' => '02', 'MAR' => '03', 'APR' => '04',
@@ -934,4 +993,3 @@ function formatBytes(int $bytes, int $precision = 2) {
     $bytes /= pow(1024, $pow);
     return round($bytes, $precision) . ' ' . $units[$pow];
 }
-?>
