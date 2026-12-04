@@ -578,12 +578,14 @@ class FamilyTreeAPI {
                     'file_size' => $file['size']
                 ]);
             }
+            // À lire avant le commit : après, lastInsertId() renvoie 0
+            $documentId = $this->pdo->lastInsertId();
             $this->pdo->commit();
 
             return [
                 'success' => true,
                 'message' => 'Document ajouté avec succès',
-                'id' => $this->pdo->lastInsertId()
+                'id' => $documentId
             ];
 
         } catch (Exception $e) {
