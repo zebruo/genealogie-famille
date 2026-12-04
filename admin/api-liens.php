@@ -120,7 +120,9 @@ try {
          ORDER BY e.nom, e.prenom"
     );
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-        if (empty($row['notes']) || !hasUrl($row['notes'])) continue;
+        if (empty($row['notes']) || !hasUrl($row['notes'])) {
+            continue;
+        }
         $epoux  = trim($row['epoux_prenom']  . ' ' . $row['epoux_nom']);
         $epouse = trim($row['epouse_prenom'] . ' ' . $row['epouse_nom']);
         $results[] = ['id' => (int)$row['id'], 'champ' => 'notes',
@@ -148,7 +150,9 @@ try {
          ORDER BY m.nom, m.prenom, d.title"
     );
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-        if (empty($row['content']) || !hasUrl($row['content'])) continue;
+        if (empty($row['content']) || !hasUrl($row['content'])) {
+            continue;
+        }
         $name = trim($row['prenom'] . ' ' . $row['nom']);
         $results[] = ['id' => (int)$row['id'], 'champ' => 'content',
                       'source' => 'document', 'personne' => $name,

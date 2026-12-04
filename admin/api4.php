@@ -1,11 +1,18 @@
 <?php
+const MESSAGE_MARIAGE_MANQUANT = 'ID du mariage manquant';
+
+// Erreur propre à l'API (données refusées, élément introuvable…)
+class ApiException extends Exception {}
+// Avertissement ou erreur PHP transformé en exception
+class ErreurPhp extends ErrorException {}
+
 // Désactiver l'affichage des erreurs pour éviter de casser le JSON
 ini_set('display_errors', 0);
 error_reporting(E_ALL);
 
 // Capturer toutes les erreurs et les transformer en JSON
 set_error_handler(function(int $errno, string $errstr, string $errfile, int $errline) {
-    throw new ErrorException($errstr, 0, $errno, $errfile, $errline);
+    throw new ErreurPhp($errstr, 0, $errno, $errfile, $errline);
 });
 
 require_once 'auth.php';
@@ -95,7 +102,7 @@ class FamilyTreeAPI {
                 case 'getDetails':
                     $lieu = $_GET['lieu'] ?? '';
                     if (empty($lieu)) {
-                        throw new Exception('Lieu manquant');
+                        throw new ApiException('Lieu manquant');
                     }
                     echo json_encode(['success' => true, 'details' => $this->getDetailsLieu($lieu)]);
                     break;
@@ -163,7 +170,7 @@ class FamilyTreeAPI {
                     $ancien = $_POST['ancien_lieu'] ?? '';
                     $nouveau = $_POST['nouveau_lieu'] ?? '';
                     if (empty($ancien) || empty($nouveau)) {
-                        throw new Exception('Lieux manquants');
+                        throw new ApiException('Lieux manquants');
                     }
                     echo json_encode($this->mettreAJourLieu($ancien, $nouveau));
                     break;
@@ -172,7 +179,7 @@ class FamilyTreeAPI {
                     requireAdmin();
                     $lieu = $_POST['lieu'] ?? '';
                     if (empty($lieu)) {
-                        throw new Exception('Lieu manquant');
+                        throw new ApiException('Lieu manquant');
                     }
                     echo json_encode($this->supprimerLieu($lieu));
                     break;
@@ -207,7 +214,7 @@ class FamilyTreeAPI {
                     break;
 
                 default:
-                    throw new Exception('Action non trouvée');
+                    throw new ApiException('Action non trouvée');
             }
         } catch (Exception $e) {
             http_response_code(500);
@@ -223,7 +230,7 @@ class FamilyTreeAPI {
         $personId = $_GET['person_id'] ?? 0;
 
         if (!$personId) {
-            throw new Exception('ID de personne manquant');
+            throw new ApiException('ID de personne manquant');
         }
 
         // Bloquer l'accès aux documents des personnes confidentielles
@@ -238,7 +245,7 @@ class FamilyTreeAPI {
 
         // Récupérer les notes de la table membres
         $stmt = $this->pdo->prepare("
-            SELECT 
+            SELECT
                 'note' as type,
                 'membre' as source,
                 'Sources' as source_label,
@@ -250,7 +257,7 @@ class FamilyTreeAPI {
                 NULL as description,
                 id as original_id,
                 NULL as mariage_id
-            FROM membres 
+            FROM membres
             WHERE id = :person_id AND notes IS NOT NULL AND notes != ''
         ");
         $stmt->execute(['person_id' => $personId]);
@@ -258,18 +265,18 @@ class FamilyTreeAPI {
 
         // Récupérer les notes des mariages
         $stmt = $this->pdo->prepare("
-            SELECT 
+            SELECT
                 'note' as type,
                 CONCAT('mariage_', m.id) as source,
-                CONCAT('Mariage avec ', 
-                    CASE 
+                CONCAT('Mariage avec ',
+                    CASE
                         WHEN m.epoux_id = :person_id THEN CONCAT(e2.prenom, ' ', e2.nom)
                         ELSE CONCAT(e1.prenom, ' ', e1.nom)
                     END
                 ) as source_label,
                 m.notes as content,
-                CONCAT('Mariage avec - ', 
-                    CASE 
+                CONCAT('Mariage avec - ',
+                    CASE
                         WHEN m.epoux_id = :person_id THEN CONCAT(e2.prenom, ' ', e2.nom)
                         ELSE CONCAT(e1.prenom, ' ', e1.nom)
                     END
@@ -350,7 +357,7 @@ class FamilyTreeAPI {
 
         // Récupérer les sources de naissance
         $stmt = $this->pdo->prepare("
-            SELECT 
+            SELECT
                 'note' as type,
                 'naissance' as source,
                 'Naissance' as source_label,
@@ -362,7 +369,7 @@ class FamilyTreeAPI {
                 NULL as description,
                 id as original_id,
                 NULL as mariage_id
-            FROM membres 
+            FROM membres
             WHERE id = :person_id AND doc_naissance IS NOT NULL AND doc_naissance != ''
         ");
         $stmt->execute(['person_id' => $personId]);
@@ -370,7 +377,7 @@ class FamilyTreeAPI {
 
         // Récupérer les sources de décès
         $stmt = $this->pdo->prepare("
-            SELECT 
+            SELECT
                 'note' as type,
                 'deces' as source,
                 'Décès' as source_label,
@@ -382,7 +389,7 @@ class FamilyTreeAPI {
                 NULL as description,
                 id as original_id,
                 NULL as mariage_id
-            FROM membres 
+            FROM membres
             WHERE id = :person_id AND doc_deces IS NOT NULL AND doc_deces != ''
         ");
         $stmt->execute(['person_id' => $personId]);
@@ -413,7 +420,7 @@ class FamilyTreeAPI {
         $source = $_POST['source'] ?? '';
 
         if (!$personId || !$type || !$source) {
-            throw new Exception('Données manquantes');
+            throw new ApiException('Données manquantes');
         }
 
         // Si c'est une modification d'une note existante dans membres ou mariages
@@ -469,7 +476,7 @@ class FamilyTreeAPI {
                 ]);
             } elseif ($type === 'pdf') {
                 if (!isset($_FILES['pdf_file']) || $_FILES['pdf_file']['error'] !== UPLOAD_ERR_OK) {
-                    throw new Exception('Erreur lors de l\'upload du fichier');
+                    throw new ApiException('Erreur lors de l\'upload du fichier');
                 }
 
                 $file = $_FILES['pdf_file'];
@@ -479,12 +486,12 @@ class FamilyTreeAPI {
                 $mimeType = finfo_file($finfo, $file['tmp_name']);
                 
                 if ($mimeType !== 'application/pdf') {
-                    throw new Exception('Le fichier doit être un PDF');
+                    throw new ApiException('Le fichier doit être un PDF');
                 }
 
                 // Vérifier la taille (10 Mo max)
                 if ($file['size'] > 10 * 1024 * 1024) {
-                    throw new Exception('Le fichier ne doit pas dépasser 10 Mo');
+                    throw new ApiException('Le fichier ne doit pas dépasser 10 Mo');
                 }
 
                 // Générer un nom de fichier unique
@@ -494,7 +501,7 @@ class FamilyTreeAPI {
 
                 // Déplacer le fichier
                 if (!move_uploaded_file($file['tmp_name'], $filePath)) {
-                    throw new Exception('Erreur lors de l\'enregistrement du fichier');
+                    throw new ApiException('Erreur lors de l\'enregistrement du fichier');
                 }
 
                 $title = $_POST['title'] ?? '';
@@ -517,7 +524,7 @@ class FamilyTreeAPI {
                 ]);
             } elseif ($type === 'photo') {
                 if (!isset($_FILES['photo_file']) || $_FILES['photo_file']['error'] !== UPLOAD_ERR_OK) {
-                    throw new Exception('Erreur lors de l\'upload de la photo');
+                    throw new ApiException('Erreur lors de l\'upload de la photo');
                 }
 
                 $file = $_FILES['photo_file'];
@@ -528,12 +535,12 @@ class FamilyTreeAPI {
                 
                 $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
                 if (!in_array($mimeType, $allowedTypes)) {
-                    throw new Exception('Format de photo non supporté. Formats acceptés: JPG, PNG, GIF, WEBP');
+                    throw new ApiException('Format de photo non supporté. Formats acceptés: JPG, PNG, GIF, WEBP');
                 }
 
                 // Vérifier la taille (5 Mo max)
                 if ($file['size'] > 5 * 1024 * 1024) {
-                    throw new Exception('La photo est trop volumineuse (max 5 Mo)');
+                    throw new ApiException('La photo est trop volumineuse (max 5 Mo)');
                 }
 
                 // Créer le répertoire si nécessaire
@@ -549,7 +556,7 @@ class FamilyTreeAPI {
 
                 // Déplacer le fichier
                 if (!move_uploaded_file($file['tmp_name'], $filePath)) {
-                    throw new Exception('Erreur lors de l\'enregistrement de la photo');
+                    throw new ApiException('Erreur lors de l\'enregistrement de la photo');
                 }
 
                 $title = $_POST['title'] ?? '';
@@ -598,7 +605,7 @@ class FamilyTreeAPI {
         $setParts = [];
         foreach (array_keys($updateFields) as $key) {
             if (!in_array($key, $colonnesAutorisees, true)) {
-                throw new Exception('Champ de document non autorisé');
+                throw new ApiException('Champ de document non autorisé');
             }
             $setParts[] = "$key = :$key";
         }
@@ -618,7 +625,7 @@ class FamilyTreeAPI {
         $source = $_POST['source'] ?? '';
 
         if (!$type || !$source) {
-            throw new Exception('Données manquantes');
+            throw new ApiException('Données manquantes');
         }
 
         // Si c'est une note dans membres ou mariages (ID temporaire)
@@ -626,7 +633,7 @@ class FamilyTreeAPI {
             $personId = $_POST['person_id'] ?? 0;
             // Pour les documents temporaires, person_id est obligatoire
             if (!$personId) {
-                throw new Exception('ID de personne manquant pour document temporaire');
+                throw new ApiException('ID de personne manquant pour document temporaire');
             }
             
             if ($source === 'membre' && $type === 'note') {
@@ -680,7 +687,7 @@ class FamilyTreeAPI {
                     'message' => 'Note du mariage mise à jour'
                 ];
             } else {
-                throw new Exception("Type de source non géré pour document temporaire: $source");
+                throw new ApiException("Type de source non géré pour document temporaire: $source");
             }
         }
 
@@ -691,7 +698,7 @@ class FamilyTreeAPI {
         $doc = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$doc) {
-            throw new Exception('Document introuvable');
+            throw new ApiException('Document introuvable');
         }
 
         $personId = $doc['person_id'];
@@ -722,12 +729,12 @@ class FamilyTreeAPI {
                     $mimeType = finfo_file($finfo, $file['tmp_name']);
                     
                     if ($mimeType !== 'application/pdf') {
-                        throw new Exception('Le fichier doit être un PDF');
+                        throw new ApiException('Le fichier doit être un PDF');
                     }
 
                     // Vérifier la taille
                     if ($file['size'] > 10 * 1024 * 1024) {
-                        throw new Exception('Le fichier ne doit pas dépasser 10 Mo');
+                        throw new ApiException('Le fichier ne doit pas dépasser 10 Mo');
                     }
 
                     // Générer un nouveau nom de fichier
@@ -737,7 +744,7 @@ class FamilyTreeAPI {
 
                     // Déplacer le fichier
                     if (!move_uploaded_file($file['tmp_name'], $filePath)) {
-                        throw new Exception('Erreur lors de l\'enregistrement du fichier');
+                        throw new ApiException('Erreur lors de l\'enregistrement du fichier');
                     }
 
                     // Supprimer l'ancien fichier
@@ -768,12 +775,12 @@ class FamilyTreeAPI {
                     
                     $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
                     if (!in_array($mimeType, $allowedTypes)) {
-                        throw new Exception('Format de photo non supporté');
+                        throw new ApiException('Format de photo non supporté');
                     }
 
                     // Vérifier la taille
                     if ($file['size'] > 5 * 1024 * 1024) {
-                        throw new Exception('La photo ne doit pas dépasser 5 Mo');
+                        throw new ApiException('La photo ne doit pas dépasser 5 Mo');
                     }
 
                     // Créer le répertoire si nécessaire
@@ -789,7 +796,7 @@ class FamilyTreeAPI {
 
                     // Déplacer le fichier
                     if (!move_uploaded_file($file['tmp_name'], $filePath)) {
-                        throw new Exception('Erreur lors de l\'enregistrement de la photo');
+                        throw new ApiException('Erreur lors de l\'enregistrement de la photo');
                     }
 
                     // Supprimer l'ancienne photo
@@ -828,7 +835,7 @@ class FamilyTreeAPI {
         $documentId = $_POST['document_id'] ?? '';
 
         if (!$documentId) {
-            throw new Exception('ID du document manquant');
+            throw new ApiException('ID du document manquant');
         }
 
         // Si c'est une note dans membres ou mariages
@@ -846,7 +853,7 @@ class FamilyTreeAPI {
             }
         } elseif (strpos($documentId, 'temp_mariage_') === 0) {
             // Extraire l'ID du mariage
-            preg_match('/temp_mariage_\d+_(\d+)/', $documentId, $matches); 
+            preg_match('/temp_mariage_\d+_(\d+)/', $documentId, $matches);
             if (isset($matches[1])) {
                 $stmt = $this->pdo->prepare("UPDATE mariages SET notes = NULL WHERE id = :id");
                 $stmt->execute(['id' => $matches[1]]);
@@ -868,7 +875,7 @@ class FamilyTreeAPI {
             $doc = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$doc) {
-                throw new Exception('Document non trouvé dans la base de données');
+                throw new ApiException('Document non trouvé dans la base de données');
             }
 
             // Si c'est un PDF ou une photo, supprimer le fichier physique
@@ -888,7 +895,7 @@ class FamilyTreeAPI {
             $result = $stmt->execute(['id' => $documentId]);
 
             if (!$result) {
-                throw new Exception('Erreur lors de la suppression de l\'enregistrement');
+                throw new ApiException('Erreur lors de la suppression de l\'enregistrement');
             }
 
             $this->pdo->commit();
@@ -914,7 +921,7 @@ class FamilyTreeAPI {
         try {
             // Récupérer d'abord tous les membres
             $stmt = $this->pdo->query("
-                SELECT * FROM membres 
+                SELECT * FROM membres
                 ORDER BY nom, prenom
             ");
             
@@ -926,7 +933,7 @@ class FamilyTreeAPI {
             
             // Récupérer toutes les relations
             $stmt = $this->pdo->query("
-                SELECT 
+                SELECT
                     r.*,
                     m2.date_naissance as enfant_date_naissance,
                     m2.nom as enfant_nom,
@@ -995,13 +1002,13 @@ class FamilyTreeAPI {
             
         } catch (PDOException $e) {
             error_log("Erreur SQL getMembres: " . $e->getMessage());
-            throw new Exception("Erreur lors de la récupération des membres: " . $e->getMessage());
+            throw new ApiException("Erreur lors de la récupération des membres: " . $e->getMessage());
         }
     }
 
     private function getRelations() {
         $stmt = $this->pdo->query("
-            SELECT r.*, 
+            SELECT r.*,
                    p.prenom as parent_prenom, p.nom as parent_nom,
                    e.prenom as enfant_prenom, e.nom as enfant_nom
             FROM relations r
@@ -1022,7 +1029,7 @@ class FamilyTreeAPI {
         $data = $_POST;
         
         if (empty($data['lastName']) || empty($data['firstName'])) {
-            throw new Exception('Nom et prénom requis');
+            throw new ApiException('Nom et prénom requis');
         }
 
         $this->pdo->beginTransaction();
@@ -1030,9 +1037,9 @@ class FamilyTreeAPI {
         try {
             $memberId = $data['memberId'] ?? null;
             
-            $stmt = $memberId ? 
+            $stmt = $memberId ?
                 $this->pdo->prepare("
-                    UPDATE membres SET 
+                    UPDATE membres SET
                         nom = :nom, prenom = :prenom, surnom = :surnom, sex = :sex,
                         date_naissance = :date_naissance, lieu_naissance = :lieu_naissance,
                         date_deces = :date_deces, lieu_deces = :lieu_deces,
@@ -1040,7 +1047,7 @@ class FamilyTreeAPI {
                     WHERE id = :id
                 ") :
                 $this->pdo->prepare("
-                    INSERT INTO membres (nom, prenom, surnom, sex, date_naissance, lieu_naissance, 
+                    INSERT INTO membres (nom, prenom, surnom, sex, date_naissance, lieu_naissance,
                                        date_deces, lieu_deces, notes)
                     VALUES (:nom, :prenom, :surnom, :sex, :date_naissance, :lieu_naissance,
                            :date_deces, :lieu_deces, :notes)
@@ -1084,7 +1091,7 @@ class FamilyTreeAPI {
         $data = $_POST;
         
         if (empty($data['parentId']) || empty($data['childId'])) {
-            throw new Exception('Données de relation manquantes');
+            throw new ApiException('Données de relation manquantes');
         }
 
         $stmt = $this->pdo->prepare("
@@ -1110,7 +1117,7 @@ class FamilyTreeAPI {
         $memberId = $_POST['memberId'] ?? null;
         
         if (!$memberId) {
-            throw new Exception('ID membre manquant');
+            throw new ApiException('ID membre manquant');
         }
 
         $this->pdo->beginTransaction();
@@ -1148,7 +1155,7 @@ class FamilyTreeAPI {
         $relationId = $_POST['relationId'] ?? null;
         
         if (!$relationId) {
-            throw new Exception('ID relation manquant');
+            throw new ApiException('ID relation manquant');
         }
 
         $stmt = $this->pdo->prepare("DELETE FROM relations WHERE id = :id");
@@ -1169,7 +1176,7 @@ class FamilyTreeAPI {
         $epouseId = $_POST['epouse_id'] ?? null;
 
         if (!$epouxId || !$epouseId) {
-            throw new Exception('IDs des conjoints manquants');
+            throw new ApiException('IDs des conjoints manquants');
         }
 
         $mariageId = $this->mariageManager->ajouterMariage(
@@ -1193,15 +1200,25 @@ class FamilyTreeAPI {
         $mariageId = $_POST['mariage_id'] ?? null;
 
         if (!$mariageId) {
-            throw new Exception('ID du mariage manquant');
+            throw new ApiException(MESSAGE_MARIAGE_MANQUANT);
         }
 
         $data = [];
-        if (isset($_POST['date_mariage'])) $data['date_mariage'] = $_POST['date_mariage'];
-        if (isset($_POST['lieu_mariage'])) $data['lieu_mariage'] = $_POST['lieu_mariage'];
-        if (isset($_POST['date_fin'])) $data['date_fin'] = $_POST['date_fin'];
-        if (isset($_POST['type_fin'])) $data['type_fin'] = $_POST['type_fin'];
-        if (isset($_POST['notes'])) $data['notes'] = $_POST['notes'];
+        if (isset($_POST['date_mariage'])) {
+            $data['date_mariage'] = $_POST['date_mariage'];
+        }
+        if (isset($_POST['lieu_mariage'])) {
+            $data['lieu_mariage'] = $_POST['lieu_mariage'];
+        }
+        if (isset($_POST['date_fin'])) {
+            $data['date_fin'] = $_POST['date_fin'];
+        }
+        if (isset($_POST['type_fin'])) {
+            $data['type_fin'] = $_POST['type_fin'];
+        }
+        if (isset($_POST['notes'])) {
+            $data['notes'] = $_POST['notes'];
+        }
 
         $result = $this->mariageManager->modifierMariage($mariageId, $data);
         
@@ -1216,7 +1233,7 @@ class FamilyTreeAPI {
         $mariageId = $_POST['mariage_id'] ?? null;
 
         if (!$mariageId) {
-            throw new Exception('ID du mariage manquant');
+            throw new ApiException(MESSAGE_MARIAGE_MANQUANT);
         }
 
         $result = $this->mariageManager->supprimerMariage($mariageId);
@@ -1232,7 +1249,7 @@ class FamilyTreeAPI {
         $personneId = $_GET['personne_id'] ?? null;
 
         if (!$personneId) {
-            throw new Exception('ID de la personne manquant');
+            throw new ApiException('ID de la personne manquant');
         }
 
         $mariages = $this->mariageManager->getMariagesPersonne($personneId);
@@ -1264,7 +1281,7 @@ class FamilyTreeAPI {
         $mariageId = $_GET['mariage_id'] ?? null;
 
         if (!$mariageId) {
-            throw new Exception('ID du mariage manquant');
+            throw new ApiException(MESSAGE_MARIAGE_MANQUANT);
         }
 
         $mariage = $this->mariageManager->getMariageComplet($mariageId);
@@ -1281,7 +1298,7 @@ class FamilyTreeAPI {
         $ordre = $_POST['ordre'] ?? null;
 
         if (!$mariageId || $ordre === null) {
-            throw new Exception('Données manquantes pour la mise à jour de l\'ordre');
+            throw new ApiException('Données manquantes pour la mise à jour de l\'ordre');
         }
 
         // Mettre à jour directement (numero_ordre n'est pas dans modifierMariage)
@@ -1300,7 +1317,7 @@ class FamilyTreeAPI {
 
     public function getLieuxUniques() {
         $query = "
-            SELECT DISTINCT lieu, 
+            SELECT DISTINCT lieu,
                    SUM(CASE WHEN type = 'naissance' THEN occurrences ELSE 0 END) as nb_naissances,
                    SUM(CASE WHEN type = 'décès' THEN occurrences ELSE 0 END) as nb_deces,
                    SUM(CASE WHEN type = 'mariage' THEN occurrences ELSE 0 END) as nb_mariages,
@@ -1435,14 +1452,14 @@ class FamilyTreeAPI {
         try {
             // Compter les notes de mariage par personne
             $stmtMariages = $this->pdo->query("
-                SELECT 
+                SELECT
                     m.epoux_id as person_id,
                     COUNT(*) as count
                 FROM mariages m
                 WHERE m.notes IS NOT NULL AND m.notes != ''
                 GROUP BY m.epoux_id
                 UNION ALL
-                SELECT 
+                SELECT
                     m.epouse_id as person_id,
                     COUNT(*) as count
                 FROM mariages m
@@ -1462,7 +1479,7 @@ class FamilyTreeAPI {
             
             // Compter les documents (notes et PDFs) par personne
             $stmtDocuments = $this->pdo->query("
-                SELECT 
+                SELECT
                     person_id,
                     type,
                     COUNT(*) as count
@@ -1590,4 +1607,3 @@ class FamilyTreeAPI {
 // Initialize and run
 $api = new FamilyTreeAPI();
 $api->handleRequest();
-?>

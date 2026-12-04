@@ -5,6 +5,7 @@
  */
 
 class MariageManager {
+    private const PARAM_MARIAGE_ID = ':mariage_id';
     private PDO $pdo;
 
     public function __construct(PDO $connexion) {
@@ -15,7 +16,7 @@ class MariageManager {
      * Récupérer tous les mariages d'une personne
      */
     public function getMariagesPersonne(string $personne_id) {
-        $sql = "SELECT 
+        $sql = "SELECT
                     m.id,
                     m.epoux_id,
                     m.epouse_id,
@@ -83,7 +84,7 @@ public function ajouterMariage(string $epoux_id, string $epouse_id, ?string $dat
      */
     private function getProchainNumeroOrdre(string $personne_id) {
         $sql = "SELECT COALESCE(MAX(numero_ordre), 0) + 1 AS prochain
-                FROM mariages 
+                FROM mariages
                 WHERE epoux_id = :personne_id OR epouse_id = :personne_id";
         
         $stmt = $this->pdo->prepare($sql);
@@ -114,7 +115,7 @@ public function ajouterMariage(string $epoux_id, string $epouse_id, ?string $dat
             return false;
         }
         
-        $params[':mariage_id'] = $mariage_id;
+        $params[self::PARAM_MARIAGE_ID] = $mariage_id;
         
         $sql = "UPDATE mariages SET " . implode(", ", $fields) . " WHERE id = :mariage_id";
         $stmt = $this->pdo->prepare($sql);
@@ -133,7 +134,7 @@ public function ajouterMariage(string $epoux_id, string $epouse_id, ?string $dat
         // Vérifier s'il y a des enfants liés à ce mariage
         $sql_check = "SELECT COUNT(*) as count FROM relations WHERE mariage_id = :mariage_id";
         $stmt = $this->pdo->prepare($sql_check);
-        $stmt->bindValue(':mariage_id', $mariage_id, PDO::PARAM_INT);
+        $stmt->bindValue(self::PARAM_MARIAGE_ID, $mariage_id, PDO::PARAM_INT);
         $stmt->execute();
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         
@@ -141,14 +142,14 @@ public function ajouterMariage(string $epoux_id, string $epouse_id, ?string $dat
             // Il y a des enfants, mettre à NULL au lieu de supprimer
             $sql = "UPDATE relations SET mariage_id = NULL WHERE mariage_id = :mariage_id";
             $stmt = $this->pdo->prepare($sql);
-            $stmt->bindValue(':mariage_id', $mariage_id, PDO::PARAM_INT);
+            $stmt->bindValue(self::PARAM_MARIAGE_ID, $mariage_id, PDO::PARAM_INT);
             $stmt->execute();
         }
         
         // Supprimer le mariage
         $sql = "DELETE FROM mariages WHERE id = :mariage_id";
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue(':mariage_id', $mariage_id, PDO::PARAM_INT);
+        $stmt->bindValue(self::PARAM_MARIAGE_ID, $mariage_id, PDO::PARAM_INT);
         
         return $stmt->execute();
     }
@@ -157,14 +158,14 @@ public function ajouterMariage(string $epoux_id, string $epouse_id, ?string $dat
      * Récupérer les enfants d'un mariage
      */
     public function getEnfantsMariage(string $mariage_id) {
-        $sql = "SELECT DISTINCT m.* 
+        $sql = "SELECT DISTINCT m.*
                 FROM membres m
                 INNER JOIN relations r ON m.id = r.enfant_id
                 WHERE r.mariage_id = :mariage_id AND r.type = 'parent'
                 ORDER BY m.date_naissance";
         
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue(':mariage_id', $mariage_id, PDO::PARAM_INT);
+        $stmt->bindValue(self::PARAM_MARIAGE_ID, $mariage_id, PDO::PARAM_INT);
         $stmt->execute();
         
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -174,7 +175,7 @@ public function ajouterMariage(string $epoux_id, string $epouse_id, ?string $dat
      * Obtenir les informations complètes d'un mariage
      */
     public function getMariageComplet(string $mariage_id) {
-        $sql = "SELECT 
+        $sql = "SELECT
                     m.*,
                     me.prenom AS prenom_epoux,
                     me.nom AS nom_epoux,
@@ -192,7 +193,7 @@ public function ajouterMariage(string $epoux_id, string $epouse_id, ?string $dat
                 WHERE m.id = :mariage_id";
         
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindValue(':mariage_id', $mariage_id, PDO::PARAM_INT);
+        $stmt->bindValue(self::PARAM_MARIAGE_ID, $mariage_id, PDO::PARAM_INT);
         $stmt->execute();
         
         $mariage = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -209,7 +210,7 @@ public function ajouterMariage(string $epoux_id, string $epouse_id, ?string $dat
      * Obtenir tous les mariages avec statistiques
      */
     public function getTousMariages() {
-        $sql = "SELECT 
+        $sql = "SELECT
                     m.id,
                     m.date_mariage,
                     m.lieu_mariage,
@@ -264,11 +265,10 @@ public function ajouterMariage(string $epoux_id, string $epouse_id, ?string $dat
             'date' => $date_texte,
             'lieu' => $mariage['lieu_mariage'],
             'status' => $status,
-            'texte_complet' => "Marié à {$conjoint_prenom} {$conjoint_nom}{$numero_texte}" . 
-                              ($date_texte ? " le {$date_texte}" : "") . 
-                              ($mariage['lieu_mariage'] ? " à {$mariage['lieu_mariage']}" : "") . 
+            'texte_complet' => "Marié à {$conjoint_prenom} {$conjoint_nom}{$numero_texte}" .
+                              ($date_texte ? " le {$date_texte}" : "") .
+                              ($mariage['lieu_mariage'] ? " à {$mariage['lieu_mariage']}" : "") .
                               $status
         ];
     }
 }
-?>

@@ -4,6 +4,13 @@ require_once 'config.php';
 require_once 'mariage_manager.php';
 require_once 'documents_membre.php';
 
+const REGEX_DATE_ISO = '/^\d{4}-\d{2}-\d{2}$/';
+const MESSAGE_DATE_INVALIDE = 'Format de date invalide (';
+const MESSAGE_MARIAGE_REQUIS = 'ID du mariage requis';
+
+// Erreur propre à l'API (données refusées, élément introuvable…)
+class ApiException extends Exception {}
+
 class FamilyTreeAPI {
     private PDO $pdo;
     private MariageManager $mariageManager;
@@ -56,10 +63,14 @@ class FamilyTreeAPI {
     }
 
     private function validateMemberData(array $data): void {
-        if (empty(trim($data['prenom'] ?? ''))) throw new Exception('Le prénom est requis');
-        if (empty(trim($data['nom'] ?? ''))) throw new Exception('Le nom est requis');
+        if (empty(trim($data['prenom'] ?? ''))) {
+            throw new ApiException('Le prénom est requis');
+        }
+        if (empty(trim($data['nom'] ?? ''))) {
+            throw new ApiException('Le nom est requis');
+        }
         if (!empty($data['sex']) && !in_array($data['sex'], ['M', 'F', 'U'])) {
-            throw new Exception('Genre invalide');
+            throw new ApiException('Genre invalide');
         }
         $maxLengths = [
             'nom' => 100, 'prenom' => 150, 'surnom' => 100,
@@ -68,29 +79,31 @@ class FamilyTreeAPI {
         ];
         foreach ($maxLengths as $field => $max) {
             if (!empty($data[$field]) && mb_strlen($data[$field]) > $max) {
-                throw new Exception('Champ ' . $field . ' trop long (max ' . $max . ' car.)');
+                throw new ApiException('Champ ' . $field . ' trop long (max ' . $max . ' car.)');
             }
         }
         foreach (['date_naissance', 'date_deces'] as $field) {
             $val = $data[$field] ?? '';
-            if (!empty($val) && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $val)) {
-                throw new Exception('Format de date invalide (' . $field . ')');
+            if (!empty($val) && !preg_match(REGEX_DATE_ISO, $val)) {
+                throw new ApiException(MESSAGE_DATE_INVALIDE . $field . ')');
             }
         }
-        if (!empty($data['date_naissance']) && !empty($data['date_deces'])) {
-            if ($data['date_naissance'] > $data['date_deces']) {
-                throw new Exception('La date de naissance ne peut pas être postérieure à la date de décès');
-            }
+        if (!empty($data['date_naissance']) && !empty($data['date_deces']) && $data['date_naissance'] > $data['date_deces']) {
+            throw new ApiException('La date de naissance ne peut pas être postérieure à la date de décès');
         }
     }
 
     private function formatDate(?string $date, bool $fullFormat = false) {
-        if ($this->isEmptyDate($date)) return null;
+        if ($this->isEmptyDate($date)) {
+            return null;
+        }
         return $fullFormat ? date('d-m-Y', strtotime($date)) : substr($date, 0, 4);
     }
 
     private function formatDateISO(?string $date) {
-        if ($this->isEmptyDate($date)) return null;
+        if ($this->isEmptyDate($date)) {
+            return null;
+        }
         return date('Y-m-d', strtotime($date));
     }
 
@@ -139,7 +152,9 @@ class FamilyTreeAPI {
                 case 'getDetails':
                     $manager = new LieuxManager();
                     $lieu = $_GET['lieu'] ?? '';
-                    if (empty($lieu)) throw new Exception('Lieu manquant');
+                    if (empty($lieu)) {
+                        throw new ApiException('Lieu manquant');
+                    }
                     echo json_encode(['success' => true, 'details' => $manager->getDetailsLieu($lieu)]);
                     break;
 
@@ -195,7 +210,9 @@ class FamilyTreeAPI {
                     $manager = new LieuxManager();
                     $ancien = $_POST['ancien_lieu'] ?? '';
                     $nouveau = $_POST['nouveau_lieu'] ?? '';
-                    if (empty($ancien) || empty($nouveau)) throw new Exception('Lieux manquants');
+                    if (empty($ancien) || empty($nouveau)) {
+                        throw new ApiException('Lieux manquants');
+                    }
                     echo json_encode($manager->mettreAJourLieu($ancien, $nouveau));
                     break;
 
@@ -203,12 +220,14 @@ class FamilyTreeAPI {
                     requireAdmin();
                     $manager = new LieuxManager();
                     $lieu = $_POST['lieu'] ?? '';
-                    if (empty($lieu)) throw new Exception('Lieu manquant');
+                    if (empty($lieu)) {
+                        throw new ApiException('Lieu manquant');
+                    }
                     echo json_encode($manager->supprimerLieu($lieu));
                     break;
 
                 default:
-                    throw new Exception('Action non trouvée');
+                    throw new ApiException('Action non trouvée');
             }
         } catch (Exception $e) {
             http_response_code(500);
@@ -416,17 +435,23 @@ class FamilyTreeAPI {
         $epouse_id = $_POST['epouse_id'] ?? null;
 
         if (!$epoux_id || !$epouse_id) {
-            throw new Exception('Les deux conjoints sont requis');
+            throw new ApiException('Les deux conjoints sont requis');
         }
-        if ($epoux_id == $epouse_id) throw new Exception('Un conjoint ne peut pas se marier avec lui-même');
+        if ($epoux_id == $epouse_id) {
+            throw new ApiException('Un conjoint ne peut pas se marier avec lui-même');
+        }
         $lieu = $_POST['lieu_mariage'] ?? '';
-        if (mb_strlen($lieu) > 200) throw new Exception('Lieu de mariage trop long (max 200 car.)');
+        if (mb_strlen($lieu) > 200) {
+            throw new ApiException('Lieu de mariage trop long (max 200 car.)');
+        }
         $notesM = $_POST['notes'] ?? '';
-        if (mb_strlen($notesM) > 2000) throw new Exception('Notes de mariage trop longues (max 2000 car.)');
+        if (mb_strlen($notesM) > 2000) {
+            throw new ApiException('Notes de mariage trop longues (max 2000 car.)');
+        }
         foreach (['date_mariage', 'date_fin'] as $field) {
             $val = $_POST[$field] ?? '';
-            if (!empty($val) && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $val)) {
-                throw new Exception('Format de date invalide (' . $field . ')');
+            if (!empty($val) && !preg_match(REGEX_DATE_ISO, $val)) {
+                throw new ApiException(MESSAGE_DATE_INVALIDE . $field . ')');
             }
         }
 
@@ -445,26 +470,34 @@ class FamilyTreeAPI {
         if ($mariage_id) {
             return ['success' => true, 'mariage_id' => $mariage_id, 'message' => 'Mariage ajouté avec succès'];
         }
-        throw new Exception('Erreur lors de l\'ajout du mariage');
+        throw new ApiException('Erreur lors de l\'ajout du mariage');
     }
 
     private function updateMariage() {
         $mariage_id = $_POST['mariage_id'] ?? null;
-        if (!$mariage_id) throw new Exception('ID du mariage requis');
+        if (!$mariage_id) {
+            throw new ApiException(MESSAGE_MARIAGE_REQUIS);
+        }
         $lieu = $_POST['lieu_mariage'] ?? '';
-        if (mb_strlen($lieu) > 200) throw new Exception('Lieu de mariage trop long (max 200 car.)');
+        if (mb_strlen($lieu) > 200) {
+            throw new ApiException('Lieu de mariage trop long (max 200 car.)');
+        }
         $notesM = $_POST['notes'] ?? '';
-        if (mb_strlen($notesM) > 2000) throw new Exception('Notes de mariage trop longues (max 2000 car.)');
+        if (mb_strlen($notesM) > 2000) {
+            throw new ApiException('Notes de mariage trop longues (max 2000 car.)');
+        }
         foreach (['date_mariage', 'date_fin'] as $field) {
             $val = $_POST[$field] ?? '';
-            if (!empty($val) && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $val)) {
-                throw new Exception('Format de date invalide (' . $field . ')');
+            if (!empty($val) && !preg_match(REGEX_DATE_ISO, $val)) {
+                throw new ApiException(MESSAGE_DATE_INVALIDE . $field . ')');
             }
         }
 
         $data = [];
         foreach (['date_mariage', 'date_mariage_affichage', 'lieu_mariage', 'date_fin', 'date_fin_affichage', 'type_fin', 'notes'] as $field) {
-            if (isset($_POST[$field])) $data[$field] = $_POST[$field];
+            if (isset($_POST[$field])) {
+                $data[$field] = $_POST[$field];
+            }
         }
 
         $success = $this->mariageManager->modifierMariage($mariage_id, $data);
@@ -476,7 +509,9 @@ class FamilyTreeAPI {
 
     private function deleteMariage() {
         $mariage_id = $_POST['mariage_id'] ?? null;
-        if (!$mariage_id) throw new Exception('ID du mariage requis');
+        if (!$mariage_id) {
+            throw new ApiException(MESSAGE_MARIAGE_REQUIS);
+        }
 
         $success = $this->mariageManager->supprimerMariage($mariage_id);
         return [
@@ -487,7 +522,9 @@ class FamilyTreeAPI {
 
     private function getMariagesPersonne() {
         $personne_id = $_GET['personne_id'] ?? null;
-        if (!$personne_id) throw new Exception('ID de la personne requis');
+        if (!$personne_id) {
+            throw new ApiException('ID de la personne requis');
+        }
 
         $result = [];
         foreach ($this->mariageManager->getMariagesPersonne($personne_id) as $mariage) {
@@ -498,10 +535,14 @@ class FamilyTreeAPI {
 
     private function getMariageDetails() {
         $mariage_id = $_GET['mariage_id'] ?? null;
-        if (!$mariage_id) throw new Exception('ID du mariage requis');
+        if (!$mariage_id) {
+            throw new ApiException(MESSAGE_MARIAGE_REQUIS);
+        }
 
         $mariage = $this->mariageManager->getMariageComplet($mariage_id);
-        if (!$mariage) throw new Exception('Mariage non trouvé');
+        if (!$mariage) {
+            throw new ApiException('Mariage non trouvé');
+        }
 
         return ['success' => true, 'mariage' => $mariage];
     }
@@ -509,10 +550,14 @@ class FamilyTreeAPI {
     private function updateMariageOrder() {
         $mariage_id   = $_POST['mariage_id']   ?? null;
         $numero_ordre = $_POST['numero_ordre']  ?? null;
-        if (!$mariage_id || !$numero_ordre) throw new Exception('ID du mariage et numéro d\'ordre requis');
+        if (!$mariage_id || !$numero_ordre) {
+            throw new ApiException('ID du mariage et numéro d\'ordre requis');
+        }
 
         $numero_ordre = intval($numero_ordre);
-        if ($numero_ordre < 1) throw new Exception('Le numéro d\'ordre doit être supérieur ou égal à 1');
+        if ($numero_ordre < 1) {
+            throw new ApiException('Le numéro d\'ordre doit être supérieur ou égal à 1');
+        }
 
         $stmt = $this->pdo->prepare("UPDATE mariages SET numero_ordre = :numero_ordre WHERE id = :mariage_id");
         $success = $stmt->execute(['numero_ordre' => $numero_ordre, 'mariage_id' => $mariage_id]);
@@ -583,7 +628,7 @@ class FamilyTreeAPI {
         $mariage_id = $_POST['mariage_id'] ?? null;
 
         if (!$enfant_id || !$parent_id) {
-            throw new Exception('IDs manquants pour la relation');
+            throw new ApiException('IDs manquants pour la relation');
         }
 
         try {
@@ -597,7 +642,7 @@ class FamilyTreeAPI {
                 ");
                 $stmt->execute([$enfant_id, $parent_id, $parent_id, $enfant_id]);
                 if ($stmt->fetchColumn() > 0) {
-                    throw new Exception('Cette relation de fratrie existe déjà');
+                    throw new ApiException('Cette relation de fratrie existe déjà');
                 }
 
                 $stmt = $this->pdo->prepare("INSERT INTO relations (enfant_id, parent_id, type) VALUES (?, ?, 'sibling')");
@@ -657,7 +702,7 @@ class FamilyTreeAPI {
         $parent_id = $_POST['parent_id'] ?? null;
 
         if (!$enfant_id || !$parent_id) {
-            throw new Exception('IDs manquants pour supprimer la relation');
+            throw new ApiException('IDs manquants pour supprimer la relation');
         }
 
         try {

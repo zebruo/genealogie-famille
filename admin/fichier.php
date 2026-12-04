@@ -9,22 +9,30 @@ ini_set('display_errors', 0);
 require_once 'auth.php';
 require_once 'config.php';
 
+const MESSAGE_INTROUVABLE = 'Fichier introuvable';
+
 function refuserFichier(int $code, string $message): never {
     http_response_code($code);
     header('Content-Type: text/plain; charset=utf-8');
     exit($message);
 }
 
-if (!isLoggedIn()) refuserFichier(401, 'Connexion requise');
+if (!isLoggedIn()) {
+    refuserFichier(401, 'Connexion requise');
+}
 
 $id = (int)($_GET['id'] ?? 0);
-if ($id <= 0) refuserFichier(404, 'Fichier introuvable');
+if ($id <= 0) {
+    refuserFichier(404, MESSAGE_INTROUVABLE);
+}
 
 $pdo = getConnection();
 $stmt = $pdo->prepare("SELECT file_path, file_name FROM documents WHERE id = ?");
 $stmt->execute([$id]);
 $document = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$document || empty($document['file_path'])) refuserFichier(404, 'Fichier introuvable');
+if (!$document || empty($document['file_path'])) {
+    refuserFichier(404, MESSAGE_INTROUVABLE);
+}
 
 // Visiteur : le document doit être rattaché à au moins une personne non confidentielle.
 // Réponse 404 : ne pas révéler qu'un document confidentiel existe.
@@ -45,15 +53,19 @@ if (!isAdmin()) {
             break;
         }
     }
-    if (!$visible) refuserFichier(404, 'Fichier introuvable');
+    if (!$visible) {
+        refuserFichier(404, MESSAGE_INTROUVABLE);
+    }
 }
 
 // La base contient « uploads/… » ou « ../uploads/… » selon l'ancienneté du document
 if (!preg_match('#^(?:\.\./)?uploads/(documents|photos)/([^/\\\\]+)$#', $document['file_path'], $morceaux)) {
-    refuserFichier(404, 'Fichier introuvable');
+    refuserFichier(404, MESSAGE_INTROUVABLE);
 }
 $chemin = dirname(__DIR__) . '/uploads/' . $morceaux[1] . '/' . $morceaux[2];
-if (!is_file($chemin)) refuserFichier(404, 'Fichier introuvable');
+if (!is_file($chemin)) {
+    refuserFichier(404, MESSAGE_INTROUVABLE);
+}
 
 $types = [
     'pdf'  => 'application/pdf',
@@ -64,7 +76,9 @@ $types = [
     'webp' => 'image/webp',
 ];
 $extension = strtolower(pathinfo($chemin, PATHINFO_EXTENSION));
-if (!isset($types[$extension])) refuserFichier(404, 'Fichier introuvable');
+if (!isset($types[$extension])) {
+    refuserFichier(404, MESSAGE_INTROUVABLE);
+}
 
 // La session n'est plus utile : la libérer pour ne pas bloquer les autres requêtes pendant l'envoi
 session_write_close();
