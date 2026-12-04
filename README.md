@@ -1,6 +1,6 @@
 # Arbre Généalogique Familial
 
-**Version 1.2.1**
+**Version 1.2.2**
 
 Application web professionnelle et interactive pour visualiser et gérer un arbre généalogique ascendant avec une interface moderne. Accès sécurisé par rôles (administrateur / visiteur).
 
@@ -162,6 +162,12 @@ genealogie-famille/
 
 > ⚠️ **Sauvegarde et restauration** (`backup-database.html`, réservé à l'administrateur) : restaurer un fichier SQL exécute tout ce qu'il contient, n'importez que vos propres sauvegardes. Les fichiers de `uploads/` ne sont pas inclus dans la sauvegarde. Si vous ne voulez pas de cette fonctionnalité, supprimez `admin/api-backup.php` : la page affichera un message d'indisponibilité.
 
+### Formats de sauvegarde
+
+- **SQL** et **JSON** : restaurent les tables sauvegardées à l'identique. SQL est le format à préférer.
+- **GEDCOM** : format d'échange avec d'autres logiciels, pas une sauvegarde complète. Sa restauration remplace membres, mariages et relations, et perd les fratries, les dates affichées, les surnoms, les sources de naissance et de décès, les fins de mariage par décès, le statut « public » forcé et l'ordre des mariages
+- **CSV** : consultation dans un tableur
+
 ## Utilisation
 
 ### Navigation dans l'arbre
@@ -237,6 +243,7 @@ Facultatif : l'application n'a besoin ni de Node.js ni d'étape de compilation.
 
 ## Historique des versions
 
+- **v1.2.2** - Correction importante : la restauration GEDCOM vidait la base sans rien importer ; restauration JSON réparée (dates à zéro) ; qualité du code de sauvegarde
 - **v1.2.1** - Corrections de sécurité et de fiabilité signalées par SonarQube et ESLint, sauvegarde et restauration (`api-backup.php`) incluses dans le dépôt, contenu de la sauvegarde mieux indiqué, libellés des formulaires, halo sur le résultat du convertisseur
 - **v1.2.0** - Documents et photos accessibles uniquement après connexion, règle de confidentialité unique, plus de fichiers orphelins ni de perte des documents partagés, correction du plantage de l'arbre quand les données arrivent avant le menu
 - **v1.1.0** - Typage PHP 8.4, refonte de l'installation guidée, générateur de mots de passe (double compte visiteur/admin), sécurisation du dossier backups
