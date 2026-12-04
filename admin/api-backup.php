@@ -18,6 +18,8 @@ const SQL_SANS_CLES_ETRANGERES = "SET FOREIGN_KEY_CHECKS=0";
 const SQL_AVEC_CLES_ETRANGERES = "SET FOREIGN_KEY_CHECKS=1";
 const GEDCOM_LIGNE_DATE = "2 DATE ";
 const GEDCOM_ID_INDIVIDU = '/@(I\d+)@/';
+const GEDCOM_ID_FAMILLE = '/@(V?F\d+)@/';
+const GEDCOM_SOURCE = "1 SOUR Ma Généalogie";
 const MESSAGE_FORMAT_INCONNU = 'Format non supporté';
 
 // Erreur propre à la sauvegarde et à la restauration
@@ -277,7 +279,7 @@ function createGEDCOMBackup(string $filepath) {
     $pdo = getConnection();
 
     $gedcom = "0 HEAD\n";
-    $gedcom .= "1 SOUR Ma Généalogie\n";
+    $gedcom .= GEDCOM_SOURCE . "\n";
     $gedcom .= "2 VERS 1.0\n";
     $gedcom .= "1 GEDC\n";
     $gedcom .= "2 VERS 5.5.1\n";
@@ -591,6 +593,15 @@ function restoreSQLBackup(string $content) {
     $pdo->exec(SQL_AVEC_CLES_ETRANGERES);
 }
 
+// La base contient des dates « 0000-00-00 » que le mode strict de MySQL 8 refuse à l'insertion.
+// Seuls ces deux contrôles sont levés, pour la connexion en cours.
+function accepterDatesAZero(PDO $pdo) {
+    $mode = explode(',', (string)$pdo->query("SELECT @@SESSION.sql_mode")->fetchColumn());
+    $mode = array_diff($mode, ['NO_ZERO_DATE', 'NO_ZERO_IN_DATE']);
+    $mode[] = 'NO_AUTO_VALUE_ON_ZERO';
+    $pdo->exec("SET SESSION sql_mode = " . $pdo->quote(implode(',', array_filter($mode))));
+}
+
 // Restaurer depuis JSON
 function restoreJSONBackup(string $content) {
     $pdo = getConnection();
@@ -614,6 +625,7 @@ function restoreJSONBackup(string $content) {
         }
     }
 
+    accepterDatesAZero($pdo);
     $pdo->beginTransaction();
 
     try {
@@ -646,169 +658,30 @@ function restoreJSONBackup(string $content) {
 
 // Restaurer depuis GEDCOM
 function restoreGEDCOMBackup(string $content) {
-    $pdo = getConnection();
-    
-    // Parser le fichier GEDCOM
-    $lines = explode("\n", $content);
-    $individuals = [];
-    $families = [];
-    $currentRecord = null;
-    $currentType = null;
-    
-    foreach ($lines as $line) {
-        $line = trim($line);
-        if (empty($line)) {
-            continue;
-        }
-        
-        $parts = explode(' ', $line, 3);
-        $level = (int)$parts[0];
-        $tag = $parts[1] ?? '';
-        $value = $parts[2] ?? '';
-        
-        // Nouveau record
-        if ($level === 0) {
-            if (preg_match(GEDCOM_ID_INDIVIDU, $tag, $matches)) {
-                $currentType = 'INDI';
-                $currentRecord = ['id' => $matches[1], 'data' => []];
-            } elseif (preg_match('/@(F\d+)@/', $tag, $matches)) {
-                $currentType = 'FAM';
-                $currentRecord = ['id' => $matches[1], 'data' => []];
-            } else {
-                $currentType = null;
-                $currentRecord = null;
-            }
-        }
-        // Données du record
-        elseif ($currentRecord && $level === 1) {
-            if ($currentType === 'INDI') {
-                parseIndividualLine($currentRecord, $tag, $value);
-            } elseif ($currentType === 'FAM') {
-                parseFamilyLine($currentRecord, $tag, $value);
-            }
-        }
-        // Sous-données
-        elseif ($currentRecord && $level === 2) {
-            parseSubLine($currentRecord, $tag, $value);
-        }
-        
-        // Fin de record, sauvegarder
-        if ($level === 0 && $currentRecord && isset($currentRecord['complete'])) {
-            if ($currentType === 'INDI') {
-                $individuals[] = $currentRecord;
-            } elseif ($currentType === 'FAM') {
-                $families[] = $currentRecord;
-            }
-            $currentRecord = null;
-        } elseif ($currentRecord) {
-            $currentRecord['complete'] = true;
-        }
+    // Tout lire et vérifier avant de vider la moindre table
+    if (!preg_match('/^0 TRLR\s*$/m', $content)) {
+        throw new BackupException("Fichier GEDCOM incomplet (ligne de fin « 0 TRLR » absente) : rien n'a été modifié");
     }
-    
-    // Insérer dans la base de données
+    [$individus, $familles] = lireGEDCOM($content);
+    if (empty($individus)) {
+        throw new BackupException("Aucune personne trouvée dans le fichier GEDCOM : rien n'a été modifié");
+    }
+    // Nos propres exports gardent leurs numéros : documents et liens vérifiés restent rattachés
+    $garderNumeros = str_contains($content, GEDCOM_SOURCE);
+
+    $pdo = getConnection();
     $pdo->beginTransaction();
-    
+
     try {
         $pdo->exec(SQL_SANS_CLES_ETRANGERES);
         // Vider les tables
         $pdo->exec("DELETE FROM relations");
         $pdo->exec("DELETE FROM mariages");
         $pdo->exec("DELETE FROM membres");
-        
-        // Insérer les individus
-        $idMapping = [];
-        foreach ($individuals as $indi) {
-            $data = $indi['data'];
-            $gedcomId = $indi['id'];
-            
-            $stmt = $pdo->prepare("
-                INSERT INTO membres (prenom, nom, sex, date_naissance, lieu_naissance,
-                                    date_deces, lieu_deces, occupation, notes)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ");
-            
-            $stmt->execute([
-                $data['GIVN'] ?? null,
-                $data['SURN'] ?? null,
-                $data['SEX'] ?? 'U',
-                $data['BIRT_DATE'] ?? null,
-                $data['BIRT_PLAC'] ?? null,
-                $data['DEAT_DATE'] ?? null,
-                $data['DEAT_PLAC'] ?? null,
-                $data['OCCU'] ?? null,
-                $data['NOTE'] ?? null
-            ]);
-            
-            $idMapping[$gedcomId] = $pdo->lastInsertId();
-        }
-        
-        // Insérer les familles (mariages)
-        $famMapping = [];
-        foreach ($families as $fam) {
-            $data = $fam['data'];
-            $gedcomFamId = $fam['id'];
-            
-            $epoux_id = isset($data['HUSB']) && isset($idMapping[$data['HUSB']]) ? $idMapping[$data['HUSB']] : null;
-            $epouse_id = isset($data['WIFE']) && isset($idMapping[$data['WIFE']]) ? $idMapping[$data['WIFE']] : null;
-            
-            if ($epoux_id || $epouse_id) {
-                $stmt = $pdo->prepare("
-                    INSERT INTO mariages (epoux_id, epouse_id, date_mariage, lieu_mariage,
-                                         date_fin, type_fin, notes)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                ");
-                
-                $type_fin = '';
-                if (isset($data['DIV_DATE'])) {
-                    $type_fin = 'divorce';
-                } elseif (isset($data['ANUL_DATE'])) {
-                    $type_fin = 'annulation';
-                }
-                
-                $date_fin = $data['DIV_DATE'] ?? $data['ANUL_DATE'] ?? null;
-                
-                $stmt->execute([
-                    $epoux_id,
-                    $epouse_id,
-                    $data['MARR_DATE'] ?? null,
-                    $data['MARR_PLAC'] ?? null,
-                    $date_fin,
-                    $type_fin,
-                    $data['NOTE'] ?? null
-                ]);
-                
-                $mariageId = $pdo->lastInsertId();
-                $famMapping[$gedcomFamId] = $mariageId;
-                
-                // Insérer les relations parent-enfant
-                if (isset($data['CHIL'])) {
-                    foreach ($data['CHIL'] as $childGedcomId) {
-                        if (isset($idMapping[$childGedcomId])) {
-                            $enfant_id = $idMapping[$childGedcomId];
-                            
-                            // Relation avec le père
-                            if ($epoux_id) {
-                                $stmt = $pdo->prepare("
-                                    INSERT INTO relations (enfant_id, parent_id, mariage_id, type)
-                                    VALUES (?, ?, ?, 'parent')
-                                ");
-                                $stmt->execute([$enfant_id, $epoux_id, $mariageId]);
-                            }
-                            
-                            // Relation avec la mère
-                            if ($epouse_id) {
-                                $stmt = $pdo->prepare("
-                                    INSERT INTO relations (enfant_id, parent_id, mariage_id, type)
-                                    VALUES (?, ?, ?, 'parent')
-                                ");
-                                $stmt->execute([$enfant_id, $epouse_id, $mariageId]);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        
+
+        $idMembres = importerIndividus($pdo, $individus, $garderNumeros);
+        importerFamilles($pdo, $familles, $idMembres, $garderNumeros);
+
         $pdo->exec(SQL_AVEC_CLES_ETRANGERES);
         $pdo->commit();
     } catch (Exception $e) {
@@ -816,6 +689,138 @@ function restoreGEDCOMBackup(string $content) {
         $pdo->rollBack();
         throw $e;
     }
+}
+
+// Découper un fichier GEDCOM en personnes et en familles
+function lireGEDCOM(string $content): array {
+    $enregistrements = [];
+    $courant = null;
+
+    foreach (explode("\n", $content) as $line) {
+        $parts = explode(' ', trim($line), 3);
+        $level = (int)$parts[0];
+        $tag = $parts[1] ?? '';
+        $value = $parts[2] ?? '';
+
+        if ($tag === '') {
+            continue;
+        }
+        if ($level === 0) {
+            // Chaque ligne de niveau 0 termine l'enregistrement précédent
+            $enregistrements[] = $courant;
+            $courant = nouvelEnregistrement($tag);
+        } elseif ($courant) {
+            lireLigneGEDCOM($courant, $level, $tag, $value);
+        }
+    }
+    $enregistrements[] = $courant;
+    $enregistrements = array_filter($enregistrements);
+
+    return [
+        array_filter($enregistrements, fn(array $e) => $e['type'] === 'INDI'),
+        array_filter($enregistrements, fn(array $e) => $e['type'] === 'FAM'),
+    ];
+}
+
+// Enregistrement vide pour une personne ou une famille, null pour le reste (en-tête, fin…)
+function nouvelEnregistrement(string $tag): ?array {
+    $enregistrement = null;
+    if (preg_match(GEDCOM_ID_INDIVIDU, $tag, $matches)) {
+        $enregistrement = ['type' => 'INDI', 'id' => $matches[1], 'data' => []];
+    } elseif (preg_match(GEDCOM_ID_FAMILLE, $tag, $matches)) {
+        $enregistrement = ['type' => 'FAM', 'id' => $matches[1], 'data' => []];
+    }
+    return $enregistrement;
+}
+
+function lireLigneGEDCOM(array &$record, int $level, string $tag, string $value) {
+    if ($level === 2) {
+        parseSubLine($record, $tag, $value);
+    } elseif ($level === 1 && $record['type'] === 'INDI') {
+        parseIndividualLine($record, $tag, $value);
+    } elseif ($level === 1) {
+        parseFamilyLine($record, $tag, $value);
+    }
+}
+
+// Insérer les personnes ; renvoie la correspondance « I12 » => numéro en base
+function importerIndividus(PDO $pdo, array $individus, bool $garderNumeros): array {
+    $stmt = $pdo->prepare("
+        INSERT INTO membres (id, prenom, nom, sex, date_naissance, lieu_naissance,
+                             date_deces, lieu_deces, occupation, notes)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ");
+    $idMembres = [];
+    foreach ($individus as $indi) {
+        $data = $indi['data'];
+        $numero = $garderNumeros ? (int)substr($indi['id'], 1) : null;
+        $stmt->execute([
+            $numero,
+            $data['GIVN'] ?? null,
+            $data['SURN'] ?? null,
+            $data['SEX'] ?? 'U',
+            $data['BIRT_DATE'] ?? null,
+            $data['BIRT_PLAC'] ?? null,
+            $data['DEAT_DATE'] ?? null,
+            $data['DEAT_PLAC'] ?? null,
+            $data['OCCU'] ?? null,
+            $data['NOTE'] ?? null
+        ]);
+        $idMembres[$indi['id']] = $numero ?? $pdo->lastInsertId();
+    }
+    return $idMembres;
+}
+
+// Insérer les mariages et les relations parent-enfant
+function importerFamilles(PDO $pdo, array $familles, array $idMembres, bool $garderNumeros) {
+    $relation = $pdo->prepare("
+        INSERT INTO relations (enfant_id, parent_id, mariage_id, type)
+        VALUES (?, ?, ?, 'parent')
+    ");
+    foreach ($familles as $famille) {
+        $data = $famille['data'];
+        $epoux = $idMembres[$data['HUSB'] ?? ''] ?? null;
+        $epouse = $idMembres[$data['WIFE'] ?? ''] ?? null;
+        // « VF » : parents sans mariage enregistré. Un mariage exige les deux conjoints.
+        $mariageId = null;
+        if (!str_starts_with($famille['id'], 'VF') && $epoux && $epouse) {
+            $mariageId = importerMariage($pdo, $famille, $epoux, $epouse, $garderNumeros);
+        }
+        foreach ($data['CHIL'] ?? [] as $enfant) {
+            foreach (array_filter([$epoux, $epouse]) as $parent) {
+                if (isset($idMembres[$enfant])) {
+                    $relation->execute([$idMembres[$enfant], $parent, $mariageId]);
+                }
+            }
+        }
+    }
+}
+
+function importerMariage(PDO $pdo, array $famille, int|string $epoux, int|string $epouse, bool $garderNumeros): int|string {
+    $data = $famille['data'];
+    $typeFin = '';
+    if (isset($data['DIV_DATE'])) {
+        $typeFin = 'divorce';
+    } elseif (isset($data['ANUL_DATE'])) {
+        $typeFin = 'annulation';
+    }
+    $numero = $garderNumeros ? (int)substr($famille['id'], 1) : null;
+    $stmt = $pdo->prepare("
+        INSERT INTO mariages (id, epoux_id, epouse_id, date_mariage, lieu_mariage,
+                              date_fin, type_fin, notes)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ");
+    $stmt->execute([
+        $numero,
+        $epoux,
+        $epouse,
+        $data['MARR_DATE'] ?? null,
+        $data['MARR_PLAC'] ?? null,
+        $data['DIV_DATE'] ?? $data['ANUL_DATE'] ?? null,
+        $typeFin,
+        $data['NOTE'] ?? null
+    ]);
+    return $numero ?? $pdo->lastInsertId();
 }
 
 // Parser une ligne d'individu GEDCOM
@@ -922,7 +927,8 @@ function parseSubLine(array &$record, string $tag, string $value) {
 
 // Convertir une date GEDCOM en format MySQL
 function parseGedcomDateToMySQL(string $gedcomDate) {
-    if (empty($gedcomDate)) {
+    // « 0000 » : date inconnue (0000-00-00 à l'export). L'an 0 rendrait la personne publique.
+    if (empty($gedcomDate) || trim($gedcomDate) === '0000') {
         return null;
     }
     
