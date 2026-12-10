@@ -57,6 +57,22 @@ const CONFIG = {
     left: 0,
   },*/
 
+  // Registres paroissiaux et d'état civil en ligne (Archives de la Manche).
+  // Les identifiants viennent de l'adresse d'une recherche faite sur leur site :
+  // à mettre à jour si les liens « Registre » n'affichent plus de résultats.
+  registres: {
+    departement: "Manche",
+    anneeMax: 1892,           // Au-delà, registres consultables en salle de lecture seulement
+    debutEtatCivil: 1793,     // Avant : registres paroissiaux, sans filtre sur le type d'acte
+    page: "https://www.archives-manche.fr/recherche/registres-paroissiaux-et-detat-civil",
+    moteur: "arko_default_635b873d1f4a7",
+    champCommune: "arko_default_635fe0c23fd4c",
+    champType: "arko_default_635fe0c25c8b6",
+    champAnnee: "arko_default_635fe0c2535eb",
+    contenuId: "867775",
+    modeRestit: "arko_default_635b8783b6c86",
+  },
+
   // Symboles
   symbols: {
     birth: "\u00B0",

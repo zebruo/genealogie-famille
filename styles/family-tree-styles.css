@@ -241,6 +241,7 @@ ROOT TAB
   margin-top: 30px;
   align-items: center;
   min-height: 200px;
+  position: relative; /* repère du trombone */
 }
 
 .root-tab-header {
@@ -271,8 +272,24 @@ ROOT TAB
   color: white;
 }
 
+/* Sources à consulter : même trombone orange que sur « Voir documents » */
+/* Sources à consulter : à cheval sur le bord supérieur (le glyphe penche déjà de 45°) */
+.root-tab-clip {
+  position: absolute;
+  top: -0.5em; /* la moitié du trombone dépasse de la languette */
+  right: 6px;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: #f39c12;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.root-tab-clip[hidden] {
+  display: none;
+}
+
 .root-tab-arrow {
-  padding: 15px 0 10px 0;
+  padding-top: 15px;
   font-size: 1.2rem;
   color: var(--text-primary);
   transition: all var(--transition-fast);
@@ -1371,6 +1388,39 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* Bouton vers le registre des Archives, à droite du titre de section */
+/* Air autour des titres de la fiche, qui peuvent porter le bouton */
+.panel-content-scroll h4 {
+  margin: 8px 0 7px;
+}
+
+.panel-content-scroll .registre-link {
+  /* Retrait à droite égal au padding des blocs, pour aligner avec les valeurs */
+  margin: 0 8px 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  /* Même apparence que le bouton « Voir documents » de l'en-tête */
+  padding: 4px 8px;
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+  border-radius: var(--radius-sm);
+  font-size: 0.7rem;
+  font-weight: 400;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.panel-content-scroll .registre-link i {
+  font-size: 0.85rem;
+}
+
+.panel-content-scroll .registre-link:hover {
+  color: var(--accent-color);
+  background: var(--bg-color);
 }
 
 .panel-info-group {

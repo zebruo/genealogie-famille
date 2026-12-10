@@ -172,7 +172,44 @@ class FamilyTreeApp {
       document.title = getFullName(person) + " - Arbre Généalogique";
       // Mise à jour du nom de la personne dans le titre des contrôles
       this.updateCurrentPersonName(personId);
+      this.updateSourcesIndicator(personId);
     }
+  }
+  // Trombone sur la languette de la fiche fermée : des sources ou documents sont à consulter
+  updateSourcesIndicator(personId) {
+    var rootTabName = document.getElementById("rootTabName");
+    var person = this.familyDatabase[personId];
+    if (!rootTabName || !person) return;
+
+    var clip = document.getElementById("rootTabClip");
+    if (!clip) {
+      clip = document.createElement("span");
+      clip.id = "rootTabClip";
+      clip.className = "root-tab-clip";
+      clip.title = "Sources à consulter";
+      clip.setAttribute("role", "img");
+      clip.setAttribute("aria-label", "Sources à consulter");
+      clip.innerHTML = '<i class="fas fa-paperclip" aria-hidden="true"></i>';
+      rootTabName.before(clip);
+    }
+
+    var aDesSources = !person.isConfidential && Boolean(
+      person.doc_naissance || person.doc_deces || person.notes ||
+      Object.values(person.marriages || {}).some(function(m) { return m.notes; })
+    );
+    clip.hidden = !aDesSources;
+    if (aDesSources || person.isConfidential) return;
+
+    // Aucune source saisie : vérifier les documents joints
+    var self = this;
+    fetch("admin/api4.php?action=getDocuments&person_id=" + encodeURIComponent(personId))
+      .then(function(response) { return response.json(); })
+      .then(function(result) {
+        // Ignorer la réponse si une autre personne a été choisie entre-temps
+        if (String(self.currentPersonId) !== String(personId)) return;
+        clip.hidden = !(result.success && result.documents && result.documents.length > 0);
+      })
+      .catch(function(error) { console.error("Erreur chargement docs:", error); });
   }
   updateDefaultButtonState() {
     var defaultButton = document.getElementById("setDefaultButton");
@@ -628,6 +665,15 @@ class FamilyTreeApp {
         return '<i class="fas fa-genderless" style="color: #999;"></i> Inconnu';
       }
     };
+    // Bouton « Registre » : ouvre le registre de la commune et de l'année aux Archives
+    var boutonRegistre = function(typeActe, date, lieu) {
+      if (person.isConfidential) return "";
+      var url = lienRegistre(typeActe, date, lieu);
+      if (!url) return "";
+      return '<a class="registre-link" href="' + url + '" target="_blank" rel="noopener noreferrer"' +
+        ' title="Ouvrir le registre aux Archives de la Manche">' +
+        '<i class="fas fa-book-open" aria-hidden="true"></i> Registre</a>';
+    };
     // Calculer le nombre total de documents
     var totalDocs = 0;
     if (person.notes) totalDocs++; // Note membre
@@ -669,7 +715,8 @@ class FamilyTreeApp {
       contentHtml += formatInfo("Numéro de génération", Math.abs(depth));
     }
     contentHtml += "</div>";
-    contentHtml += '<h4><i class="fas fa-baby"></i> Naissance</h4>';
+    contentHtml += '<h4><i class="fas fa-baby"></i> Naissance' +
+      boutonRegistre("naissances", person.fullBirthDate, person.birthPlace) + '</h4>';
     contentHtml += '<div class="panel-info-group">';
     contentHtml += formatInfo("Date", person.fullBirthDate);
     contentHtml += formatInfo("Lieu", person.birthPlace);
@@ -711,7 +758,14 @@ class FamilyTreeApp {
         return ordreA - ordreB;
       });
     if (spouses.length > 0) {
-      contentHtml += '<h4><i class="fas fa-ring"></i> Union</h4>';
+      // Une seule union : le bouton est dans le titre ; plusieurs : sur la ligne de chaque conjoint
+      var boutonUnion = function(spouse) {
+        var data = person.marriages && person.marriages[spouse.id];
+        if (!data || spouse.isConfidential) return "";
+        return boutonRegistre("mariages", data.fullMarriageDate || data.marriageDate, data.marriagePlace);
+      };
+      contentHtml += '<h4><i class="fas fa-ring"></i> Union' +
+        (spouses.length === 1 ? boutonUnion(spouses[0]) : "") + '</h4>';
       spouses.forEach(function(spouse, index) {
         var marriageData =
           person.marriages && person.marriages[spouse.id] ?
@@ -737,6 +791,7 @@ class FamilyTreeApp {
           (spouses.length > 1 ? '<span style="margin-left: 6px;">' + numeroOrdre + '</span>' : '') +
           '</span>';
         contentHtml += `<span class="panel-value">avec ${getFullName(spouse)}</span>`;
+        if (spouses.length > 1) contentHtml += boutonUnion(spouse);
         contentHtml += "</div>";
         // Calcul de l'âge au mariage
         var marriageAgeText = "";
@@ -776,7 +831,8 @@ class FamilyTreeApp {
       });
     }
     if (person.fullDeathDate) {
-      contentHtml += '<h4><i class="fas fa-cross"></i> Décès</h4>';
+      contentHtml += '<h4><i class="fas fa-cross"></i> Décès' +
+        boutonRegistre("décès", person.fullDeathDate, person.deathPlace) + '</h4>';
       contentHtml += '<div class="panel-info-group">';
       var ageText = "";
       if (person.birthDate && person.deathDate) {
@@ -1499,4 +1555,38 @@ class FamilyTreeApp {
 
 function getFullName(person) {
   return person.firstNames + ' ' + person.lastName;
+}
+
+/**
+ * Adresse de la recherche du registre d'un acte aux Archives de la Manche
+ * @param {string} typeActe - "naissances", "mariages" ou "décès"
+ * @param {string} date - Date contenant l'année sur 4 chiffres
+ * @param {string} lieu - « (Ancienne commune) Commune, Manche, Normandie, France »
+ * @returns {string|null} null si l'acte n'est pas en ligne (autre département, année absente ou trop récente)
+ */
+function lienRegistre(typeActe, date, lieu) {
+  var r = CONFIG.registres;
+  var parties = (lieu || "").split(",").map(function(p) { return p.trim(); });
+  var annee = Number.parseInt((String(date || "").match(/\d{4}/) || [])[0], 10);
+  if (parties[1] !== r.departement || !annee || annee > r.anneeMax) return null;
+
+  // L'ancienne commune, entre parenthèses, est celle sous laquelle les registres sont classés
+  var ancienne = /^\(([^)]+)\)/.exec(parties[0]);
+  var commune = (ancienne ? ancienne[1] : parties[0]).toLowerCase();
+
+  var prefixe = r.moteur + "--filtreGroupes";
+  var filtre = function(champ, valeur, mode) {
+    var cle = prefixe + "%5Bgroupes%5D%5B0%5D%5B" + champ + "%5D";
+    return "&" + cle + "%5Bop%5D=AND" +
+      "&" + cle + "%5Bq%5D%5B%5D=" + encodeURIComponent(valeur) +
+      "&" + cle + "%5Bextras%5D%5Bmode%5D=" + mode;
+  };
+
+  return r.page + "?" + prefixe + "%5Bmode%5D=simple&" + prefixe + "%5Bop%5D=AND" +
+    filtre(r.champCommune, commune, "popup") +
+    (annee < r.debutEtatCivil ? "" : filtre(r.champType, typeActe, "popup")) +
+    filtre(r.champAnnee, annee + "|" + annee, "slider") +
+    "&" + r.moteur + "--from=0&" + r.moteur + "--resultSize=25" +
+    "&" + r.moteur + "--contenuIds%5B%5D=" + r.contenuId +
+    "&" + r.moteur + "--modeRestit=" + r.modeRestit;
 }
