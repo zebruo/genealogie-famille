@@ -17,6 +17,7 @@ VARIABLES CSS - THÈME CLAIR
   --text-color: #1c3641;
   --text-primary: #1c3641;
   --text-secondary: #6c757d;
+  --tree-date-color: #4b5563;
 
   /* Sidebar et navigation */
   --sidebar-bg: linear-gradient(145deg, #e6eef2, #d8e3e8);
@@ -96,6 +97,7 @@ VARIABLES CSS - MODE SOMBRE
   --text-color: #ffffff;
   --text-primary: #ffffff;
   --text-secondary: #94a3b8;
+  --tree-date-color: #cbd5e1;
 
   /* Sidebar et navigation */
   --sidebar-bg: linear-gradient(145deg, rgba(15, 23, 42, 0.82), #192235);
@@ -1696,8 +1698,75 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 }
 
 .node-text-dates {
-  font-size: 1.2em; /* 8px relatif au 10px de .tree-container */
-  fill: var(--text-secondary);
+  font-size: 1.3em; /* même taille que les noms */
+  fill: var(--tree-date-color);
+}
+
+/* Info-bulle des nœuds de l'arbre */
+.tree-tooltip {
+  position: fixed;
+  z-index: 2000;
+  max-width: 260px;
+  padding: 6px 10px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-fast), visibility var(--transition-fast);
+}
+
+.tree-tooltip.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tree-tooltip-name {
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.tree-tooltip-lastname {
+  letter-spacing: 0.02em;
+}
+
+.tree-tooltip-confidential {
+  font-weight: normal;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.tree-tooltip-surnom {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.tree-tooltip-event {
+  display: flex;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.tree-tooltip-symbol {
+  flex: 0 0 auto;
+  width: 1em;
+  text-align: center;
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+.tree-tooltip-date {
+  font-weight: 500;
+}
+
+.tree-tooltip-place {
+  display: block;
+  color: var(--text-secondary);
 }
 
 /* Liens entre les nœuds */

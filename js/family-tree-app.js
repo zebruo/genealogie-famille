@@ -812,6 +812,8 @@ class FamilyTreeApp {
     updateQuickViewButtonClip(person.id);
   }
   updateTreeVisualization() {
+    // Les nœuds sont redessinés : le survol en cours ne recevra pas de mouseleave
+    this.masquerInfoBulle();
     if (!this.familyTree) {
       console.error("L'arbre généalogique n'est pas disponible");
       return;
@@ -1181,9 +1183,14 @@ class FamilyTreeApp {
       .attr("transform", "translate(" + x + "," + y + ")")
       .style("cursor", "pointer")
       .on("click", function() {
+        self.masquerInfoBulle();
         self.nodeClickedFlag = true;  // Empêcher la fermeture du panneau
         self.selectPerson(person.id);
-      });
+      })
+      // Info-bulle au survol : nom complet, dates et lieux
+      .on("mouseenter", function(event) { self.afficherInfoBulle(person, event); })
+      .on("mousemove", function(event) { self.placerInfoBulle(event); })
+      .on("mouseleave", function() { self.masquerInfoBulle(); });
 
     // Classe de sexe pour la couleur de bordure
     var sexClass = person.sex === 'M' ? 'male' : (person.sex === 'F' ? 'female' : 'unknown');
@@ -1199,9 +1206,6 @@ class FamilyTreeApp {
       .attr("class", sexClass)
       .style("stroke", strokeColor || null);
 
-    // Info-bulle au survol : nom complet, dates et lieux (rien pour une personne confidentielle)
-    nodeG.append("title").text(this.infoBulle(person));
-
     // Ajouter le texte
     this.addNodeText(nodeG, person);
 
@@ -1209,22 +1213,91 @@ class FamilyTreeApp {
   }
 
   /**
-   * Texte de l'info-bulle d'un nœud
+   * Affiche l'info-bulle d'un nœud (créée une seule fois, contenu en textContent)
    * @param {Object} person - Données de la personne
-   * @returns {string} Une ligne par information
+   * @param {MouseEvent} event - Événement de survol
    */
-  infoBulle(person) {
-    if (person.isConfidential) return "Personne confidentielle";
-    var lignes = [[person.firstNames || person.firstName, (person.lastName || "").toUpperCase()].filter(Boolean).join(" ")];
-    if (person.surnom) lignes.push("dit " + person.surnom);
-    var evenement = function(symbole, date, lieu) {
-      var texte = [date, lieu].filter(Boolean).join(", ");
-      if (texte) lignes.push(symbole + " " + texte);
+  afficherInfoBulle(person, event) {
+    var bulle = document.getElementById("treeTooltip");
+    if (!bulle) {
+      bulle = document.createElement("div");
+      bulle.id = "treeTooltip";
+      bulle.className = "tree-tooltip";
+      bulle.setAttribute("role", "tooltip");
+      document.body.appendChild(bulle);
+    }
+    bulle.replaceChildren();
+    var ajouter = function(parent, classe, texte) {
+      var el = document.createElement("div");
+      el.className = classe;
+      el.textContent = texte;
+      parent.appendChild(el);
+      return el;
     };
-    evenement(CONFIG.symbols.birth, person.fullBirthDate || person.birthDateDisplay || person.birthDate, person.birthPlace);
-    evenement(CONFIG.symbols.death, person.fullDeathDate || person.deathDateDisplay || person.deathDate, person.deathPlace);
-    if (person.occupation) lignes.push(person.occupation);
-    return lignes.join("\n");
+
+    if (person.isConfidential) {
+      ajouter(bulle, "tree-tooltip-name tree-tooltip-confidential", "Personne confidentielle");
+    } else {
+      var nom = ajouter(bulle, "tree-tooltip-name", "");
+      var prenoms = person.firstNames || person.firstName || "";
+      if (prenoms) nom.append(prenoms + " ");
+      var nomFamille = document.createElement("span");
+      nomFamille.className = "tree-tooltip-lastname";
+      nomFamille.textContent = (person.lastName || "").toUpperCase();
+      nom.appendChild(nomFamille);
+      if (person.surnom) ajouter(bulle, "tree-tooltip-surnom", "dit " + person.surnom);
+
+      var evenement = function(symbole, date, lieu) {
+        if (!date && !lieu) return;
+        var ligne = ajouter(bulle, "tree-tooltip-event", "");
+        var sym = document.createElement("span");
+        sym.className = "tree-tooltip-symbol";
+        sym.textContent = symbole;
+        ligne.appendChild(sym);
+        var texte = document.createElement("span");
+        if (date) {
+          var d = document.createElement("span");
+          d.className = "tree-tooltip-date";
+          d.textContent = date;
+          texte.appendChild(d);
+        }
+        if (lieu) {
+          var l = document.createElement("span");
+          l.className = "tree-tooltip-place";
+          l.textContent = lieu;
+          texte.appendChild(l);
+        }
+        ligne.appendChild(texte);
+      };
+      evenement(CONFIG.symbols.birth, person.fullBirthDate || person.birthDateDisplay || person.birthDate, person.birthPlace);
+      evenement(CONFIG.symbols.death, person.fullDeathDate || person.deathDateDisplay || person.deathDate, person.deathPlace);
+    }
+
+    bulle.classList.add("visible");
+    this.placerInfoBulle(event);
+  }
+
+  /**
+   * Place l'info-bulle près du curseur, sans sortir de la fenêtre
+   * @param {MouseEvent} event - Événement de souris
+   */
+  placerInfoBulle(event) {
+    var bulle = document.getElementById("treeTooltip");
+    if (!bulle || !bulle.classList.contains("visible")) return;
+    var ecart = 14;
+    var largeur = bulle.offsetWidth;
+    var hauteur = bulle.offsetHeight;
+    var x = event.clientX + ecart;
+    var y = event.clientY + ecart;
+    if (x + largeur > window.innerWidth - 8) x = event.clientX - ecart - largeur;
+    if (y + hauteur > window.innerHeight - 8) y = event.clientY - ecart - hauteur;
+    bulle.style.left = Math.max(8, x) + "px";
+    bulle.style.top = Math.max(8, y) + "px";
+  }
+
+  masquerInfoBulle() {
+    var bulle = document.getElementById("treeTooltip");
+    if (bulle) bulle.classList.remove("visible");
   }
 
   /**
@@ -1248,6 +1321,8 @@ class FamilyTreeApp {
     var maxWidth = CONFIG.node.width - 10;
     // Au-delà, le texte (lignes de 17 px) déborde de la case de 130 px
     var maxLines = 7;
+    // Au-delà, la case paraît pleine : les prénoms sont regroupés sur une même ligne
+    var maxLinesConfortables = 5;
     // Un mot trop long peut être réduit jusqu'à 75 % de sa taille avant d'être coupé par « … »
     var minFontRatio = 0.75;
 
@@ -1329,6 +1404,26 @@ class FamilyTreeApp {
       return resultat;
     }
 
+    // Case chargée : mettre plusieurs prénoms sur une même ligne quand ils tiennent dans la largeur
+    function regrouperPrenoms(lignes) {
+      var resultat = [];
+      // Un prénom réduit (fontSize) occupe déjà toute la largeur
+      var regroupable = function(l) { return l && l.class === "node-text-firstname" && !l.fontSize; };
+      lignes.forEach(function(ligne) {
+        var precedente = resultat[resultat.length - 1];
+        if (regroupable(ligne) && regroupable(precedente)) {
+          var essai = precedente.text + (precedente.text.endsWith("-") ? "" : " ") + ligne.text;
+          if (mesurer(essai, ligne.class).largeur <= maxWidth) {
+            precedente.text = essai;
+            precedente.extraGap = ligne.extraGap;
+            return;
+          }
+        }
+        resultat.push(ligne);
+      });
+      return resultat;
+    }
+
     var lines = lignesDuNom(true);
 
     // Dates avec "né en" / "née en" selon le sexe
@@ -1359,19 +1454,28 @@ class FamilyTreeApp {
     }
 
     var nbLignesDates = datesText ? 1 : 0;
-    // Trop de lignes avec les mots composés répartis : revenir à un mot par ligne
+    if (lines.length + nbLignesDates > maxLinesConfortables) {
+      lines = regrouperPrenoms(lines);
+    }
+    // Encore trop de lignes avec les mots composés répartis : revenir à un mot par ligne
     if (lines.length + nbLignesDates > maxLines) {
-      lines = lignesDuNom(false);
+      lines = regrouperPrenoms(lignesDuNom(false));
     }
     if (datesText) {
-      lines.push({ text: datesText, class: "node-text-dates", extraGap: 0 });
+      var ligneDates = ajuster(datesText, "node-text-dates");
+      ligneDates.class = "node-text-dates";
+      ligneDates.extraGap = 0;
+      lines.push(ligneDates);
     }
 
+    // Case encore pleine : resserrer l'interligne pour garder une marge en haut et en bas
+    var margeVerticale = 8;
+    var totalGaps = lines.reduce(function(somme, line) { return somme + (line.extraGap || 0); }, 0);
+    var hauteurDisponible = CONFIG.node.height - 2 * margeVerticale - totalGaps;
+    lineHeight = Math.min(lineHeight, hauteurDisponible / lines.length);
+
     // Calculer la hauteur totale avec les gaps
-    var totalHeight = 0;
-    lines.forEach(function(line) {
-      totalHeight += lineHeight + (line.extraGap || 0);
-    });
+    var totalHeight = lines.length * lineHeight + totalGaps;
     var startY = -totalHeight / 2 + lineHeight / 2;
 
     // Créer l'élément texte avec tspans
