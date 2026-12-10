@@ -966,7 +966,7 @@ class FamilyTreeApp {
             " V " + topY
           );
 
-        self.drawNode(g, siblingX, siblingY, sibling, false, null);
+        self.drawNode(g, siblingX, siblingY, sibling, false, null, "sibling-node");
       });
     }
 
@@ -1154,7 +1154,7 @@ class FamilyTreeApp {
           );
 
         // Dessiner le nœud fratrie
-        self.drawNode(g, siblingX, siblingY, sibling, false, null);
+        self.drawNode(g, siblingX, siblingY, sibling, false, null, "sibling-node");
       });
     });
   }
@@ -1167,12 +1167,13 @@ class FamilyTreeApp {
    * @param {Object} person - Données de la personne
    * @param {boolean} isRoot - Est-ce le nœud racine
    * @param {string} strokeColor - Couleur de bordure optionnelle
+   * @param {string} [extraClass] - Classe supplémentaire (ex. "sibling-node" pour une fratrie)
    * @returns {d3.Selection} Le groupe du nœud créé
    */
-  drawNode(g, x, y, person, isRoot, strokeColor) {
+  drawNode(g, x, y, person, isRoot, strokeColor, extraClass) {
     var self = this;
     var nodeG = g.append("g")
-      .attr("class", "node" + (isRoot ? " root-node" : "") + (person.isConfidential ? " confidential" : ""))
+      .attr("class", "node" + (isRoot ? " root-node" : "") + (person.isConfidential ? " confidential" : "") + (extraClass ? " " + extraClass : ""))
       .attr("transform", "translate(" + x + "," + y + ")")
       .style("cursor", "pointer")
       .on("click", function() {

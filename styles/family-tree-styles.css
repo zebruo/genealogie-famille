@@ -1620,6 +1620,20 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
   stroke: var(--text-secondary);
 }
 
+/* Fratries : atténuées et en pointillés, pour distinguer la lignée directe */
+.node.sibling-node {
+  opacity: 0.6;
+  transition: opacity var(--transition-fast);
+}
+
+.node.sibling-node rect {
+  stroke-dasharray: 4 3;
+}
+
+.node.sibling-node:hover {
+  opacity: 1;
+}
+
 /* Nœud racine avec bordure verte */
 .node.root-node rect {
   fill: var(--color-root-bg);
