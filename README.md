@@ -1,6 +1,6 @@
 # Arbre Généalogique Familial
 
-**Version 1.2.3**
+**Version 1.2.4**
 
 Application web professionnelle et interactive pour visualiser et gérer un arbre généalogique ascendant avec une interface moderne. Accès sécurisé par rôles (administrateur / visiteur).
 
@@ -179,8 +179,9 @@ genealogie-famille/
 ### Recherche
 
 - Taper dans la barre de recherche pour trouver une personne
-- Insensible aux accents, recherche multi-mots
-- Sélectionner un résultat pour centrer l'arbre sur cette personne
+- Insensible aux accents ; chaque mot est cherché séparément, dans n'importe quel ordre (« jean emmanuel » trouve aussi « Jean-Emmanuel »)
+- Même règle sur l'arbre, la gestion des personnes et le gestionnaire de documents
+- Sur l'arbre : les 8 résultats les plus pertinents ; sélectionner un résultat centre l'arbre sur cette personne
 
 ### Informations détaillées
 
@@ -243,6 +244,7 @@ Facultatif : l'application n'a besoin ni de Node.js ni d'étape de compilation.
 
 ## Historique des versions
 
+- **v1.2.4** - Recherche : « Jean Emmanuel » est trouvé même séparé par un trait d'union ou un autre prénom, toutes les personnes trouvées sont affichées, règle commune à toutes les pages
 - **v1.2.3** - Qualité du code PHP (remarques SonarQube, comportement inchangé) ; le numéro d'un document ajouté est correctement renvoyé
 - **v1.2.2** - Correction importante : la restauration GEDCOM vidait la base sans rien importer ; restauration JSON réparée (dates à zéro) ; qualité du code de sauvegarde
 - **v1.2.1** - Corrections de sécurité et de fiabilité signalées par SonarQube et ESLint, sauvegarde et restauration (`api-backup.php`) incluses dans le dépôt, contenu de la sauvegarde mieux indiqué, libellés des formulaires, halo sur le résultat du convertisseur
