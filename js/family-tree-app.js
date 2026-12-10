@@ -217,39 +217,29 @@ class FamilyTreeApp {
     var storedDefaultId = localStorage.getItem("defaultPersonId");
     var currentPerson = this.familyDatabase[this.currentPersonId];
     var returnButtonMobile = document.getElementById("returnToDefaultMobile");
-    if (storedDefaultId) {
-      var defaultPerson = this.familyDatabase[storedDefaultId];
-      var referenceFullName = defaultPerson ? getFullName(defaultPerson) : "";
-      var refInfo = "<span class='tooltip-wrapper'>" + "<span style='color: #94a3b8; font-size: 0.8em;'>" +
-        referenceFullName +
-        "<span class='tooltip'>Individu racine</span>" +
-        "</span></span>";
-      returnButton.innerHTML = '<i class="fa-solid fa-bullseye"></i>' + refInfo;
-      returnButton.style.display = "inline-flex";
-      if (returnButtonMobile) returnButtonMobile.style.display = "flex";
-    } else {
-      returnButton.style.display = "none";
-      if (returnButtonMobile) returnButtonMobile.style.display = "none";
+    var surDepart = Boolean(currentPerson) && storedDefaultId === String(this.currentPersonId);
+
+    // Drapeau : plein sur le point de départ, vide quand on peut en définir un nouveau
+    var role = "Point de départ";
+    if (currentPerson) {
+      role = surDepart
+        ? "Vous êtes sur le point de départ : " + getFullName(currentPerson)
+        : "Définir " + getFullName(currentPerson) + " comme point de départ";
     }
-    if (storedDefaultId && this.currentPersonId) {
-      if (storedDefaultId === this.currentPersonId.toString()) {
-        defaultButton.innerHTML =
-          '<i class="fas fa-check-circle"></i> ' +
-          currentPerson.firstNames +
-          " " +
-          currentPerson.lastName;
-        defaultButton.classList.add("active");
-      } else {
-        defaultButton.innerHTML =
-          "<span class='tooltip-wrapper'>" +
-          "<span style='color: #94a3b8; font-size: 0.8em;'>" +
-          "<i class='fas fa-flag'></i>" + " " + getFullName(currentPerson) +
-          "<span class='tooltip'>Définir comme nouvel individu racine</span>" +
-          "</span>" +
-          "</span>";
-        defaultButton.classList.remove("active");
-      }
+    defaultButton.innerHTML = '<i class="' + (surDepart ? "fas" : "far") + ' fa-flag"></i>';
+    defaultButton.classList.toggle("active", surDepart);
+    defaultButton.title = role;
+    defaultButton.setAttribute("aria-label", role);
+
+    // Cible : seulement quand on s'est éloigné du point de départ (toujours disponible sur mobile)
+    var defaultPerson = storedDefaultId ? this.familyDatabase[storedDefaultId] : null;
+    if (defaultPerson) {
+      var retour = "Revenir à " + getFullName(defaultPerson);
+      returnButton.title = retour;
+      returnButton.setAttribute("aria-label", retour);
     }
+    returnButton.style.display = defaultPerson && !surDepart ? "inline-flex" : "none";
+    if (returnButtonMobile) returnButtonMobile.style.display = storedDefaultId ? "flex" : "none";
   }
   updateCurrentPersonName(personId) {
     var person = this.familyDatabase[personId];

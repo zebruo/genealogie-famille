@@ -2658,6 +2658,152 @@ UTILITAIRES
 
 
 /* ========================================
+   BARRE DE L'ARBRE (index.html, ordinateur)
+   ======================================== */
+
+/* Séparateurs et aide : absents sur mobile */
+.controls-sep,
+.tree-hint {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  /* Fratrie, Mariages et l'aide souris sont dans la barre et sous l'arbre */
+  .top-fixed-bar .legend-controls,
+  .top-fixed-bar .navigation-help-inline {
+    display: none;
+  }
+
+  /* Trois groupes dans l'ordre : recherche, point de départ, affichage */
+  .controls-actions.tree-toolbar {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .tree-toolbar .controls-sep {
+    display: block;
+    width: 1px;
+    height: 24px;
+    margin: 0 8px;
+    background: var(--border-color);
+  }
+
+  /* Bandeau uni, continu avec celui du titre : l'arbre passe clairement dessous */
+  .controls.tree-header {
+    padding: 55px 20px 10px;
+    background: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: none;
+  }
+
+  body:has(.tree-header) .top-fixed-bar {
+    box-shadow: none;
+  }
+
+  /* Une seule hauteur et un seul style : fond plein, sans contour apparent */
+  .tree-toolbar .action-button,
+  .tree-toolbar .generation-select,
+  .tree-toolbar .search-bar input {
+    height: 36px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--bg-primary);
+    font-size: 0.8rem;
+  }
+
+  .tree-toolbar .search-bar {
+    width: 300px;
+  }
+
+  .tree-toolbar .generation-select {
+    padding: 0 16px;
+  }
+
+  .tree-toolbar .action-button {
+    padding: 0 12px;
+  }
+
+  .tree-toolbar .icon-button {
+    width: 36px;
+    padding: 0;
+  }
+
+  .tree-toolbar .action-button:hover {
+    color: var(--accent-color);
+    background: var(--bg-primary);
+    transform: none;
+    box-shadow: none;
+  }
+
+  .tree-toolbar .action-button[aria-pressed="true"] {
+    background: var(--accent-color-alpha);
+  }
+
+  .tree-toolbar #setDefaultButton i {
+    color: var(--accent-color);
+  }
+
+  .tree-toolbar #setDefaultButton.active,
+  .tree-toolbar #setDefaultButton.active:hover {
+    background: var(--bg-primary);
+  }
+
+  .tree-hint {
+    display: block;
+    position: fixed;
+    right: 16px;
+    bottom: 8px;
+    z-index: 2;
+    margin: 0;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .tree-hint i {
+    color: var(--accent-color);
+  }
+}
+
+/* Écrans larges : titre, barre et aide sur une seule ligne */
+@media (min-width: 1200px) {
+  body:has(.tree-header) .top-fixed-bar {
+    height: 52px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  /* La barre se pose sur le bandeau, entre le titre (350px) et l'aide */
+  .controls.tree-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    left: 350px;
+    right: 70px;
+    height: 52px;
+    padding: 0;
+    background: transparent;
+    border-bottom: none;
+    z-index: 3001;
+  }
+
+  .controls-actions.tree-toolbar {
+    flex-wrap: nowrap;
+  }
+
+  .tree-toolbar .search-bar {
+    width: 240px;
+    min-width: 150px;
+  }
+}
+
+/* Assez de place des deux côtés : la barre est centrée sur l'écran */
+@media (min-width: 1500px) {
+  .controls.tree-header {
+    right: 350px;
+  }
+}
+
+/* ========================================
    AMÉLIORATIONS MOBILE - ARBRE
    ======================================== */
 

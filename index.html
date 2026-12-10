@@ -54,8 +54,8 @@
     </div>
 
     <div class="container">
-      <div class="controls">
-        <div class="controls-actions">
+      <div class="controls tree-header">
+        <div class="controls-actions tree-toolbar">
           <div class="search-bar">
             <i class="fas fa-search search-icon"></i>
             <input
@@ -73,6 +73,23 @@
             ></div>
           </div>
 
+          <span class="controls-sep" aria-hidden="true"></span>
+
+          <!-- Point de départ : l'info-bulle et l'icône sont mises à jour par updateDefaultButtonState() -->
+          <button class="action-button icon-button" id="setDefaultButton" title="Point de départ" aria-label="Point de départ">
+            <i class="far fa-flag"></i>
+          </button>
+
+          <button
+            class="action-button icon-button"
+            id="returnToDefaultButton"
+            style="display: none"
+          >
+            <i class="fas fa-bullseye"></i>
+          </button>
+
+          <span class="controls-sep" aria-hidden="true"></span>
+
           <select id="generationSelect" class="generation-select" aria-label="Nombre de générations">
             <option value="2">2 générations</option>
             <option value="3">3 générations</option>
@@ -81,20 +98,17 @@
             <option value="6" selected>6 générations</option>
           </select>
 
+          <!-- Sur ordinateur, ces boutons pilotent les cases du menu (affichées sur mobile) -->
+          <button class="action-button" id="siblingsButton" aria-pressed="false">
+            <i class="fas fa-users"></i>Fratrie
+          </button>
+
+          <button class="action-button" id="marriagesButton" aria-pressed="false">
+            <i class="fas fa-calendar-alt"></i>Mariages
+          </button>
+
           <button class="action-button" id="centerViewButton">
             <i class="fas fa-compress-arrows-alt"></i>Centrer
-          </button>
-
-          <button
-            class="action-button"
-            id="returnToDefaultButton"
-            style="display: none"
-          >
-            <i class="fas fa-home"></i>Retour
-          </button>
-
-          <button class="action-button" id="setDefaultButton">
-            <i class="fas fa-star"></i>Point de départ
           </button>
         </div>
       </div>
@@ -105,6 +119,8 @@
       </div>
 
       <div class="tree-container" id="tree-container"></div>
+
+      <p class="tree-hint"><i class="fas fa-lightbulb" aria-hidden="true"></i> Molette : zoom · Clic droit : déplacer</p>
 
       <!-- Contrôles de zoom mobile -->
       <div class="zoom-controls" id="zoomControls">
