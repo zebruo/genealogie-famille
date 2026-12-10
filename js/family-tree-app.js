@@ -1194,10 +1194,32 @@ class FamilyTreeApp {
       .attr("class", sexClass)
       .style("stroke", strokeColor || null);
 
+    // Info-bulle au survol : nom complet, dates et lieux (rien pour une personne confidentielle)
+    nodeG.append("title").text(this.infoBulle(person));
+
     // Ajouter le texte
     this.addNodeText(nodeG, person);
 
     return nodeG;
+  }
+
+  /**
+   * Texte de l'info-bulle d'un nœud
+   * @param {Object} person - Données de la personne
+   * @returns {string} Une ligne par information
+   */
+  infoBulle(person) {
+    if (person.isConfidential) return "Personne confidentielle";
+    var lignes = [[person.firstNames || person.firstName, (person.lastName || "").toUpperCase()].filter(Boolean).join(" ")];
+    if (person.surnom) lignes.push("dit " + person.surnom);
+    var evenement = function(symbole, date, lieu) {
+      var texte = [date, lieu].filter(Boolean).join(", ");
+      if (texte) lignes.push(symbole + " " + texte);
+    };
+    evenement(CONFIG.symbols.birth, person.fullBirthDate || person.birthDateDisplay || person.birthDate, person.birthPlace);
+    evenement(CONFIG.symbols.death, person.fullDeathDate || person.deathDateDisplay || person.deathDate, person.deathPlace);
+    if (person.occupation) lignes.push(person.occupation);
+    return lignes.join("\n");
   }
 
   /**
@@ -1219,55 +1241,90 @@ class FamilyTreeApp {
     }
 
     var maxWidth = CONFIG.node.width - 10;
+    // Au-delà, le texte (lignes de 17 px) déborde de la case de 130 px
+    var maxLines = 7;
+    // Un mot trop long peut être réduit jusqu'à 75 % de sa taille avant d'être coupé par « … »
+    var minFontRatio = 0.75;
 
-    // Fonction pour tronquer le texte
-    function truncateText(text, maxW, cssClass) {
-      if (!text) return "";
+    // Largeur et taille de police d'un texte, mesurées dans le style réel de la case
+    function mesurer(text, cssClass) {
       var temp = nodeG.append("text").style("visibility", "hidden").attr("class", cssClass || "").text(text);
-      var textWidth = temp.node().getComputedTextLength();
+      var node = temp.node();
+      var mesure = {
+        largeur: node.getComputedTextLength(),
+        police: Number.parseFloat(window.getComputedStyle(node).fontSize) || 13
+      };
       temp.remove();
+      return mesure;
+    }
 
-      if (textWidth <= maxW) return text;
+    // Une ligne : telle quelle si elle tient, sinon en police réduite, sinon coupée par « … »
+    function ajuster(text, cssClass) {
+      var mesure = mesurer(text, cssClass);
+      if (mesure.largeur <= maxWidth) return { text: text };
+      var ratio = maxWidth / mesure.largeur;
+      if (ratio >= minFontRatio) return { text: text, fontSize: (mesure.police * ratio).toFixed(1) + "px" };
 
       var truncated = text;
       while (truncated.length > 0) {
         truncated = truncated.slice(0, -1);
-        temp = nodeG.append("text").style("visibility", "hidden").attr("class", cssClass || "").text(truncated + "…");
-        textWidth = temp.node().getComputedTextLength();
-        temp.remove();
-        if (textWidth <= maxW) return truncated + "…";
+        if (mesurer(truncated + "…", cssClass).largeur <= maxWidth) return { text: truncated + "…" };
       }
-      return "…";
+      return { text: "…" };
+    }
+
+    // Répartit un mot composé sur plusieurs lignes, coupé après un trait d'union ou à une espace
+    // (« Jean-Baptiste » → « Jean- » / « Baptiste »)
+    function decouper(mot, cssClass) {
+      if (mesurer(mot, cssClass).largeur <= maxWidth) return [mot];
+      var morceaux = mot.match(/[^\s-]+-*|-+/g) || [mot];
+      var lignes = [];
+      morceaux.forEach(function(morceau) {
+        var derniere = lignes[lignes.length - 1];
+        if (derniere !== undefined) {
+          var essai = derniere + (derniere.endsWith("-") ? "" : " ") + morceau;
+          if (mesurer(essai, cssClass).largeur <= maxWidth) {
+            lignes[lignes.length - 1] = essai;
+            return;
+          }
+        }
+        lignes.push(morceau);
+      });
+      return lignes;
     }
 
     // Construire les lignes avec gaps
-    var lines = [];
     var lineHeight = 17;
     var gapAfterFirstnames = 4;  // Gap entre prénoms et nom
     var gapAfterLastname = 2;    // Gap entre nom et dates
 
-    // Prénoms - chaque prénom sur sa propre ligne
-    var firstNames = person.firstNames || person.firstName || "";
-    if (firstNames) {
-      var prenoms = firstNames.trim().split(/\s+/);
-      prenoms.forEach(function(prenom, index) {
-        lines.push({
-          text: truncateText(prenom, maxWidth, "node-text-firstname"),
-          class: "node-text-firstname",
-          extraGap: (index === prenoms.length - 1) ? gapAfterFirstnames : 0
+    // Prénoms (un par ligne) puis nom ; avecDecoupe : passer à la ligne dans les mots composés
+    function lignesDuNom(avecDecoupe) {
+      var resultat = [];
+      var ajouter = function(mot, cssClass, gapFinal) {
+        var parties = avecDecoupe ? decouper(mot, cssClass) : [mot];
+        parties.forEach(function(partie, index) {
+          var ligne = ajuster(partie, cssClass);
+          ligne.class = cssClass;
+          ligne.extraGap = index === parties.length - 1 ? gapFinal : 0;
+          resultat.push(ligne);
         });
-      });
+      };
+      var firstNames = person.firstNames || person.firstName || "";
+      if (firstNames) {
+        var prenoms = firstNames.trim().split(/\s+/);
+        prenoms.forEach(function(prenom, index) {
+          ajouter(prenom, "node-text-firstname", index === prenoms.length - 1 ? gapAfterFirstnames : 0);
+        });
+      }
+      var lastName = person.lastName || "";
+      if (lastName) {
+        ajouter(lastName.toUpperCase(), "node-text-lastname", gapAfterLastname);
+      }
+      return resultat;
     }
 
-    // Nom de famille
-    var lastName = person.lastName || "";
-    if (lastName) {
-      lines.push({
-        text: truncateText(person.isConfidential ? lastName : lastName.toUpperCase(), maxWidth, "node-text-lastname"),
-        class: "node-text-lastname",
-        extraGap: gapAfterLastname
-      });
-    }
+    var lines = lignesDuNom(true);
 
     // Dates avec "né en" / "née en" selon le sexe
     var birthYear = "";
@@ -1296,6 +1353,11 @@ class FamilyTreeApp {
       datesText = CONFIG.symbols.death + " " + deathYear;
     }
 
+    var nbLignesDates = datesText ? 1 : 0;
+    // Trop de lignes avec les mots composés répartis : revenir à un mot par ligne
+    if (lines.length + nbLignesDates > maxLines) {
+      lines = lignesDuNom(false);
+    }
     if (datesText) {
       lines.push({ text: datesText, class: "node-text-dates", extraGap: 0 });
     }
@@ -1319,6 +1381,7 @@ class FamilyTreeApp {
         .attr("x", 0)
         .attr("y", currentY)
         .attr("class", line.class)
+        .style("font-size", line.fontSize || null)
         .text(line.text);
       currentY += lineHeight + (line.extraGap || 0);
     });
