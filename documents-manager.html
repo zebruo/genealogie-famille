@@ -352,6 +352,8 @@
       </div>
     </div>
   </div>
+  <!-- Règle de recherche commune (méthodes static de UniversalSearchEngine) -->
+  <script src="js/search-engine.js"></script>
   <script>
     const CONFIG = {
       apiEndpoint: 'admin/api4.php',
@@ -373,13 +375,6 @@
     // ========================================
     // UTILITAIRES
     // ========================================
-    function normalizeText(text) {
-      return text
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    }
-
     function showTemporaryInfo(message, type = 'info') {
       const notification = document.createElement('div');
       notification.style.cssText = `
@@ -799,7 +794,7 @@
     }
 
     function handleMainSearch(e) {
-      const query = normalizeText(e.target.value);
+      const query = UniversalSearchEngine.normaliser(e.target.value);
       const suggestionsContainer = document.querySelector('.search-suggestions');
       // Partir des membres filtrés selon le filtre actif
       const baseFiltered = getBaseFilteredMembers();
@@ -807,11 +802,9 @@
         state.filteredMembers = sortMembers(baseFiltered);
         suggestionsContainer.classList.remove('show');
       } else {
-        state.filteredMembers = baseFiltered.filter(m => {
-          const fullName = normalizeText(`${m.prenom} ${m.nom}`);
-          const birthPlace = normalizeText(m.birthPlace || '');
-          return fullName.includes(query) || birthPlace.includes(query);
-        });
+        const mots = UniversalSearchEngine.mots(query);
+        state.filteredMembers = baseFiltered.filter(m =>
+          UniversalSearchEngine.correspond(mots, [`${m.prenom} ${m.nom}`, m.birthPlace, m.deathPlace]));
         const suggestions = state.filteredMembers.slice(0, 10);
         if (suggestions.length > 0) {
           suggestionsContainer.innerHTML = suggestions.map(m => {
@@ -829,12 +822,12 @@
             }
             // Formater la ville de naissance
             const birthPlaceInfo = m.birthPlace ?
-              `<span>${highlightMatch(m.birthPlace, e.target.value)}</span>` :
+              `<span>${UniversalSearchEngine.surligner(m.birthPlace, e.target.value, 'suggestion-highlight')}</span>` :
               '';
             return `
               <div class="suggestion-item" onclick="selectMemberFromSuggestion(${m.id})">
                 <div class="suggestion-main">
-                  ${highlightMatch(m.prenom + ' ' + m.nom, e.target.value)}
+                  ${UniversalSearchEngine.surligner(m.prenom + ' ' + m.nom, e.target.value, 'suggestion-highlight')}
                 </div>
                 <div class="suggestion-details">
                   ${dateInfo ? `<span>${dateInfo}</span>` : ''}
@@ -852,17 +845,6 @@
       state.currentPage = 1;
       renderTable();
       renderPagination();
-    }
-
-    function highlightMatch(text, query) {
-      if (!query) return text;
-      const normalized = normalizeText(query);
-      const index = normalizeText(text).indexOf(normalized);
-      if (index === -1) return text;
-      const start = text.substring(0, index);
-      const match = text.substring(index, index + query.length);
-      const end = text.substring(index + query.length);
-      return `${start}<span class="suggestion-highlight">${match}</span>${end}`;
     }
 
     function selectMemberFromSuggestion(id) {
@@ -1894,10 +1876,10 @@
       const input = document.getElementById('linkedMemberSearch');
       const suggestions = document.getElementById('linkedMemberSuggestions');
       input.addEventListener('input', () => {
-        const q = normalizeText(input.value.trim());
+        const q = UniversalSearchEngine.normaliser(input.value.trim());
         if (q.length < 2) { suggestions.style.display = 'none'; return; }
         const results = state.members
-          .filter(m => normalizeText(`${m.prenom || ''} ${m.nom || ''}`).includes(q))
+          .filter(m => UniversalSearchEngine.correspond(UniversalSearchEngine.mots(q), [`${m.prenom || ''} ${m.nom || ''}`]))
           .slice(0, 10);
         if (!results.length) { suggestions.style.display = 'none'; return; }
         suggestions.innerHTML = results.map(m => `

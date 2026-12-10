@@ -3,11 +3,52 @@
  * Compatible avec :
  * - tree-family (arbre généalogique)
  * - add-person (gestion des membres)
+ * La règle de recherche et la surbrillance (méthodes static) servent aussi à documents-manager.
  * 
  * Détecte automatiquement le contexte et s'adapte
  */
 
 class UniversalSearchEngine {
+  // ── Règle de recherche commune à toutes les pages ──────────────────────────
+
+  // Minuscules sans accents. La longueur est conservée, la surbrillance s'appuie dessus.
+  static normaliser(texte) {
+    return (texte || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  static mots(saisie) {
+    return UniversalSearchEngine.normaliser(saisie).split(/\s+/).filter(mot => mot.length > 0);
+  }
+
+  // Chaque mot doit se trouver dans au moins un des champs, dans n'importe quel ordre
+  static correspond(mots, champs) {
+    const normalises = champs.map(champ => UniversalSearchEngine.normaliser(champ));
+    return mots.every(mot => normalises.some(champ => champ.includes(mot)));
+  }
+
+  // Entourer d'un <span> les lettres couvertes par au moins un des mots saisis
+  static surligner(texte, saisie, classe) {
+    if (!texte) return '';
+    const source = texte.normalize('NFC');
+    const normalise = UniversalSearchEngine.normaliser(source);
+    const marquees = new Array(source.length).fill(false);
+    UniversalSearchEngine.mots(saisie).forEach(mot => {
+      for (let i = normalise.indexOf(mot); i !== -1; i = normalise.indexOf(mot, i + 1)) {
+        marquees.fill(true, i, i + mot.length);
+      }
+    });
+    let resultat = '';
+    for (let i = 0; i < source.length; i++) {
+      if (marquees[i] && !marquees[i - 1]) resultat += `<span class="${classe}">`;
+      resultat += source[i];
+      if (marquees[i] && !marquees[i + 1]) resultat += '</span>';
+    }
+    return resultat;
+  }
+
   constructor(contextData) {
     // Détecter le contexte (tree-family ou add-person)
     this.context = this.detectContext(contextData);
@@ -141,11 +182,7 @@ class UniversalSearchEngine {
    * @returns {string} Texte normalisé
    */
   normalizeString(text) {
-    return text
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim();
+    return UniversalSearchEngine.normaliser(text).trim();
   }
 
   /**
@@ -182,7 +219,7 @@ class UniversalSearchEngine {
    */
   performTreeFamilySearch(searchTerm) {
     const normalizedSearch = this.normalizeString(searchTerm);
-    const searchWords = normalizedSearch.split(/\s+/).filter(w => w.length > 0);
+    const searchWords = UniversalSearchEngine.mots(searchTerm);
     
     const scoredResults = Object.values(this.data.familyDatabase || {})
       .map((person) => {
@@ -195,12 +232,8 @@ class UniversalSearchEngine {
         const normalizedBirthPlace = this.normalizeString(person.birthPlace || '');
         const normalizedDeathPlace = this.normalizeString(person.deathPlace || '');
         
-        const allWordsMatch = searchWords.every(
-          (word) =>
-            normalizedFullName.includes(word) ||
-            normalizedBirthPlace.includes(word) ||
-            normalizedDeathPlace.includes(word)
-        );
+        const allWordsMatch = UniversalSearchEngine.correspond(searchWords,
+          [normalizedFullName, normalizedBirthPlace, normalizedDeathPlace]);
         
         if (!allWordsMatch) return null;
         
@@ -300,21 +333,10 @@ class UniversalSearchEngine {
       this.data.filteredMembers = this.sortMembers(this.data.members);
       this.searchResults.classList.remove('show');
     } else {
-      // Diviser la recherche en mots individuels
-      const searchWords = query.split(/\s+/).filter(w => w.length > 0);
+      const searchWords = UniversalSearchEngine.mots(query);
       
-      this.data.filteredMembers = this.data.members.filter(m => {
-        const fullName = this.normalizeString(`${m.firstNames} ${m.lastName}`);
-        const birthPlace = this.normalizeString(m.birthPlace || '');
-        const deathPlace = this.normalizeString(m.deathPlace || '');
-        
-        // Tous les mots doivent être trouvés dans au moins un des champs
-        return searchWords.every(word => 
-          fullName.includes(word) ||
-          birthPlace.includes(word) ||
-          deathPlace.includes(word)
-        );
-      });
+      this.data.filteredMembers = this.data.members.filter(m =>
+        UniversalSearchEngine.correspond(searchWords, [`${m.firstNames} ${m.lastName}`, m.birthPlace, m.deathPlace]));
       
       const suggestions = this.data.filteredMembers.slice(0, 10);
       
@@ -360,19 +382,13 @@ class UniversalSearchEngine {
       return;
     }
     
-    // Diviser la recherche en mots individuels
-    const searchWords = query.split(/\s+/).filter(w => w.length > 0);
+    const searchWords = UniversalSearchEngine.mots(query);
     
     const filtered = this.data.members.filter(m => {
-      const fullName = this.normalizeString(`${m.firstNames} ${m.lastName}`);
-      
-      // Tous les mots doivent être trouvés dans le nom complet
-      const matchesSearch = searchWords.every(word => fullName.includes(word));
-      
       // Exclure le membre en édition
       const notEditingMember = !this.data.editingMember || m.id !== this.data.editingMember.id;
       
-      return matchesSearch && notEditingMember;
+      return notEditingMember && UniversalSearchEngine.correspond(searchWords, [`${m.firstNames} ${m.lastName}`]);
     });
     
     if (filtered.length > 0) {
@@ -401,95 +417,17 @@ class UniversalSearchEngine {
    * @returns {string} HTML avec surbrillance
    */
   highlightText(text, searchTerm) {
-    if (!text) return '';
-    if (!searchTerm || searchTerm.trim() === '') return text;
-    
-    const normalizedSearch = this.normalizeString(searchTerm.trim());
-    const searchWords = normalizedSearch.split(/\s+/).filter(w => w.length > 0);
-    let result = text;
-    
-    searchWords.forEach((word) => {
-      let lastIndex = 0;
-      let tempResult = '';
-      let insideTag = false;
-
-      for (let i = 0; i < result.length; i++) {
-        if (result[i] === '<') {
-          insideTag = true;
-        }
-        if (result[i] === '>') {
-          insideTag = false;
-          tempResult += result.substring(lastIndex, i + 1);
-          lastIndex = i + 1;
-          continue;
-        }
-        if (insideTag) continue;
-
-        if (this.normalizeString(result.substr(i, word.length)) === word) {
-          tempResult += result.substring(lastIndex, i);
-          const matchedText = result.substr(i, word.length);
-          tempResult += '<span class="search-highlight">' + matchedText + '</span>';
-          lastIndex = i + word.length;
-          i += word.length - 1;
-        }
-      }
-      tempResult += result.substring(lastIndex);
-      if (tempResult !== result) result = tempResult;
-    });
-    
-    return result;
+    return UniversalSearchEngine.surligner(text, searchTerm, 'search-highlight');
   }
 
   /**
-   * Met en surbrillance pour add-person (supporte multi-mots)
-   * Utilise la même logique éprouvée que highlightText
+   * Met en surbrillance pour add-person
    * @param {string} text - Texte à traiter
    * @param {string} query - Terme recherché
    * @returns {string} HTML avec surbrillance
    */
   highlightMatch(text, query) {
-    if (!query || !text) return text;
-    
-    const searchWords = this.normalizeString(query).split(/\s+/).filter(w => w.length > 0);
-    let result = text;
-    
-    searchWords.forEach(word => {
-      let lastIndex = 0;
-      let tempResult = '';
-      let insideTag = false;
-
-      for (let i = 0; i < result.length; i++) {
-        // Détecter si on est dans une balise HTML
-        if (result[i] === '<') {
-          insideTag = true;
-        }
-        if (result[i] === '>') {
-          insideTag = false;
-          tempResult += result.substring(lastIndex, i + 1);
-          lastIndex = i + 1;
-          continue;
-        }
-
-        // Ne pas highlighter si on est dans une balise
-        if (insideTag) continue;
-
-        // Vérifier si on a une correspondance
-        if (this.normalizeString(result.substr(i, word.length)) === word) {
-          tempResult += result.substring(lastIndex, i);
-          const matchedText = result.substr(i, word.length);
-          tempResult += '<span class="suggestion-highlight">' + matchedText + '</span>';
-          lastIndex = i + word.length;
-          i += word.length - 1;
-        }
-      }
-
-      tempResult += result.substring(lastIndex);
-      if (tempResult !== result) {
-        result = tempResult;
-      }
-    });
-    
-    return result;
+    return UniversalSearchEngine.surligner(text, query, 'suggestion-highlight');
   }
 
   /**
