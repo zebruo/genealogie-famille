@@ -42,6 +42,11 @@ const CONFIG = {
     zoomExtent: [0.2, 3],      // [min, max] - min ajusté pour arbres avec 6 générations
     mobileBreakpoint: 768,     // Largeur en-dessous de laquelle on applique le zoom mobile
     mobileInitialScale: 0.6,  // Zoom initial sur mobile (centré sur la racine)
+    // Ordinateur : la vue de départ montre la racine, sa famille proche et jusqu'à
+    // initialGenerations générations d'ancêtres, en réduisant ce nombre si le zoom
+    // descendrait sous minReadableScale (texte trop petit). « Centrer » montre tout l'arbre.
+    initialGenerations: 3,
+    minReadableScale: 0.65,
   },
 
   // Marges (non utilisées avec le zoom - garder à 0)

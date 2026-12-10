@@ -264,6 +264,15 @@ class FamilyTreeApp {
         .call(this.visualizer.zoom.transform, this.visualizer.lastOptimalTransform);
     }
   }
+  // Revenir à la vue de départ (racine et générations proches)
+  resetView() {
+    if (this.visualizer.zoom && this.visualizer.lastInitialTransform) {
+      d3.select("#tree-container svg")
+        .transition()
+        .duration(CONFIG.transitionDuration)
+        .call(this.visualizer.zoom.transform, this.visualizer.lastInitialTransform);
+    }
+  }
   async setDefaultPerson() {
     if (this.currentPersonId) {
       const person = this.familyDatabase[this.currentPersonId];

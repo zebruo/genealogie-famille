@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
 window.addEventListener("resize", function() {
   if (familyTreeApp.visualizer && familyTreeApp.familyTree) {
     setTimeout(function() {
-      familyTreeApp.centerView();
+      familyTreeApp.resetView();
     }, 100);
   }
 });
