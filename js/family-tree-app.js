@@ -957,11 +957,13 @@ class FamilyTreeApp {
         var siblingX = rootNode.x - CONFIG.sibling.spacing * (index + 1);
         var siblingY = rootNode.y;
 
-        // Lien par le HAUT : horizontal puis descend vers fratrie
+        // Lien par le HAUT : monte depuis la case (indispensable si les parents sont inconnus),
+        // horizontal, puis descend vers la fratrie
         g.append("path")
           .attr("class", "sibling-link")
           .attr("d",
-            "M " + rootNode.x + " " + linkY +
+            "M " + rootNode.x + " " + topY +
+            " V " + linkY +
             " H " + siblingX +
             " V " + topY
           );
@@ -1141,14 +1143,16 @@ class FamilyTreeApp {
           siblingX = person.x + direction * CONFIG.sibling.spacing * offset;
         }
 
-        // Lien par le HAUT : du haut de l'ancêtre, monte, va à gauche/droite, puis descend vers fratrie
+        // Lien par le HAUT : du haut de l'ancêtre, monte (indispensable si ses parents sont inconnus),
+        // va à gauche/droite, puis descend vers fratrie
         var topY = person.y - h / 2;
         var linkY = topY - bendHeight;
 
         g.append("path")
           .attr("class", "sibling-link")
           .attr("d",
-            "M " + person.x + " " + linkY +
+            "M " + person.x + " " + topY +
+            " V " + linkY +
             " H " + siblingX +
             " V " + topY
           );
