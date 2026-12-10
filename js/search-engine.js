@@ -338,7 +338,7 @@ class UniversalSearchEngine {
       this.data.filteredMembers = this.data.members.filter(m =>
         UniversalSearchEngine.correspond(searchWords, [`${m.firstNames} ${m.lastName}`, m.birthPlace, m.deathPlace]));
       
-      const suggestions = this.data.filteredMembers.slice(0, 10);
+      const suggestions = this.data.filteredMembers; // toutes : la liste défile
       
       if (suggestions.length > 0) {
         this.searchResults.innerHTML = suggestions.map(m => `
@@ -392,7 +392,7 @@ class UniversalSearchEngine {
     });
     
     if (filtered.length > 0) {
-      this.relationResults.innerHTML = filtered.slice(0, 10).map(m => `
+      this.relationResults.innerHTML = filtered.map(m => `
         <div class="suggestion-item" onclick="selectRelation(${m.id})">
           <div class="suggestion-main">
             ${this.highlightMatch(m.firstNames + ' ' + m.lastName, e.target.value)}

@@ -805,7 +805,7 @@
         const mots = UniversalSearchEngine.mots(query);
         state.filteredMembers = baseFiltered.filter(m =>
           UniversalSearchEngine.correspond(mots, [`${m.prenom} ${m.nom}`, m.birthPlace, m.deathPlace]));
-        const suggestions = state.filteredMembers.slice(0, 10);
+        const suggestions = state.filteredMembers; // toutes : la liste défile
         if (suggestions.length > 0) {
           suggestionsContainer.innerHTML = suggestions.map(m => {
             const bDisp = m.birthDateDisplay || m.birthDate;
@@ -1879,8 +1879,7 @@
         const q = UniversalSearchEngine.normaliser(input.value.trim());
         if (q.length < 2) { suggestions.style.display = 'none'; return; }
         const results = state.members
-          .filter(m => UniversalSearchEngine.correspond(UniversalSearchEngine.mots(q), [`${m.prenom || ''} ${m.nom || ''}`]))
-          .slice(0, 10);
+          .filter(m => UniversalSearchEngine.correspond(UniversalSearchEngine.mots(q), [`${m.prenom || ''} ${m.nom || ''}`]));
         if (!results.length) { suggestions.style.display = 'none'; return; }
         suggestions.innerHTML = results.map(m => `
           <div class="suggestion-item" style="padding:8px 12px; cursor:pointer;"
