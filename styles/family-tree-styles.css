@@ -340,6 +340,12 @@ ROOT TAB
   color: var(--accent-color);
 }
 
+/* Histoires et GEDCOM sans utilité pour le moment : retirer cette règle pour les réafficher */
+#rootTabStories,
+#rootTabGedcom {
+  display: none;
+}
+
 .root-tab-icon .tooltip {
   position: absolute;
   left: calc(100% + 4px);

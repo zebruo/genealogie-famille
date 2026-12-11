@@ -99,16 +99,20 @@
           </select>
 
           <!-- Sur ordinateur, ces boutons pilotent les cases du menu (affichées sur mobile) -->
-          <button class="action-button" id="siblingsButton" aria-pressed="false">
-            <i class="fas fa-users"></i>Fratrie
+          <!-- Info-bulles de Fratrie et Mariages mises à jour par ui-manager.js selon leur état -->
+          <button class="action-button icon-button" id="siblingsButton" aria-pressed="false"
+            title="Afficher les frères et sœurs" aria-label="Frères et sœurs">
+            <i class="fas fa-users"></i>
           </button>
 
-          <button class="action-button" id="marriagesButton" aria-pressed="false">
-            <i class="fas fa-ring"></i>Mariages
+          <button class="action-button icon-button" id="marriagesButton" aria-pressed="false"
+            title="Afficher les années de mariage" aria-label="Années de mariage">
+            <i class="fas fa-ring"></i>
           </button>
 
-          <button class="action-button" id="centerViewButton">
-            <i class="fas fa-down-left-and-up-right-to-center"></i>Centrer
+          <button class="action-button icon-button" id="centerViewButton"
+            title="Voir l'arbre en entier" aria-label="Voir l'arbre en entier">
+            <i class="fas fa-down-left-and-up-right-to-center"></i>
           </button>
         </div>
       </div>

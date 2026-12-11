@@ -50,8 +50,8 @@ class UIManager {
     this.toggleMarriageDates.addEventListener("change", () =>
       this.app.toggleMarriageDates()
     );
-    this.lierBouton("siblingsButton", this.toggleSiblings);
-    this.lierBouton("marriagesButton", this.toggleMarriageDates);
+    this.lierBouton("siblingsButton", this.toggleSiblings, "les frères et sœurs");
+    this.lierBouton("marriagesButton", this.toggleMarriageDates, "les années de mariage");
     // Utiliser la délégation d'événements pour le bouton close (recréé dynamiquement)
     document
       .getElementById("person-panel")
@@ -63,9 +63,12 @@ class UIManager {
   }
 
   // Bouton à bascule de la barre : actionne la case du menu et reflète son état
-  lierBouton(idBouton, caseACocher) {
+  lierBouton(idBouton, caseACocher, objet) {
     var bouton = document.getElementById(idBouton);
-    var refleter = () => bouton.setAttribute("aria-pressed", String(caseACocher.checked));
+    var refleter = () => {
+      bouton.setAttribute("aria-pressed", String(caseACocher.checked));
+      bouton.title = (caseACocher.checked ? "Masquer " : "Afficher ") + objet;
+    };
     bouton.addEventListener("click", () => caseACocher.click());
     caseACocher.addEventListener("change", refleter);
     refleter();
