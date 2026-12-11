@@ -1,6 +1,6 @@
 # Arbre Généalogique Familial
 
-**Version 1.2.4**
+**Version 1.3.0**
 
 Application web professionnelle et interactive pour visualiser et gérer un arbre généalogique ascendant avec une interface moderne. Accès sécurisé par rôles (administrateur / visiteur).
 
@@ -246,6 +246,7 @@ Facultatif : l'application n'a besoin ni de Node.js ni d'étape de compilation.
 
 ## Historique des versions
 
+- **v1.3.0** - Standard visuel commun à tout le site (palette de couleurs et de formes, encarts, boutons, badges, jour et nuit), page de connexion comprise ; arbre plus lisible (vue de départ, noms composés, fratries, dates, info-bulle, barre d'outils dans le bandeau du titre, « Centrer » cadre l'arbre dessiné) ; liens « Registre » vers les Archives de la Manche dans la fiche ; menus rangés dans `menus/`
 - **v1.2.4** - Recherche : « Jean Emmanuel » est trouvé même séparé par un trait d'union ou un autre prénom, toutes les personnes trouvées sont affichées, règle commune à toutes les pages
 - **v1.2.3** - Qualité du code PHP (remarques SonarQube, comportement inchangé) ; le numéro d'un document ajouté est correctement renvoyé
 - **v1.2.2** - Correction importante : la restauration GEDCOM vidait la base sans rien importer ; restauration JSON réparée (dates à zéro) ; qualité du code de sauvegarde
