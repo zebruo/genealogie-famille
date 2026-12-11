@@ -17,11 +17,12 @@
     }
 
     .backup-header {
-      background: var(--bg-color);
-      border-radius: 12px;
+      background: var(--carte);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-carte);
       padding: 30px;
       margin-bottom: 30px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      box-shadow: var(--ombre-carte);
     }
 
     .backup-header h1 {
@@ -34,7 +35,7 @@
     }
 
     .backup-header h1 i {
-      color: var(--button-bg);
+      color: var(--accent-color);
     }
 
     .backup-header p {
@@ -44,11 +45,12 @@
     }
 
     .backup-section {
-      background: var(--bg-color);
-      border-radius: 12px;
+      background: var(--carte);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-carte);
       padding: 25px;
       margin-bottom: 25px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      box-shadow: var(--ombre-carte);
     }
 
     .backup-section h2 {
@@ -59,11 +61,11 @@
       align-items: center;
       gap: 10px;
       padding-bottom: 15px;
-      border-bottom: 2px solid var(--border-color);
+      border-bottom: 1px solid var(--bord);
     }
 
     .backup-section h2 i {
-      color: var(--button-bg);
+      color: var(--accent-color);
     }
 
     .backup-options {
@@ -74,18 +76,22 @@
     }
 
     .backup-option {
-      background: var(--bg-primary);
-      border: 2px solid var(--border-color);
-      border-radius: 8px;
+      background: var(--creux);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-petit);
       padding: 20px;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
     }
 
     .backup-option:hover {
-      border-color: var(--button-bg);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(69, 183, 175, 0.2);
+      border-color: var(--accent-color);
+    }
+
+    /* Option cochée : mise en avant discrète */
+    .backup-option:has(input:checked) {
+      border-color: var(--accent-color);
+      background: var(--accent-doux);
     }
 
     .backup-option input[type="checkbox"],
@@ -119,63 +125,66 @@
     }
 
     .btn {
-      padding: 12px 24px;
-      border: none;
-      border-radius: 8px;
+      padding: 10px 20px;
+      border: 1px solid transparent;
+      border-radius: var(--r-petit);
       font-size: 1em;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all var(--transition-fast);
       display: inline-flex;
       align-items: center;
       gap: 10px;
     }
 
     .btn-primary {
-      background: var(--button-bg);
-      color: white;
+      background: var(--accent-color);
+      color: var(--sur-accent);
     }
 
     .btn-primary:hover {
-      background: #3ca59d;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(69, 183, 175, 0.3);
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
-      background: var(--bg-color);
-      color: var(--text-primary);
-      border: 2px solid var(--border-color);
+      background: var(--creux);
+      color: var(--texte);
+      border-color: var(--bord);
     }
 
     .btn-secondary:hover {
-      border-color: var(--button-bg);
-      color: var(--button-bg);
+      border-color: var(--accent-color);
+      color: var(--accent-color);
     }
 
+    /* Messages de résultat : mêmes couleurs que les encarts du standard */
     .backup-status {
       margin-top: 20px;
-      padding: 15px;
-      border-radius: 8px;
+      padding: 12px 16px;
+      border-radius: var(--r-petit);
+      border-left: 3px solid;
+      color: var(--texte);
       display: none;
     }
 
     .backup-status.success {
-      background: #d4edda;
-      color: #155724;
-      border: 1px solid #c3e6cb;
+      background: var(--ok-doux);
+      border-color: var(--ok);
     }
 
     .backup-status.error {
-      background: #f8d7da;
-      color: #721c24;
-      border: 1px solid #f5c6cb;
+      background: var(--erreur-doux);
+      border-color: var(--erreur);
     }
 
     .backup-status.info {
-      background: #d1ecf1;
-      color: #0c5460;
-      border: 1px solid #bee5eb;
+      background: var(--info-doux);
+      border-color: var(--info);
     }
 
     .backup-history {
@@ -183,9 +192,9 @@
     }
 
     .backup-history-item {
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
+      background: var(--creux);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-petit);
       padding: 15px;
       margin-bottom: 10px;
       display: flex;
@@ -221,9 +230,10 @@
     }
 
     .stat-card {
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
+      background: var(--creux);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-petit);
+      box-shadow: none;
       padding: 20px;
       text-align: center;
     }
@@ -231,7 +241,8 @@
     .stat-value {
       font-size: 2em;
       font-weight: bold;
-      color: var(--button-bg);
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-color);
       margin-bottom: 5px;
     }
 
@@ -251,7 +262,12 @@
     }
 
     .fa-trash {
-      color: #f44336;
+      color: var(--erreur);
+    }
+
+    .backup-section h3 {
+      color: var(--texte);
+      font-size: 1.1em;
     }
 
     @media (max-width: 768px) {
@@ -352,10 +368,12 @@
       <p>Gérez vos sauvegardes et restaurations de données généalogiques</p>
     </div>
 
-    <div id="apiUnavailableBanner" style="display:none; padding: 16px 20px; background: var(--accent-color-alpha); border-radius: var(--radius-md); margin-bottom: 25px; color: var(--text-primary);">
-      <i class="fas fa-triangle-exclamation" style="color: #ff9800; margin-right: 8px;"></i>
-      <strong>Fonctionnalité non disponible sur cette installation.</strong>
-      Le fichier <code>admin/api-backup.php</code> est absent ou ne répond pas — voir le README.
+    <div id="apiUnavailableBanner" class="encart encart-alerte" style="display:none; margin-bottom: 25px;">
+      <i class="fas fa-triangle-exclamation"></i>
+      <div>
+        <strong>Fonctionnalité non disponible sur cette installation.</strong>
+        Le fichier <code>admin/api-backup.php</code> est absent ou ne répond pas — voir le README.
+      </div>
     </div>
 
     <!-- Statistiques -->
@@ -390,9 +408,9 @@
       <h2><i class="fas fa-save"></i> Créer une Sauvegarde</h2>
 
       <div id="tableSelectionSection">
-      <h3 style="margin-top: 0; color: var(--text-primary); font-size: 1.1em;">Contenu de la sauvegarde :</h3>
+      <h3 style="margin-top: 0;">Contenu de la sauvegarde :</h3>
       <!-- Indique si la sauvegarde couvre toute la base (mis à jour par updateBackupScope) -->
-      <div id="backupScope" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 16px; color: var(--text-primary); font-size: 0.9em;">
+      <div id="backupScope" class="encart encart-ok" style="align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
         <span id="backupScopeText"></span>
         <button type="button" class="btn btn-secondary" id="btnSelectAllTables" style="padding: 6px 14px; font-size: 0.9em;">
           <i class="fas fa-check-double"></i> Tout cocher
@@ -442,18 +460,20 @@
       </div>
       </div>
 
-      <div id="gedcomNote" style="display:none; padding: 12px 16px; background: var(--accent-color-alpha); border-radius: var(--radius-md); margin-bottom: 16px; color: var(--text-primary); font-size: 0.9em;">
-        <i class="fas fa-info-circle" style="color: var(--accent-color); margin-right: 8px;"></i>
-        Le format GEDCOM exporte automatiquement <strong>membres, mariages et relations</strong> — la sélection des tables ci-dessus est ignorée.
-        Ce n'est <strong>pas une sauvegarde complète</strong> : sa restauration perd notamment les fratries, les dates affichées, les surnoms et les sources de naissance et de décès. Pour restaurer, préférez le format SQL.
+      <div id="gedcomNote" class="encart encart-info" style="display:none;">
+        <i class="fas fa-info-circle"></i>
+        <div>
+          Le format GEDCOM exporte automatiquement <strong>membres, mariages et relations</strong> — la sélection des tables ci-dessus est ignorée.
+          Ce n'est <strong>pas une sauvegarde complète</strong> : sa restauration perd notamment les fratries, les dates affichées, les surnoms et les sources de naissance et de décès. Pour restaurer, préférez le format SQL.
+        </div>
       </div>
 
-      <div style="padding: 12px 16px; background: rgba(230, 160, 40, 0.15); border-radius: var(--radius-md); margin-bottom: 16px; color: var(--text-primary); font-size: 0.9em;">
-        <i class="fas fa-triangle-exclamation" style="color: #d99a1e; margin-right: 8px;"></i>
-        Les fichiers PDF et photos (dossier <code>uploads/</code>) ne sont pas inclus dans la sauvegarde : copiez ce dossier à part.
+      <div class="encart encart-alerte">
+        <i class="fas fa-triangle-exclamation"></i>
+        <div>Les fichiers PDF et photos (dossier <code>uploads/</code>) ne sont pas inclus dans la sauvegarde : copiez ce dossier à part.</div>
       </div>
 
-      <h3 style="color: var(--text-primary); font-size: 1.1em;">Format de sauvegarde :</h3>
+      <h3>Format de sauvegarde :</h3>
       <div class="backup-options">
         <div class="backup-option">
           <label>
@@ -508,7 +528,7 @@
     <div class="backup-section">
       <h2><i class="fas fa-upload"></i> Restaurer une Sauvegarde</h2>
       <p style="color: var(--text-secondary); margin-bottom: 20px;">
-        <i class="fas fa-exclamation-triangle" style="color: #ff9800;"></i>
+        <i class="fas fa-exclamation-triangle" style="color: var(--alerte);"></i>
         <strong>Attention :</strong> La restauration remplacera toutes les données actuelles. Créez une sauvegarde avant de continuer.
       </p>
 
@@ -549,7 +569,7 @@
 
     // Afficher le bandeau "API indisponible" et stopper le spinner d'historique
     function showApiUnavailable() {
-      document.getElementById('apiUnavailableBanner').style.display = 'block';
+      document.getElementById('apiUnavailableBanner').style.display = 'flex';
       document.getElementById('backupHistory').innerHTML =
         '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">Historique indisponible</p>';
     }
@@ -629,17 +649,16 @@
       const text = document.getElementById('backupScopeText');
       const allChecked = checked === TABLE_CHECKBOX_IDS.length;
 
+      // Vert (encart-ok) si tout est coché, orange (encart-alerte) sinon
+      scope.className = 'encart ' + (allChecked ? 'encart-ok' : 'encart-alerte');
       if (allChecked) {
-        scope.style.background = 'var(--accent-color-alpha)';
-        text.innerHTML = '<i class="fas fa-circle-check" style="color: var(--accent-color); margin-right: 8px;"></i>'
+        text.innerHTML = '<i class="fas fa-circle-check" style="color: var(--ok); margin-right: 8px;"></i>'
           + '<strong>Base de données complète</strong> : toutes les tables sont incluses';
       } else if (checked === 0) {
-        scope.style.background = 'rgba(230, 160, 40, 0.15)';
-        text.innerHTML = '<i class="fas fa-triangle-exclamation" style="color: #d99a1e; margin-right: 8px;"></i>'
+        text.innerHTML = '<i class="fas fa-triangle-exclamation" style="color: var(--alerte); margin-right: 8px;"></i>'
           + '<strong>Aucune table sélectionnée</strong>';
       } else {
-        scope.style.background = 'rgba(230, 160, 40, 0.15)';
-        text.innerHTML = '<i class="fas fa-triangle-exclamation" style="color: #d99a1e; margin-right: 8px;"></i>'
+        text.innerHTML = '<i class="fas fa-triangle-exclamation" style="color: var(--alerte); margin-right: 8px;"></i>'
           + '<strong>Sauvegarde partielle</strong> : la restaurer ne remettra que les tables cochées';
       }
       document.getElementById('btnSelectAllTables').style.display = allChecked ? 'none' : '';
@@ -657,7 +676,7 @@
       radio.addEventListener('change', function() {
         const isGedcom = this.value === 'gedcom';
         document.getElementById('tableSelectionSection').style.display = isGedcom ? 'none' : '';
-        document.getElementById('gedcomNote').style.display = isGedcom ? 'block' : 'none';
+        document.getElementById('gedcomNote').style.display = isGedcom ? 'flex' : 'none';
       });
     });
 

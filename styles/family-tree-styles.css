@@ -1117,6 +1117,36 @@ TABLEAUX
 }
 
 /* ========================================
+ENCARTS DE MESSAGE (standard visuel)
+<div class="encart encart-info"><i class="fas fa-circle-info"></i><div>Texte</div></div>
+======================================== */
+.encart {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: var(--r-petit);
+  border-left: 3px solid;
+  color: var(--texte);
+  font-size: 0.9em;
+}
+
+.encart > i {
+  margin-top: 3px;
+}
+
+.encart-ok { background: var(--ok-doux); border-color: var(--ok); }
+.encart-info { background: var(--info-doux); border-color: var(--info); }
+.encart-alerte { background: var(--alerte-doux); border-color: var(--alerte); }
+.encart-erreur { background: var(--erreur-doux); border-color: var(--erreur); }
+
+.encart-ok > i { color: var(--ok); }
+.encart-info > i { color: var(--info); }
+.encart-alerte > i { color: var(--alerte); }
+.encart-erreur > i { color: var(--erreur); }
+
+/* ========================================
 PAGINATION
 ======================================== */
 .pagination {
