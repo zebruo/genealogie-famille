@@ -424,10 +424,12 @@
         .catch(error => {
           console.error('Erreur complète:', error);
           document.getElementById('detailsBody').innerHTML = `
-              <div class="error-message">
+              <div class="encart encart-erreur">
                 <i class="fas fa-exclamation-triangle"></i>
-                <p>Erreur lors du chargement des détails</p>
-                <small style="color: #999; margin-top: 10px; display: block;">${escapeHtml(error.message)}</small>
+                <div>
+                  <p style="margin: 0;">Erreur lors du chargement des détails</p>
+                  <small style="color: var(--texte-2); margin-top: 6px; display: block;">${escapeHtml(error.message)}</small>
+                </div>
               </div>
             `;
         });
