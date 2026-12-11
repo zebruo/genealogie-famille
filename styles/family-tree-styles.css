@@ -16,11 +16,9 @@ VARIABLES CSS - THÈME CLAIR
   --text-primary: var(--texte);
   --text-secondary: var(--texte-2);
   --tree-date-color: #4b5563;
-  --tree-bg: var(--page); /* fond de la page de l'arbre (index.html) : suit le fond de page */
 
   /* Bordures et séparateurs */
   --border-color: #b0b9c2;
-  --card-border: #dee2e6;
 
   /* Ombres */
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
@@ -29,11 +27,6 @@ VARIABLES CSS - THÈME CLAIR
   --shadow-panel: 8px 0 16px rgba(0, 0, 0, 0.1);
   --shadow-top: 0 2px 4px rgba(0, 0, 0, 0.1);
   --shadow-bottom: 0 -2px 4px rgba(0, 0, 0, 0.1);
-
-  /* Effets de survol */
-
-  /* Suggestions et recherche */
-  --highlight-bg: #45b7af;
 
   /* Couleurs de liens */
   --link-color: #ccc;
@@ -73,24 +66,19 @@ VARIABLES CSS - MODE SOMBRE
   --accent-color-alpha: color-mix(in srgb, var(--accent-color) 20%, transparent);
   --accent-color-alpha-light: color-mix(in srgb, var(--accent-color) 10%, transparent);
   --tree-date-color: #cbd5e1;
-  --tree-bg: var(--page);
 
   /* Bordures */
   --border-color: #334155;
-  --card-border: #4a4a4a;
-
-  /* Effets de survol */
 
   /* Couleurs de liens */
   --link-color: #4a4a4a;
-  --highlight-bg: #45b7af;
 }
 
 /* ========================================
 STANDARD VISUEL (en cours de mise en place)
 Un jeton par rôle, pour toutes les pages. Les anciennes variables ci-dessus
 restent en service tant que les composants et les pages n'ont pas été repris.
-L'arbre garde ses propres réglages (--tree-bg, cases, liens).
+L'arbre garde ses propres réglages (cases, liens, dates).
 ======================================== */
 :root {
   /* Surfaces */
@@ -459,7 +447,7 @@ EN-TÊTES ET SECTIONS
    Sur mobile, la bande des contrôles suit ce fond (sur ordinateur, elle prend celui du bandeau). */
 body:has(#tree-container),
 .controls.tree-header {
-  background-color: var(--tree-bg);
+  background-color: var(--page);
 }
 
 /* ========================================
@@ -1264,7 +1252,7 @@ RÉSULTATS DE RECHERCHE
 }
 
 .search-highlight {
-  background-color: var(--highlight-bg);
+  background-color: var(--accent-color);
   padding: 1px 3px;
   border-radius: 2px;
   font-weight: 600;
@@ -1778,7 +1766,7 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
   padding: 6px 10px;
   background: var(--creux);
   color: var(--text-primary);
-  border: 1px solid var(--card-border);
+  border: 1px solid var(--bord);
   border-radius: var(--r-petit);
   box-shadow: var(--shadow-lg);
   font-size: 0.72rem;
