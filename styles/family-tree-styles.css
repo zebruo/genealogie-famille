@@ -10,8 +10,6 @@ VARIABLES CSS - THÈME CLAIR
   --bg-color: #fdfdfd;
   --bg-primary: #f0f2f5;
   --bg-secondary: #becddd;
-  --bg-tertiary: #c8d0d6;
-  --form-section-bg: #f8f9fa;
 
   /* Couleurs de texte */
   --text-color: #1c3641;
@@ -20,23 +18,16 @@ VARIABLES CSS - THÈME CLAIR
   --tree-date-color: #4b5563;
   --tree-bg: #f3f5f7; /* fond de la page de l'arbre (index.html) */
 
-  /* Sidebar et navigation */
-  --sidebar-bg: linear-gradient(145deg, #e6eef2, #d8e3e8);
-
   /* Boutons */
   --button-bg: #45b7af;
   --button-text: #ffffff;
   --button-hover: #3ca29a;
 
   /* Bordures et séparateurs */
-  --input-border: #dee2e6;
   --border-color: #b0b9c2;
-  --table-border: #dee2e6;
   --card-border: #dee2e6;
 
   /* Ombres */
-  --controls-shadow:
-    0 8px 16px rgba(0, 0, 0, 0.06), 0 4px 4px rgba(0, 0, 0, 0.1);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.1);
@@ -48,7 +39,6 @@ VARIABLES CSS - THÈME CLAIR
   --table-hover-bg: rgba(69, 183, 175, 0.05);
 
   /* Suggestions et recherche */
-  --suggestion-hover: #f0f8f7;
   --highlight-bg: #45b7af;
 
   /* Couleurs de liens */
@@ -67,16 +57,8 @@ VARIABLES CSS - THÈME CLAIR
   /* Couleurs des graphiques */
   --chart-color-1: #45b7af;
   --chart-color-2: #ff69b4;
-  --chart-color-3: #808080;
   --chart-color-4: #4caf50;
   --chart-color-5: #607d8b;
-
-  /* Rayons de bordure */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-pill: 20px;
-  --radius-full: 30px;
 
   /* Transitions */
   --transition-fast: 0.2s ease;
@@ -91,8 +73,6 @@ VARIABLES CSS - MODE SOMBRE
   --bg-color: #1e293b;
   --bg-primary: #1e293b;
   --bg-secondary: #293d58;
-  --bg-tertiary: #151c29;
-  --form-section-bg: #2a2a2a;
 
   /* Couleurs de texte */
   --text-color: #ffffff;
@@ -101,25 +81,17 @@ VARIABLES CSS - MODE SOMBRE
   --tree-date-color: #cbd5e1;
   --tree-bg: #243247;
 
-  /* Sidebar et navigation */
-  --sidebar-bg: linear-gradient(145deg, rgba(15, 23, 42, 0.82), #192235);
-
   /* Boutons */
   --button-bg: #45b7af;
   --button-text: #1a1a1a;
   --button-hover: #3ca29a;
 
   /* Bordures */
-  --input-border: #4a4a4a;
   --border-color: #334155;
-  --table-border: #4a4a4a;
   --card-border: #4a4a4a;
 
   /* Effets de survol */
   --table-hover-bg: rgba(69, 183, 175, 0.1);
-
-  /* Suggestions */
-  --suggestion-hover: #333333;
 
   /* Couleurs de liens */
   --link-color: #4a4a4a;
@@ -701,15 +673,6 @@ FORMULAIRES ET INPUTS
   display: none;
 }
 
-.death-placeholder {
-  pointer-events: none;
-}
-
-.death-placeholder .form-control {
-  border-color: transparent;
-  background: transparent;
-}
-
 /* ========================================
 SECTION DES RELATIONS
 ======================================== */
@@ -772,18 +735,6 @@ SECTION DES RELATIONS
 
 .relation-search-results.show {
   display: block;
-}
-
-.relation-search-item {
-  padding: 8px 16px;
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
-  font-size: 0.85rem;
-  color: var(--text-color);
-}
-
-.relation-search-item:hover {
-  background-color: var(--accent-doux);
 }
 
 .existing-relation {
@@ -1035,16 +986,6 @@ BOUTONS
   background: var(--accent-hover);
 }
 
-.btn-action {
-  padding: 6px 12px;
-  border-radius: var(--r-petit);
-  border: none;
-  cursor: pointer;
-  margin-left: 8px;
-  transition: all var(--transition-fast);
-  font-size: 0.85rem;
-}
-
 .btn-edit {
   border: none;
   background: transparent;
@@ -1213,22 +1154,6 @@ GROUPES DE STATUT (VIVANT/DÉCÉDÉ)
 /* ========================================
 CHECKBOXES
 ======================================== */
-.checkbox-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  padding: 8px 14px;
-  border-radius: var(--r-pastille);
-  cursor: pointer;
-  color: var(--text-primary);
-  transition: background var(--transition-fast);
-}
-
-.checkbox-wrapper:hover {
-  background: var(--accent-color-alpha-light);
-}
-
 input[type="checkbox"] {
   cursor: pointer;
   accent-color: var(--accent-color);
@@ -1617,12 +1542,6 @@ STATISTIQUES (statistics.html)
   color: var(--ok);
 }
 
-.stats-details {
-  display: flex;
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-}
-
 .stats-box {
   background: var(--carte);
   border-radius: var(--r-carte);
@@ -1938,15 +1857,12 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 }
 
 .sibling-link,
-.spouse-link,
-.spouse-link-single,
 .child-link {
   stroke: var(--link-color);
   stroke-width: 2px;
 }
 
 .sibling-link,
-.spouse-link,
 .child-link {
   fill: none;
 }
@@ -1957,42 +1873,6 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
   fill: var(--text-secondary);
 }
 
-.marriage-symbol-year {
-  fill: var(--text-primary);
-  font-weight: 500;
-  pointer-events: none;
-}
-
-
-/* ========================================
-TOOLTIPS GÉNÉRAUX
-======================================== */
-.tooltip-wrapper {
-  position: relative;
-  display: inline-block;
-}
-
-.tooltip-wrapper .tooltip {
-  position: absolute;
-  left: 50%;
-  top: 200%;
-  transform: translateX(-50%);
-  background: var(--carte);
-  color: var(--texte);
-  padding: 6px 12px;
-  border-radius: var(--r-petit);
-  font-size: 0.75rem;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--transition-fast);
-  box-shadow: var(--ombre-flottant);
-  z-index: 10000;
-}
-
-.tooltip-wrapper:hover .tooltip {
-  opacity: 1;
-}
 
 /* ========================================
 SYSTÈME DE STATISTIQUES FLEXIBLES
@@ -2020,54 +1900,6 @@ SYSTÈME DE STATISTIQUES FLEXIBLES
 .flex-2 {
   flex: 2 1 0;
   min-width: 240px;
-}
-
-.flex-3 {
-  flex: 3 1 0;
-  min-width: 300px;
-}
-
-.flex-full {
-  flex: 1 1 100%;
-  width: 100%;
-}
-
-.flex-fixed {
-  flex: 0 0 auto;
-}
-
-.flex-no-shrink {
-  flex: 1 0 auto;
-  min-width: 300px;
-}
-
-.flex-no-grow {
-  flex: 0 1 auto;
-}
-
-.flex-25 {
-  flex: 0 0 25%;
-  min-width: 250px;
-}
-
-.flex-33 {
-  flex: 0 0 33.333%;
-  min-width: 300px;
-}
-
-.flex-50 {
-  flex: 0 0 50%;
-  min-width: 350px;
-}
-
-.flex-66 {
-  flex: 0 0 66.666%;
-  min-width: 400px;
-}
-
-.flex-75 {
-  flex: 0 0 75%;
-  min-width: 450px;
 }
 
 /* Contenu des stats-box */
@@ -2134,16 +1966,6 @@ SYSTÈME DE STATISTIQUES FLEXIBLES
 .place-item {
   align-items: flex-end;
   padding: 10px 15px;
-}
-
-.place-name {
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.place-count {
-  font-weight: 600;
-  color: var(--accent-color);
 }
 
 /* Événements */
@@ -2290,28 +2112,6 @@ ANIMATIONS
 /* ========================================
 UTILITAIRES
 ======================================== */
-.text-center {
-  text-align: center;
-}
-
-.mb-2 {
-  margin-bottom: 2rem;
-}
-
-.mt-2 {
-  margin-top: 2rem;
-}
-
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.gap-1 {
-  gap: 1rem;
-}
-
 .hidden {
   display: none;
 }
@@ -2396,10 +2196,6 @@ UTILITAIRES
   background: var(--accent-doux);
 }
 
-.lieu-text {
-  margin-right: 1rem;
-}
-
 .person-info {
   font-weight: 500;
   font-size: 0.8rem;
@@ -2453,12 +2249,6 @@ UTILITAIRES
 .stat-label {
   color: var(--text-secondary);
   font-size: 0.85rem;
-}
-
-.action-cell {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
 }
 
 .btn-showDetails {
@@ -3022,7 +2812,6 @@ RESPONSIVE DESIGN
   }
 
   .search-bar,
-  .search-bar.tree-search,
   .controls-actions .search-bar,
   .controls-actions .search-input-wrapper {
     width: 100%;
@@ -3044,31 +2833,17 @@ RESPONSIVE DESIGN
     margin: 1px 0px;
   }
 
-  .legend {
-    top: auto;
-    bottom: 10px;
-    right: 60px;
-    max-width: 220px;
-    font-size: 0.85rem;
-  }
-
   .stats-flex-row {
     flex-direction: column;
     gap: 15px;
   }
 
-  .stats-box,
-  .flex-25,
-  .flex-33,
-  .flex-50,
-  .flex-66,
-  .flex-75 {
+  .stats-box {
     flex: 1 1 100%;
     min-width: 100%;
   }
 
-  .stats-grid,
-  .stats-details {
+  .stats-grid {
     width: 100%;
     margin: 0 auto 14px auto;
     text-align: center;
@@ -3344,10 +3119,6 @@ RESPONSIVE DESIGN
   }
 
   /* Masquer le bouton centrer desktop quand sur mobile */
-  #centerButton {
-    display: none;
-  }
-
   .person-info { font-size: 0.72rem; }
   .person-date { font-size: 0.67rem; }
 }
@@ -3384,13 +3155,6 @@ RESPONSIVE DESIGN
 
   .person-panel {
     width: 100%;
-  }
-
-  .legend {
-    bottom: 5px;
-    right: 50px;
-    max-width: 180px;
-    font-size: 0.75rem;
   }
 
   .burger-nav {

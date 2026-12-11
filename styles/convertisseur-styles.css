@@ -30,12 +30,6 @@
   color: var(--texte);
 }
 
-.main-title {
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: var(--texte);
-}
-
 .subtitle,
 .info {
   font-size: 0.9rem;

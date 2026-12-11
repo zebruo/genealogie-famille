@@ -56,55 +56,53 @@
   animation: fadeInOverlay 0.3s ease;
 }
 
-/* Dialog commun */
-.modal-dialog {
-  background: var(--carte);
-  border-radius: var(--r-carte);
-  padding: 0;
+/* La fenêtre elle-même est dessinée par .modal-content (feuille commune).
+   En-tête des messages (js/modal-system.js : .modal-header-qv type-…) :
+   icône colorée selon le type, titre en couleur de texte. Mise en page
+   complète ici, car certaines pages ne chargent pas person-quick-view.css. */
+/* Fenêtres de message : plus étroites, apparition symétrique de scaleOut (JS) */
+.modal-content:has(> .modal-header-qv[class*="type-"]) {
   max-width: 450px;
-  width: 90%;
-  box-shadow: var(--ombre-flottant);
-  animation: scaleIn 0.3s ease;
   color: var(--texte);
+  animation: scaleIn 0.3s ease;
 }
 
-/* Header commun */
-.modal-header {
-  padding: 20px 24px;
-  border-radius: var(--r-carte) var(--r-carte) 0 0;
-  color: white;
+.modal-header-qv[class*="type-"] {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 12px;
-  font-weight: 600;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--bord);
 }
 
-.modal-header i {
+.modal-header-qv[class*="type-"] i {
   font-size: 24px;
 }
 
-.modal-header h3 {
+.modal-header-qv[class*="type-"] h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
+  color: var(--texte);
 }
 
-/* Types de header */
-.modal-header.type-success {
-  background: var(--ok);
+/* Couleur de l'icône par type */
+.modal-header-qv.type-success i {
+  color: var(--ok);
 }
 
-.modal-header.type-error {
-  background: var(--erreur);
+.modal-header-qv.type-error i {
+  color: var(--erreur);
 }
 
-.modal-header.type-warning {
-  background: var(--alerte);
-  color: #1c1c1c;
+.modal-header-qv.type-warning i {
+  color: var(--alerte);
 }
 
-.modal-header.type-info {
-  background: var(--info);
+.modal-header-qv.type-info i {
+  color: var(--info);
 }
 
 /* Footer commun */
@@ -173,11 +171,10 @@
   background: var(--accent-hover);
 }
 
-/* Bouton Supprimer (rouge) : le texte prend la couleur de la carte
-   (blanc en jour sur rouge foncé, bleu nuit en nuit sur rouge clair) */
+/* Bouton Supprimer (rouge) */
 .modal-btn-danger {
   background: var(--erreur);
-  color: var(--carte);
+  color: #ffffff;
 }
 
 .modal-btn-danger:hover {

@@ -18,11 +18,12 @@
 
 .dark-mode {
   --doc-note: #64b5f6;
-  --doc-mariage: #f48fb1;
+  /* Mariage soutenu / naissance pâle : même écart de clarté qu'en mode jour */
+  --doc-mariage: #ff4f87;
   --doc-documents: #ffa266;
   --doc-pdf: #ff8a80;
   --doc-photo: #81c784;
-  --doc-naissance: #ff8cc6;
+  --doc-naissance: #ffb3dd;
   --doc-deces: #a7b9c2;
   --doc-vie-deces: #9fa8da;
 }
@@ -274,68 +275,8 @@
    Document Grid View (Detail View)
    ========================================================================== */
 
-.documents-grid {
-  display: flex;
-  flex-direction: column;
-  /*grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));*/
-  gap: 15px;
-}
-
-.document-card {
-  background: var(--creux);
-  border-radius: var(--r-petit);
-  padding: 15px;
-  cursor: pointer;
-  transition: border-color var(--transition-fast);
-  border: 1px solid var(--bord);
-}
-
-.document-card:hover {
-  border-color: var(--accent-color);
-}
-
 .document-info {
   flex: 1;
-}
-
-.document-desc,
-.document-preview {
-  word-break: break-all;
-  font-size: 0.85em;
-  color: var(--texte-2);
-  margin-bottom: 5px;
-}
-
-.document-source {
-  font-size: 0.85em;
-  color: var(--accent-color);
-  margin-top: 8px;
-}
-
-.document-size {
-  font-size: 0.85em;
-  color: var(--texte-2);
-  margin-top: 5px;
-}
-
-/* Photo-specific cards */
-.photo-card {
-  cursor: default;
-}
-
-.photo-preview {
-  width: 100%;
-  height: 200px;
-  border-radius: var(--r-petit);
-  overflow: hidden;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-}
-
-.photo-preview img {
-  max-width: 100%;
-  height: auto;
 }
 
 /* Note Detail */
@@ -344,20 +285,6 @@
   border: 1px solid var(--bord);
   border-radius: var(--r-petit);
   padding: 20px;
-}
-
-.note-meta {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 15px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid var(--bord);
-  font-size: 0.9em;
-  color: var(--texte-2);
-}
-
-.note-meta i {
-  margin-right: 5px;
 }
 
 .note-content {
@@ -391,29 +318,12 @@
 }
 
 /* Badges de couleur */
-.note-card {
-  display: flex;
-  gap: 10px;
-}
-
 .badge-note-membre {
   color: var(--doc-note);
 }
 
 .badge-note-mariage {
   color: var(--doc-mariage);
-}
-
-.badge-documents {
-  color: var(--doc-documents);
-}
-
-.badge-pdf {
-  color: var(--doc-pdf);
-}
-
-.badge-photos {
-  color: var(--doc-photo);
 }
 
 .badge-note-naissance {
@@ -601,35 +511,8 @@
   align-items: center;
 }
 
-.btn-view,
-.btn-download {
-  background: var(--accent-color);
-  color: var(--sur-accent);
-  border: none;
-  border-radius: var(--r-petit);
-  padding: 8px 12px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-}
-
-.btn-view:hover {
-  background: var(--accent-hover);
-}
-
 /* Télécharger : vert « ok » ; le texte prend la couleur de la carte
    (blanc en jour sur vert foncé, bleu nuit en nuit sur vert clair) */
-.btn-download {
-  background: var(--ok);
-  color: var(--carte);
-}
-
-.btn-download:hover {
-  filter: brightness(0.92);
-}
-
 .btn-secondary {
   background: var(--creux);
   color: var(--texte);
@@ -648,10 +531,10 @@
   color: var(--accent-color);
 }
 
-/* Supprimer : même principe que Télécharger, en rouge « erreur » */
+/* Supprimer : rouge d'origine, texte blanc */
 .btn-danger {
-  background: var(--erreur);
-  color: var(--carte);
+  background: #f44336;
+  color: white;
   border: none;
   padding: 10px 20px;
   border-radius: var(--r-petit);
@@ -663,7 +546,7 @@
 }
 
 .btn-danger:hover {
-  filter: brightness(0.92);
+  background: #d32f2f;
 }
 
 
@@ -729,16 +612,6 @@
    Animations
    ========================================================================== */
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes slideUp {
   from {
     opacity: 0;
@@ -748,20 +621,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes clipBounce {
-  0% {
-    transform: rotate(45deg) scale(0);
-  }
-
-  50% {
-    transform: rotate(45deg) scale(1.2);
-  }
-
-  100% {
-    transform: rotate(45deg) scale(1);
   }
 }
 
