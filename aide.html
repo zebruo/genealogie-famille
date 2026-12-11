@@ -22,16 +22,17 @@
     .aide-toc {
       position: sticky;
       top: 55px;
-      background: var(--bg-tertiary);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
+      background: var(--carte);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-carte);
+      box-shadow: var(--ombre-carte);
       padding: 1rem;
     }
 
     .aide-toc h3 {
       font-size: 0.8rem;
       font-weight: 700;
-      color: var(--text-secondary);
+      color: var(--texte-2);
       text-transform: uppercase;
       letter-spacing: 0.06em;
       margin-bottom: 0.75rem;
@@ -42,16 +43,16 @@
       align-items: center;
       gap: 7px;
       padding: 5px 6px;
-      border-radius: var(--radius-sm);
-      color: var(--text-color);
+      border-radius: var(--r-petit);
+      color: var(--texte);
       text-decoration: none;
       font-size: 0.82rem;
-      transition: background 0.15s, color 0.15s;
+      transition: background var(--transition-fast), color var(--transition-fast);
     }
 
     .aide-toc a:hover,
     .aide-toc a.active {
-      background: var(--table-hover-bg);
+      background: var(--accent-doux);
       color: var(--accent-color);
     }
 
@@ -71,11 +72,11 @@
     }
 
     .aide-section {
-      background: var(--bg-tertiary);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
+      background: var(--carte);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-carte);
       padding: 1.5rem;
-      box-shadow: var(--controls-shadow);
+      box-shadow: var(--ombre-carte);
       scroll-margin-top: 55px;
     }
 
@@ -85,10 +86,10 @@
       gap: 10px;
       font-size: 1.05rem;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--texte);
       margin-bottom: 1rem;
       padding-bottom: 0.6rem;
-      border-bottom: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--bord);
     }
 
     .aide-section-title i {
@@ -100,7 +101,7 @@
     .aide-section p {
       font-size: 0.88rem;
       line-height: 1.7;
-      color: var(--text-color);
+      color: var(--texte);
       margin-bottom: 0.75rem;
     }
 
@@ -115,9 +116,9 @@
     }
 
     .feature-card {
-      background: var(--bg-color);
-      border: 1px solid var(--input-border);
-      border-radius: var(--radius-sm);
+      background: var(--creux);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-petit);
       padding: 0.85rem 1rem;
     }
 
@@ -127,7 +128,7 @@
       gap: 7px;
       font-size: 0.85rem;
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--texte);
       margin-bottom: 0.4rem;
     }
 
@@ -139,7 +140,7 @@
 
     .feature-card p {
       font-size: 0.8rem;
-      color: var(--text-secondary);
+      color: var(--texte-2);
       margin: 0;
       line-height: 1.5;
     }
@@ -159,7 +160,7 @@
       align-items: flex-start;
       gap: 10px;
       font-size: 0.87rem;
-      color: var(--text-color);
+      color: var(--texte);
       line-height: 1.5;
     }
 
@@ -183,36 +184,20 @@
       align-items: center;
       gap: 0.6rem;
       font-size: 0.82rem;
-      color: var(--text-color);
+      color: var(--texte);
     }
 
     kbd {
-      background: var(--bg-color);
-      border: 1px solid var(--input-border);
+      background: var(--creux);
+      border: 1px solid var(--bord);
+      border-bottom-width: 2px;
       border-radius: 4px;
       padding: 2px 7px;
       font-family: monospace;
       font-size: 0.78rem;
-      color: var(--text-primary);
+      color: var(--texte);
       white-space: nowrap;
     }
-
-    /* ── Badge info ────────────────────────────────────────────────────── */
-    .info-banner {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      background: rgba(96,165,250,0.1);
-      border: 1px solid rgba(96,165,250,0.3);
-      border-radius: var(--radius-sm);
-      padding: 0.75rem 1rem;
-      font-size: 0.85rem;
-      color: var(--text-color);
-      line-height: 1.5;
-      margin-bottom: 0.75rem;
-    }
-
-    .info-banner i { color: #60a5fa; margin-top: 2px; flex-shrink: 0; }
 
     @media (max-width: 700px) {
       .aide-layout { grid-template-columns: 1fr; }
@@ -316,9 +301,9 @@
           <div class="aide-section-title">
             <i class="fas fa-sitemap"></i> Arbre généalogique
           </div>
-          <div class="info-banner">
+          <div class="encart encart-info">
             <i class="fas fa-info-circle"></i>
-            L'arbre affiche les ancêtres de la personne racine, génération par génération, avec les mariages et optionnellement la fratrie.
+            <div>L'arbre affiche les ancêtres de la personne racine, génération par génération, avec les mariages et optionnellement la fratrie.</div>
           </div>
           <ul class="aide-list">
             <li><i class="fas fa-mouse-pointer"></i> <span><strong>Cliquer sur une carte</strong> le panel à gauche affiche le nom de la personne. Cliquez pour plus de détails.</span></li>
