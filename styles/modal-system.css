@@ -58,19 +58,20 @@
 
 /* Dialog commun */
 .modal-dialog {
-  background: white;
-  border-radius: 12px;
+  background: var(--carte);
+  border-radius: var(--r-carte);
   padding: 0;
   max-width: 450px;
   width: 90%;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--ombre-flottant);
   animation: scaleIn 0.3s ease;
+  color: var(--texte);
 }
 
 /* Header commun */
 .modal-header {
   padding: 20px 24px;
-  border-radius: 12px 12px 0 0;
+  border-radius: var(--r-carte) var(--r-carte) 0 0;
   color: white;
   display: flex;
   align-items: center;
@@ -90,20 +91,20 @@
 
 /* Types de header */
 .modal-header.type-success {
-  background: #28a745;
+  background: var(--ok);
 }
 
 .modal-header.type-error {
-  background: #dc3545;
+  background: var(--erreur);
 }
 
 .modal-header.type-warning {
-  background: #ffc107;
-  color: #333;
+  background: var(--alerte);
+  color: #1c1c1c;
 }
 
 .modal-header.type-info {
-  background: #3b82f6;
+  background: var(--info);
 }
 
 /* Footer commun */
@@ -118,7 +119,7 @@
 .modal-btn {
   padding: 10px 20px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--r-petit);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -143,42 +144,44 @@
 
 /* Bouton OK (vert) */
 .modal-btn-ok {
-  background: #2e7d32;
-  color: white;
+  background: var(--accent-color);
+  color: var(--sur-accent);
 }
 
 .modal-btn-ok:hover {
-  background: #218838;
+  background: var(--accent-hover);
 }
 
 /* Bouton Annuler (gris) */
 .modal-btn-cancel {
-  background-color: var(--bg-tertiary);
-  color: white;
+  background-color: var(--creux);
+  color: var(--texte);
+  border: 1px solid var(--bord);
 }
 
 .modal-btn-cancel:hover {
-  background-color: var(--bg-secondary);
+  background-color: var(--accent-doux);
 }
 
 /* Bouton Confirmer (bleu) */
 .modal-btn-confirm {
-  background: #3b82f6;
-  color: white;
+  background: var(--accent-color);
+  color: var(--sur-accent);
 }
 
 .modal-btn-confirm:hover {
-  background: #2563eb;
+  background: var(--accent-hover);
 }
 
 /* Bouton Supprimer (rouge) */
 .modal-btn-danger {
-  background: #f44336;
-  color: white;
+  background: var(--erreur);
+  color: #ffffff;
 }
 
 .modal-btn-danger:hover {
-  background: #d32f2f;
+  background: var(--erreur);
+  filter: brightness(0.92);
 }
 
 /* Mise en valeur du nom de personne dans les confirmations */

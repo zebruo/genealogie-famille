@@ -204,8 +204,8 @@ RESET ET STYLES DE BASE
 }
 
 body {
-  background-color: var(--bg-color);
-  color: var(--text-color);
+  background-color: var(--page);
+  color: var(--texte);
   font-family:
     "Poppins",
     -apple-system,
@@ -475,15 +475,16 @@ CONTENEURS PRINCIPAUX
 EN-TÊTES ET SECTIONS
 ======================================== */
 .form-header {
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-sm);
+  background: var(--carte);
+  border-radius: var(--r-carte);
   padding: 15px;
   margin-bottom: 20px;
   display: flex;
   align-items: center;
   gap: 15px;
-  border: 1px solid var(--input-border);
+  border: 1px solid var(--bord);
   flex-wrap: wrap;
+  box-shadow: var(--ombre-carte);
 }
 
 .form-header .header-search {
@@ -617,18 +618,18 @@ FORMULAIRES ET INPUTS
 .form-control {
   width: 100%;
   padding: 8px 12px;
-  border: 2px solid var(--input-border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   font-size: 0.8rem;
   transition: border-color var(--transition-fast);
-  background-color: var(--bg-color);
-  color: var(--text-color);
+  background-color: var(--creux);
+  color: var(--texte);
 }
 
 .form-control:focus {
-  border-color: var(--button-bg);
+  border-color: var(--accent-color);
   outline: none;
-  box-shadow: 0 0 0 2px var(--accent-color-alpha);
+  box-shadow: 0 0 0 3px var(--accent-doux);
 }
 
 .form-body {
@@ -638,10 +639,11 @@ FORMULAIRES ET INPUTS
 }
 
 .form-section {
-  background: var(--bg-tertiary);
+  background: var(--carte);
   padding: 15px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--input-border);
+  border-radius: var(--r-carte);
+  border: 1px solid var(--bord);
+  box-shadow: var(--ombre-carte);
 }
 
 .form-group {
@@ -676,11 +678,12 @@ FORMULAIRES ET INPUTS
   min-width: 100px;
   max-width: 120px;
   padding: 8px 16px;
-  border: 2px solid var(--input-border);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   background: var(--bg-color);
-  color: var(--text-color);
+  color: var(--texte);
   font-size: 0.85rem;
+  background-color: var(--creux);
 }
 
 .generation-select {
@@ -718,25 +721,27 @@ SECTION DES RELATIONS
 .relation-section {
   margin: 20px auto;
   padding: 15px;
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--input-border);
+  background: var(--carte);
+  border-radius: var(--r-carte);
+  border: 1px solid var(--bord);
   max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
+  box-shadow: var(--ombre-carte);
 }
 
 .relation-select {
   width: 100%;
   padding: 8px 16px;
-  border: 2px solid var(--input-border);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   background: var(--bg-color);
-  color: var(--text-color);
+  color: var(--texte);
   font-size: 0.85rem;
+  background-color: var(--creux);
 }
 
 .relation-search-container {
@@ -748,11 +753,11 @@ SECTION DES RELATIONS
 .relation-search-input {
   width: 100%;
   padding: 8px 16px;
-  border: 2px solid var(--input-border);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   font-size: 0.85rem;
-  background-color: var(--bg-color);
-  color: var(--text-color);
+  background-color: var(--creux);
+  color: var(--texte);
 }
 
 .relation-search-results {
@@ -760,15 +765,15 @@ SECTION DES RELATIONS
   top: 100%;
   left: 0;
   right: 0;
-  background: var(--bg-color);
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-sm);
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   margin-top: 4px;
   max-height: 200px;
   overflow-y: auto;
   z-index: 1000;
   display: none;
-  box-shadow: var(--controls-shadow);
+  box-shadow: var(--ombre-flottant);
 }
 
 .relation-search-results.show {
@@ -784,13 +789,13 @@ SECTION DES RELATIONS
 }
 
 .relation-search-item:hover {
-  background-color: var(--suggestion-hover);
+  background-color: var(--accent-doux);
 }
 
 .existing-relation {
-  background-color: var(--bg-color);
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-pill);
+  background-color: var(--creux);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-pastille);
   padding: 6px 16px;
   display: flex;
   justify-content: space-between;
@@ -803,7 +808,7 @@ SECTION DES RELATIONS
   background-color: var(--button-bg);
   border-color: var(--button-hover);
   color: var(--button-text);
-  border-radius: var(--radius-pill);
+  border-radius: var(--r-pastille);
   padding: 8px 16px;
 }
 
@@ -840,14 +845,14 @@ SECTION DES RELATIONS
 }
 
 .modal-content {
-  background: var(--bg-color);
+  background: var(--carte);
   padding: 25px;
-  border-radius: var(--radius-md);
+  border-radius: var(--r-carte);
   max-width: 550px;
   width: 90%;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--ombre-flottant);
 }
 
 #marriageNotes {
@@ -872,18 +877,18 @@ RECHERCHE ET SUGGESTIONS
 .search-input {
   width: 100%;
   padding: 10px 40px 10px 40px;
-  border: 2px solid var(--input-border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   font-size: 0.85rem;
-  background-color: var(--bg-color);
-  color: var(--text-color);
+  background-color: var(--creux);
+  color: var(--texte);
   transition: border-color var(--transition-fast);
 }
 
 .search-input:focus {
-  border-color: var(--button-bg);
+  border-color: var(--accent-color);
   outline: none;
-  box-shadow: 0 0 0 2px var(--accent-color-alpha);
+  box-shadow: 0 0 0 3px var(--accent-doux);
 }
 
 .search-icon {
@@ -925,15 +930,15 @@ RECHERCHE ET SUGGESTIONS
   top: 100%;
   left: 0;
   right: 0;
-  background: var(--bg-color);
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-sm);
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   margin-top: 4px;
   max-height: 300px;
   overflow-y: auto;
   z-index: 1000;
   display: none;
-  box-shadow: var(--controls-shadow);
+  box-shadow: var(--ombre-flottant);
 }
 
 .search-suggestions.show {
@@ -944,7 +949,7 @@ RECHERCHE ET SUGGESTIONS
   padding: 12px 16px;
   cursor: pointer;
   transition: background-color var(--transition-fast);
-  border-bottom: 1px solid var(--input-border);
+  border-bottom: 1px solid var(--bord);
 }
 
 .suggestion-item:last-child {
@@ -952,7 +957,7 @@ RECHERCHE ET SUGGESTIONS
 }
 
 .suggestion-item:hover {
-  background-color: var(--bg-tertiary);
+  background-color: var(--accent-doux);
 }
 
 .suggestion-main {
@@ -992,10 +997,10 @@ INDEX ALPHABÉTIQUE
 
 .letter-btn {
   padding: 5px 10px;
-  border: 1px solid var(--input-border);
-  border-radius: 4px;
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   cursor: pointer;
-  background: var(--bg-tertiary);
+  background: var(--creux);
   color: var(--text-color);
   transition: all var(--transition-fast);
   font-size: 0.85rem;
@@ -1003,7 +1008,7 @@ INDEX ALPHABÉTIQUE
 }
 
 .letter-btn:hover {
-  background: var(--bg-color);
+  background: var(--accent-doux);
 }
 
 /* ========================================
@@ -1013,7 +1018,7 @@ BOUTONS
   background: var(--button-bg);
   color: var(--button-text);
   padding: 10px 24px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   border: none;
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -1039,7 +1044,7 @@ BOUTONS
 
 .btn-action {
   padding: 6px 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   border: none;
   cursor: pointer;
   margin-left: 8px;
@@ -1072,8 +1077,9 @@ TABLEAUX
 .table-container {
   margin-top: 25px;
   overflow-x: auto;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--table-border);
+  border-radius: var(--r-carte);
+  border: 1px solid var(--bord);
+  box-shadow: var(--ombre-carte);
 }
 
 .table {
@@ -1084,29 +1090,30 @@ TABLEAUX
 }
 
 .table th {
-  background: var(--text-color);
-  color: var(--border-color);
+  background: var(--carte);
+  color: var(--texte-2);
   padding: 10px 0px;
   text-align: left;
-  border-bottom: 2px solid var(--button-bg);
+  border-bottom: 1px solid var(--bord);
   font-weight: 600;
 }
 
 .table td {
   padding: 6px 4px;
-  border-top: 1px dotted var(--input-border);
+  border-top: 1px solid var(--bord);
   font-size: 0.67rem;
   vertical-align: middle;
   color: var(--text-color);
-  background: var(--bg-tertiary);
+  background: var(--carte);
 }
 
 .table tr {
   transition: background-color var(--transition-fast);
 }
 
-.table tr:hover {
-  background: var(--table-hover-bg);
+/* Les cellules ont leur propre fond : le survol se pose sur elles */
+.table tr:hover td {
+  background: color-mix(in srgb, var(--accent-color) 12%, var(--carte));
 }
 
 /* ========================================
@@ -1127,9 +1134,9 @@ PAGINATION
 
 .page-btn {
   padding: 8px 16px;
-  border: 1px solid var(--input-border);
-  border-radius: 4px;
-  background: var(--bg-color);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
+  background: var(--creux);
   cursor: pointer;
   transition: all var(--transition-fast);
   font-size: 0.85rem;
@@ -1137,7 +1144,7 @@ PAGINATION
 }
 
 .page-btn:hover {
-  background: var(--form-section-bg);
+  background: var(--accent-doux);
 }
 
 .page-btn.active {
@@ -1162,9 +1169,9 @@ GROUPES DE STATUT (VIVANT/DÉCÉDÉ)
 
 .status-button {
   padding: 8px 16px;
-  border: 2px solid var(--input-border);
-  border-radius: var(--radius-pill);
-  background: var(--bg-tertiary);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-pastille);
+  background: var(--creux);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1560,11 +1567,11 @@ STATISTIQUES (statistics.html)
 
 .stat-card {
   width: 100%;
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-md);
+  background: var(--carte);
+  border-radius: var(--r-carte);
   padding: 1rem;
-  box-shadow: var(--controls-shadow);
-  border: 1px solid var(--card-border);
+  box-shadow: var(--ombre-carte);
+  border: 1px solid var(--bord);
 }
 
 .stat-card-header {
@@ -1594,11 +1601,11 @@ STATISTIQUES (statistics.html)
 }
 
 .stats-box {
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--card-border);
+  background: var(--carte);
+  border-radius: var(--r-carte);
+  border: 1px solid var(--bord);
   padding: 0.8rem;
-  box-shadow: var(--controls-shadow);
+  box-shadow: var(--ombre-carte);
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -1606,7 +1613,7 @@ STATISTIQUES (statistics.html)
 .stats-list li {
   margin-bottom: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--bord);
 }
 
 .stats-list li:last-child {
@@ -2088,15 +2095,15 @@ SYSTÈME DE STATISTIQUES FLEXIBLES
 .event-item {
   display: flex;
   justify-content: space-between;
-  background: var(--bg-color);
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-sm);
+  background: var(--creux);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   transition: all var(--transition-fast);
 }
 
 .place-item:hover,
 .event-item:hover {
-  background: var(--table-hover-bg);
+  background: var(--accent-doux);
   border-color: var(--accent-color);
 }
 
@@ -2160,14 +2167,14 @@ SYSTÈME DE STATISTIQUES FLEXIBLES
   justify-content: space-between;
   align-items: center;
   padding: 10px 15px;
-  background: var(--bg-color);
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-sm);
+  background: var(--creux);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   transition: all var(--transition-fast);
 }
 
 .frequency-item:hover {
-  background: var(--table-hover-bg);
+  background: var(--accent-doux);
   border-color: var(--accent-color);
 }
 
@@ -2332,14 +2339,14 @@ UTILITAIRES
 }
 
 .details-content {
-  background: var(--bg-color);
-  border-radius: var(--radius-lg);
+  background: var(--carte);
+  border-radius: var(--r-carte);
   padding: 20px;
   max-width: 800px;
   width: 90%;
   max-height: 80vh;
   overflow-y: auto;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--ombre-flottant);
   animation: slideIn 0.3s;
 }
 
@@ -2354,7 +2361,7 @@ UTILITAIRES
 
 .person-item {
   padding: 10px 15px;
-  background: var(--bg-primary);
+  background: var(--creux);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -2362,7 +2369,7 @@ UTILITAIRES
 }
 
 .person-item:hover {
-  background: var(--table-hover-bg);
+  background: var(--accent-doux);
 }
 
 .lieu-text {
@@ -2398,12 +2405,12 @@ UTILITAIRES
 }
 
 .edit-content {
-  background: var(--bg-color);
-  border-radius: var(--radius-lg);
+  background: var(--carte);
+  border-radius: var(--r-carte);
   padding: 30px;
   max-width: 500px;
   width: 90%;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--ombre-flottant);
 }
 
 .edit-header {
