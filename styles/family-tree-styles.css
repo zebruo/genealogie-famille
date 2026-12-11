@@ -18,6 +18,7 @@ VARIABLES CSS - THÈME CLAIR
   --text-primary: #1c3641;
   --text-secondary: #6c757d;
   --tree-date-color: #4b5563;
+  --tree-bg: #f3f5f7; /* fond de la page de l'arbre (index.html) */
 
   /* Sidebar et navigation */
   --sidebar-bg: linear-gradient(145deg, #e6eef2, #d8e3e8);
@@ -98,6 +99,7 @@ VARIABLES CSS - MODE SOMBRE
   --text-primary: #ffffff;
   --text-secondary: #94a3b8;
   --tree-date-color: #cbd5e1;
+  --tree-bg: #243247;
 
   /* Sidebar et navigation */
   --sidebar-bg: linear-gradient(145deg, rgba(15, 23, 42, 0.82), #192235);
@@ -421,6 +423,13 @@ EN-TÊTES ET SECTIONS
 .form-header .header-search {
   flex: 1;
   min-width: 300px;
+}
+
+/* Fond propre à la page de l'arbre ; les autres pages gardent --bg-color.
+   Sur mobile, la bande des contrôles suit ce fond (sur ordinateur, elle prend celui du bandeau). */
+body:has(#tree-container),
+.controls.tree-header {
+  background-color: var(--tree-bg);
 }
 
 /* ========================================
