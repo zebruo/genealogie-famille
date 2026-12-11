@@ -648,11 +648,11 @@ class FamilyTreeApp {
     };
     var getGenderIcon = function(sex) {
       if (sex === "M") {
-        return '<i class="fas fa-mars" style="color: #45b7af;"></i>';
+        return '<i class="fas fa-mars" style="color: var(--accent-color);"></i>';
       } else if (sex === "F") {
         return '<i class="fas fa-venus" style="color: #e91e63;"></i>';
       } else {
-        return '<i class="fas fa-genderless" style="color: #999;"></i> Inconnu';
+        return '<i class="fas fa-genderless" style="color: var(--texte-2);"></i> Inconnu';
       }
     };
     // Bouton « Registre » : ouvre le registre de la commune et de l'année aux Archives

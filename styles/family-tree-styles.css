@@ -8,7 +8,6 @@ VARIABLES CSS - THÈME CLAIR
 :root {
   /* Couleurs de fond */
   --bg-color: var(--carte);
-  --bg-primary: var(--creux);
   --bg-secondary: #becddd;
 
   /* Couleurs de texte */
@@ -47,13 +46,10 @@ VARIABLES CSS - THÈME CLAIR
   --color-root-bg: rgba(21, 217, 29, 0.24);
   --color-root-stroke: #166534;
   --accent-color-alpha: color-mix(in srgb, var(--accent-color) 20%, transparent);
-  --accent-color-alpha-light: rgba(69, 183, 175, 0.1);
+  --accent-color-alpha-light: color-mix(in srgb, var(--accent-color) 10%, transparent);
 
   /* Couleurs des graphiques */
-  --chart-color-1: #45b7af;
   --chart-color-2: #ff69b4;
-  --chart-color-4: #4caf50;
-  --chart-color-5: #607d8b;
 
   /* Transitions */
   --transition-fast: 0.2s ease;
@@ -66,7 +62,6 @@ VARIABLES CSS - MODE SOMBRE
 .dark-mode {
   /* Couleurs de fond */
   --bg-color: var(--creux);
-  --bg-primary: var(--creux);
   --bg-secondary: #293d58;
 
   /* Couleurs de texte */
@@ -76,6 +71,7 @@ VARIABLES CSS - MODE SOMBRE
   /* Redéclarées ici pour être recalculées avec les valeurs de nuit */
   --accent-hover: color-mix(in srgb, var(--accent-color) 88%, black);
   --accent-color-alpha: color-mix(in srgb, var(--accent-color) 20%, transparent);
+  --accent-color-alpha-light: color-mix(in srgb, var(--accent-color) 10%, transparent);
   --tree-date-color: #cbd5e1;
   --tree-bg: var(--page);
 
@@ -384,7 +380,7 @@ li:has(> #burgerTabGedcom) {
 .root-tab-icon .tooltip {
   position: absolute;
   left: calc(100% + 4px);
-  background: var(--bg-primary);
+  background: var(--creux);
   color: var(--text-primary);
   padding: 6px;
   border-radius: var(--r-petit);
@@ -555,24 +551,24 @@ CONTRÔLES ET ACTIONS
 }
 
 .note-link {
-  color: #45b7af;
+  color: var(--accent-color);
   text-decoration: none;
   word-break: break-all;
   transition: color 0.2s ease;
 }
 
 .note-link:hover {
-  color: #2a8f89;
+  color: var(--accent-hover);
   text-decoration: underline;
 }
 
-/* Mode sombre */
+/* Mode sombre : accent éclairci pour rester lisible sur fond foncé */
 body.dark-mode .note-link {
-  color: #6dd4cc;
+  color: color-mix(in srgb, var(--accent-color) 75%, white);
 }
 
 body.dark-mode .note-link:hover {
-  color: #45b7af;
+  color: var(--accent-color);
 }
 
 /* ========================================
@@ -652,7 +648,7 @@ FORMULAIRES ET INPUTS
   padding: 10px 38px 10px 16px;
   border-radius: var(--r-pastille);
   border: 1px solid var(--border-color);
-  background: var(--bg-primary);
+  background: var(--creux);
   color: var(--text-primary);
   font-size: 0.9rem;
   cursor: pointer;
@@ -1395,7 +1391,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   gap: 3px;
   padding: 4px 8px;
   color: var(--text-secondary);
-  background: var(--bg-primary);
+  background: var(--creux);
   border: none;
   border-radius: var(--r-petit);
   cursor: pointer;
@@ -1437,7 +1433,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   /* Même apparence que le bouton « Voir documents » de l'en-tête */
   padding: 4px 8px;
   color: var(--text-secondary);
-  background: var(--bg-primary);
+  background: var(--creux);
   border-radius: var(--r-petit);
   font-size: 0.7rem;
   font-weight: 400;
@@ -1456,7 +1452,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
 
 .panel-info-group {
   margin-bottom: 10px;
-  background: var(--bg-primary);
+  background: var(--creux);
   padding: 6px 8px 6px 5px;
   border-radius: var(--r-petit);
   box-shadow: var(--shadow-sm);
@@ -1628,17 +1624,13 @@ LOADER / CHARGEMENT (MÉCANISME UNIQUE)
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--page) 90%, transparent);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   z-index: 2000;
   backdrop-filter: blur(5px);
-}
-
-.dark-mode .loader-overlay {
-  background: rgba(30, 41, 59, 0.9);
 }
 
 .loader {
@@ -1783,7 +1775,7 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
   z-index: 2000;
   max-width: 260px;
   padding: 6px 10px;
-  background: var(--bg-primary);
+  background: var(--creux);
   color: var(--text-primary);
   border: 1px solid var(--card-border);
   border-radius: var(--r-petit);
@@ -2123,21 +2115,25 @@ UTILITAIRES
 }
 
 /* ── Couleur sémantique unique par type ── */
-.badge-naissance { background: rgba(34,197,94,0.12);  color: #16a34a; }
-.badge-deces     { background: rgba(239,68,68,0.12);   color: #dc2626; }
-.badge-mariage   { background: rgba(168,85,247,0.12);  color: #9333ea; }
-.badge-document  { background: rgba(230,81,0,0.12);    color: #e65100; }
+/* Teinte propre au type (--badge), mêlée au fond et au texte pour rester lisible jour et nuit */
+.badge-naissance { --badge: #22c55e; }
+.badge-deces     { --badge: #ef4444; }
+.badge-mariage   { --badge: #a855f7; }
+.badge-document  { --badge: #e65100; }
+.badge-parent    { --badge: #3b82f6; }
+.badge-enfant    { --badge: #14b8a6; }
+.badge-fratrie   { --badge: #f59e0b; }
 
-.badge-parent  { background: rgba(0,123,255,0.2);   color: var(--chart-color-1); }
-.badge-enfant  { background: rgba(40,167,69,0.2);   color: var(--chart-color-4); }
-.badge-fratrie { background: rgba(255,193,7,0.2);   color: var(--chart-color-5); }
+.badge-naissance, .badge-deces, .badge-mariage, .badge-document,
+.badge-parent, .badge-enfant, .badge-fratrie {
+  background: color-mix(in srgb, var(--badge) 15%, var(--carte));
+  color: color-mix(in srgb, var(--badge) 65%, var(--texte));
+}
 
 /* ── Variante avec bordure (.badge) ── */
-.badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
-.badge.badge-naissance { border: 1px solid rgba(34,197,94,0.3); }
-.badge.badge-deces     { border: 1px solid rgba(239,68,68,0.3); }
-.badge.badge-mariage   { border: 1px solid rgba(168,85,247,0.3); }
-.badge.badge-document  { border: 1px solid rgba(230,81,0,0.3); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: var(--r-carte); font-size: 0.75rem; font-weight: 600; }
+.badge.badge-naissance, .badge.badge-deces,
+.badge.badge-mariage, .badge.badge-document { border: 1px solid color-mix(in srgb, var(--badge) 30%, transparent); }
 
 .details-modal {
   display: none;
@@ -2247,9 +2243,9 @@ UTILITAIRES
 }
 
 .btn-showDetails {
-  background: var(--bandeau);
+  background: transparent;
   border: none;
-  color: #ff9800;
+  color: var(--alerte);
 }
 
 .btn-showDetails:hover {
@@ -2261,7 +2257,7 @@ UTILITAIRES
 .btn-delete,
 .btn-close-modal {
   background: transparent;
-  color: #f44336;
+  color: var(--erreur);
   border: none;
 }
 
@@ -2597,7 +2593,7 @@ UTILITAIRES
     height: 36px;
     border: 1px solid transparent;
     border-radius: 8px;
-    background: var(--bg-primary);
+    background: var(--creux);
     font-size: 0.8rem;
   }
 
@@ -2621,7 +2617,7 @@ UTILITAIRES
   .tree-toolbar .action-button:hover,
   .tree-toolbar #returnToDefaultButton:hover {
     color: var(--accent-color);
-    background: var(--bg-primary);
+    background: var(--creux);
     transform: none;
     box-shadow: none;
   }
@@ -2636,7 +2632,7 @@ UTILITAIRES
 
   .tree-toolbar #setDefaultButton.active,
   .tree-toolbar #setDefaultButton.active:hover {
-    background: var(--bg-primary);
+    background: var(--creux);
   }
 
   .tree-hint {
