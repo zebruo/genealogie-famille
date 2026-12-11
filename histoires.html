@@ -19,19 +19,18 @@
     }
 
     .story-card {
-      background: var(--bg-tertiary);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--controls-shadow);
+      background: var(--carte);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-carte);
+      box-shadow: var(--ombre-carte);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: box-shadow 0.2s, transform 0.2s;
+      transition: border-color var(--transition-fast);
     }
 
     .story-card:hover {
-      box-shadow: var(--shadow-lg);
-      transform: translateY(-2px);
+      border-color: var(--accent-color);
     }
 
     /* ── En-tête de carte ─────────────────────────────────────────────── */
@@ -49,20 +48,23 @@
       font-size: 0.7rem;
       font-weight: 600;
       padding: 3px 10px;
-      border-radius: 99px;
+      border-radius: var(--r-pastille);
       white-space: nowrap;
       flex-shrink: 0;
+      /* Teinte propre à la catégorie, mêlée au texte pour rester lisible jour et nuit */
+      background: color-mix(in srgb, var(--badge) 15%, var(--carte));
+      color: color-mix(in srgb, var(--badge) 65%, var(--texte));
     }
 
-    .badge-histoire   { background: rgba(96,165,250,0.15); color: #60a5fa; }
-    .badge-anecdote   { background: rgba(163,230,53,0.15);  color: #a3e635; }
-    .badge-portrait   { background: rgba(251,191,36,0.15);  color: #fbbf24; }
-    .badge-document   { background: rgba(167,139,250,0.15); color: #a78bfa; }
+    .badge-histoire   { --badge: #60a5fa; }
+    .badge-anecdote   { --badge: #84cc16; }
+    .badge-portrait   { --badge: #f59e0b; }
+    .badge-document   { --badge: #a78bfa; }
 
     .story-card-title {
       font-size: 1rem;
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--texte);
       line-height: 1.3;
       flex: 1;
     }
@@ -74,7 +76,7 @@
       flex-wrap: wrap;
       gap: 0.5rem 1rem;
       font-size: 0.75rem;
-      color: var(--text-secondary);
+      color: var(--texte-2);
     }
 
     .story-card-meta span {
@@ -92,7 +94,7 @@
     .story-card-body {
       padding: 0 1.25rem 1rem;
       font-size: 0.85rem;
-      color: var(--text-color);
+      color: var(--texte);
       line-height: 1.6;
       flex: 1;
     }
@@ -108,7 +110,7 @@
     /* ── Pied de carte ────────────────────────────────────────────────── */
     .story-card-footer {
       padding: 0.75rem 1.25rem;
-      border-top: 1px solid var(--card-border);
+      border-top: 1px solid var(--bord);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -120,15 +122,15 @@
       border: 1px solid var(--accent-color);
       color: var(--accent-color);
       padding: 5px 14px;
-      border-radius: var(--radius-sm);
+      border-radius: var(--r-petit);
       font-size: 0.8rem;
       cursor: pointer;
-      transition: background 0.2s, color 0.2s;
+      transition: background var(--transition-fast), color var(--transition-fast);
     }
 
     .btn-read-more:hover {
       background: var(--accent-color);
-      color: #fff;
+      color: var(--sur-accent);
     }
 
     .story-card-actions {
@@ -142,17 +144,17 @@
       align-items: center;
       gap: 6px;
       padding: 8px 16px;
-      background: var(--button-bg);
-      color: var(--button-text);
+      background: var(--accent-color);
+      color: var(--sur-accent);
       border: none;
-      border-radius: var(--radius-sm);
+      border-radius: var(--r-petit);
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background var(--transition-fast);
     }
 
-    .btn-add-story:hover { background: var(--button-hover); }
+    .btn-add-story:hover { background: var(--accent-hover); }
 
     /* ── Modal de lecture ─────────────────────────────────────────────── */
     .story-modal-overlay {
@@ -169,10 +171,10 @@
     .story-modal-overlay.open { display: flex; }
 
     .story-modal {
-      background: var(--bg-color);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
+      background: var(--carte);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-carte);
+      box-shadow: var(--ombre-flottant);
       width: 100%;
       max-width: 680px;
       max-height: 90vh;
@@ -183,7 +185,7 @@
 
     .story-modal-header {
       padding: 1.25rem 1.5rem 1rem;
-      border-bottom: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--bord);
       display: flex;
       align-items: flex-start;
       gap: 1rem;
@@ -194,7 +196,7 @@
     .story-modal-title {
       font-size: 1.2rem;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--texte);
       margin-bottom: 0.4rem;
     }
 
@@ -203,7 +205,7 @@
       flex-wrap: wrap;
       gap: 0.5rem 1rem;
       font-size: 0.75rem;
-      color: var(--text-secondary);
+      color: var(--texte-2);
     }
 
     .story-modal-meta span {
@@ -220,7 +222,7 @@
       flex: 1;
       font-size: 0.9rem;
       line-height: 1.7;
-      color: var(--text-color);
+      color: var(--texte);
     }
 
     .story-modal-body p { margin-bottom: 0.9rem; }
@@ -228,7 +230,7 @@
 
     .story-modal-footer {
       padding: 0.75rem 1.5rem;
-      border-top: 1px solid var(--card-border);
+      border-top: 1px solid var(--bord);
       display: flex;
       justify-content: flex-end;
       gap: 0.5rem;
@@ -238,7 +240,7 @@
     .empty-stories {
       text-align: center;
       padding: 4rem 2rem;
-      color: var(--text-secondary);
+      color: var(--texte-2);
     }
 
     .empty-stories i {
