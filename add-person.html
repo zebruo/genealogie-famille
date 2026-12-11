@@ -120,7 +120,7 @@
                 Forcer l'affichage public
               </label>
             </div>
-            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
+            <p style="font-size: 0.8rem; color: var(--texte-2); margin-top: 4px;">
               Afficher cette personne même si les règles de confidentialité la masqueraient normalement.
             </p>
           </div>
@@ -792,14 +792,14 @@
 
         // Infos générales
         html += '<div class="stats-box" style="padding: 1rem;">';
-        html += '<h4 style="margin-bottom: 0.75rem; color: var(--text-primary);"><i class="fas fa-info-circle" style="color: var(--accent-color); margin-right: 6px;"></i>Informations</h4>';
+        html += '<h4 style="margin-bottom: 0.75rem; color: var(--texte);"><i class="fas fa-info-circle" style="color: var(--accent-color); margin-right: 6px;"></i>Informations</h4>';
         html += `<div style="display: grid; grid-template-columns: 1fr; gap: 0.5rem 1rem; font-size: 0.85rem;">`;
-        html += `<div><span style="color: var(--text-secondary);">Naissance :</span> ${birthDisplay}${member.birthPlace ? ' — ' + escapeHtml(member.birthPlace) : ''}</div>`;
-        if (deathDisplay) html += `<div><span style="color: var(--text-secondary);">Décès :</span> ${deathDisplay} †${member.deathPlace ? ' — ' + escapeHtml(member.deathPlace) : ''}</div>`;
-        if (member.surnom) html += `<div><span style="color: var(--text-secondary);">Surnom :</span> ${escapeHtml(member.surnom)}</div>`;
-        html += `<div><span style="color: var(--text-secondary);">Genre :</span> ${genderLabel}</div>`;
-        if (member.occupation) html += `<div><span style="color: var(--text-secondary);">Profession :</span> ${escapeHtml(member.occupation)}</div>`;
-        if (member.notes) html += `<div><span style="color: var(--text-secondary);">Notes :</span> ${escapeHtml(member.notes)}</div>`;
+        html += `<div><span style="color: var(--texte-2);">Naissance :</span> ${birthDisplay}${member.birthPlace ? ' — ' + escapeHtml(member.birthPlace) : ''}</div>`;
+        if (deathDisplay) html += `<div><span style="color: var(--texte-2);">Décès :</span> ${deathDisplay} †${member.deathPlace ? ' — ' + escapeHtml(member.deathPlace) : ''}</div>`;
+        if (member.surnom) html += `<div><span style="color: var(--texte-2);">Surnom :</span> ${escapeHtml(member.surnom)}</div>`;
+        html += `<div><span style="color: var(--texte-2);">Genre :</span> ${genderLabel}</div>`;
+        if (member.occupation) html += `<div><span style="color: var(--texte-2);">Profession :</span> ${escapeHtml(member.occupation)}</div>`;
+        if (member.notes) html += `<div><span style="color: var(--texte-2);">Notes :</span> ${escapeHtml(member.notes)}</div>`;
         html += '</div></div>';
 
         // Relations familiales
@@ -810,12 +810,12 @@
 
         if (hasParents || children.length > 0 || hasSiblings || hasMarriages) {
           html += '<div class="stats-box" style="padding: 1rem;">';
-          html += '<h4 style="margin-bottom: 0.75rem; color: var(--text-primary);"><i class="fas fa-link" style="color: var(--accent-color); margin-right: 6px;"></i>Relations familiales</h4>';
+          html += '<h4 style="margin-bottom: 0.75rem; color: var(--texte);"><i class="fas fa-link" style="color: var(--accent-color); margin-right: 6px;"></i>Relations familiales</h4>';
 
           const makeRelItem = (icon, name, dates) =>
             `<div class="existing-relation" style="pointer-events: none; margin-bottom: 2px;">
                <i class="fas ${icon}"></i>
-               <span>${name}${dates ? ' <small style="color:var(--text-secondary);">('+dates+')</small>' : ''}</span>
+               <span>${name}${dates ? ' <small style="color:var(--texte-2);">('+dates+')</small>' : ''}</span>
              </div>`;
 
           const relDates = m => {
@@ -825,25 +825,25 @@
           };
 
           if (hasParents) {
-            html += `<h5 style="color: var(--text-secondary); font-size: 0.78rem; margin: 0.5rem 0 0.25rem;"><i class="fas fa-user-tie"></i> Parents</h5>`;
+            html += `<h5 style="color: var(--texte-2); font-size: 0.78rem; margin: 0.5rem 0 0.25rem;"><i class="fas fa-user-tie"></i> Parents</h5>`;
             member.parentIds.forEach(pid => {
               const p = state.members.find(m => m.id === pid);
               if (p) html += makeRelItem('fa-user-tie', `${escapeHtml(p.firstNames)} ${escapeHtml(p.lastName)}`, relDates(p));
             });
           }
           if (children.length > 0) {
-            html += `<h5 style="color: var(--text-secondary); font-size: 0.78rem; margin: 0.5rem 0 0.25rem;"><i class="fas fa-child"></i> Enfants</h5>`;
+            html += `<h5 style="color: var(--texte-2); font-size: 0.78rem; margin: 0.5rem 0 0.25rem;"><i class="fas fa-child"></i> Enfants</h5>`;
             children.forEach(c => html += makeRelItem('fa-child', `${escapeHtml(c.firstNames)} ${escapeHtml(c.lastName)}`, relDates(c)));
           }
           if (hasSiblings) {
-            html += `<h5 style="color: var(--text-secondary); font-size: 0.78rem; margin: 0.5rem 0 0.25rem;"><i class="fas fa-users"></i> Fratrie</h5>`;
+            html += `<h5 style="color: var(--texte-2); font-size: 0.78rem; margin: 0.5rem 0 0.25rem;"><i class="fas fa-users"></i> Fratrie</h5>`;
             member.siblingIds.forEach(sid => {
               const s = state.members.find(m => m.id === sid);
               if (s) html += makeRelItem('fa-users', `${escapeHtml(s.firstNames)} ${escapeHtml(s.lastName)}`, relDates(s));
             });
           }
           if (hasMarriages) {
-            html += `<h5 style="color: var(--text-secondary); font-size: 0.78rem; margin: 0.5rem 0 0.25rem;"><i class="fas fa-ring"></i> Mariages</h5>`;
+            html += `<h5 style="color: var(--texte-2); font-size: 0.78rem; margin: 0.5rem 0 0.25rem;"><i class="fas fa-ring"></i> Mariages</h5>`;
             Object.entries(member.marriages).forEach(([spouseId, m]) => {
               const spouse = state.members.find(mb => mb.id === Number(spouseId));
               const spouseName = spouse ? `${escapeHtml(spouse.firstNames)} ${escapeHtml(spouse.lastName)}` : 'Inconnu';

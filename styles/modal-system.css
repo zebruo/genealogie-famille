@@ -185,5 +185,5 @@
 /* Mise en valeur du nom de personne dans les confirmations */
 .modal-person-name {
   display: block;
-  color: var(--text-secondary);
+  color: var(--texte-2);
 }

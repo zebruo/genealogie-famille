@@ -67,7 +67,7 @@ class FamilyTreeApp {
       .catch(function(error) {
         console.error("Erreur lors du chargement:", error);
         document.getElementById("tree-container").innerHTML =
-          '<div style="padding: 40px; text-align: center; color: var(--text-secondary);"><i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 20px;"></i><p style="font-size: 1.1rem;">Erreur lors du chargement des données</p><p style="margin-top: 10px; font-size: 0.9rem;">' +
+          '<div style="padding: 40px; text-align: center; color: var(--texte-2);"><i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 20px;"></i><p style="font-size: 1.1rem;">Erreur lors du chargement des données</p><p style="margin-top: 10px; font-size: 0.9rem;">' +
           error.message +
           "</p></div>";
       })

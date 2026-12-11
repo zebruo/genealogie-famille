@@ -265,9 +265,9 @@
                     ? `<button class="verify-btn ${r.verified ? 'verified' : ''}" data-id="${r.id}" data-champ="${r.champ}" title="${r.verified ? 'Cliquer pour annuler' : 'Marquer comme vérifié'}">
                         <i class="fas fa-${r.verified ? 'check-circle' : 'circle'}"></i>
                        </button>
-                       ${r.verified ? `<span style="display:block;font-size:0.7rem;color:var(--text-secondary)">${fmtDate(r.verified_at)}</span>` : ''}`
+                       ${r.verified ? `<span style="display:block;font-size:0.7rem;color:var(--texte-2)">${fmtDate(r.verified_at)}</span>` : ''}`
                     : r.verified
-                      ? `<i class="fas fa-check-circle" style="color:var(--accent-color)" title="Vérifié le ${fmtDate(r.verified_at)}"></i><span style="display:block;font-size:0.7rem;color:var(--text-secondary)">${fmtDate(r.verified_at)}</span>`
+                      ? `<i class="fas fa-check-circle" style="color:var(--accent-color)" title="Vérifié le ${fmtDate(r.verified_at)}"></i><span style="display:block;font-size:0.7rem;color:var(--texte-2)">${fmtDate(r.verified_at)}</span>`
                       : ''
                   }
                 </td>
@@ -311,7 +311,7 @@
         if (nowVerified) {
           if (!dateSpan || !dateSpan.matches('span')) {
             dateSpan = document.createElement('span');
-            dateSpan.style.cssText = 'display:block;font-size:0.7rem;color:var(--text-secondary)';
+            dateSpan.style.cssText = 'display:block;font-size:0.7rem;color:var(--texte-2)';
             btn.insertAdjacentElement('afterend', dateSpan);
           }
           dateSpan.textContent = fmtDate(data.verified_at);
@@ -340,7 +340,7 @@
 
     function formatPersonne(r) {
       const name = s => `<span style="font-size:0.8rem">${s}</span>`;
-      const sub  = s => `<span style="font-size:0.8rem;color:var(--text-secondary)">${s}</span>`;
+      const sub  = s => `<span style="font-size:0.8rem;color:var(--texte-2)">${s}</span>`;
       if (r.source !== 'mariage') {
         const d = formatDates(r);
         return name(escapeHtml(r.personne)) + (d ? '<br>' + sub(d) : '');

@@ -196,7 +196,7 @@ function renderAllDocumentsList(documents, personId) {
   
   if (documents.length === 0) {
     container.innerHTML = `
-      <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+      <div style="text-align: center; padding: 40px; color: var(--texte-2);">
         <i class="fas fa-inbox" style="font-size: 3em; margin-bottom: 15px; opacity: 0.3;"></i>
         <p>Aucun document trouvé</p>
       </div>

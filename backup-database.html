@@ -16,32 +16,9 @@
       padding: 20px;
     }
 
-    .backup-header {
-      background: var(--carte);
-      border: 1px solid var(--bord);
-      border-radius: var(--r-carte);
-      padding: 30px;
-      margin-bottom: 30px;
-      box-shadow: var(--ombre-carte);
-    }
-
-    .backup-header h1 {
-      margin: 0 0 10px 0;
-      color: var(--text-primary);
-      font-size: 2em;
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-
-    .backup-header h1 i {
-      color: var(--accent-color);
-    }
-
-    .backup-header p {
-      margin: 0;
-      color: var(--text-secondary);
-      font-size: 1.1em;
+    /* En-tête commun : même taille de texte que dans .container (autres pages) */
+    .backup-container > .controls-header {
+      font-size: 0.8rem;
     }
 
     .backup-section {
@@ -55,7 +32,7 @@
 
     .backup-section h2 {
       margin: 0 0 20px 0;
-      color: var(--text-primary);
+      color: var(--texte);
       font-size: 1.4em;
       display: flex;
       align-items: center;
@@ -104,7 +81,7 @@
 
     .backup-option label {
       cursor: pointer;
-      color: var(--text-primary);
+      color: var(--texte);
       font-weight: 500;
       display: flex;
       align-items: center;
@@ -113,7 +90,7 @@
 
     .backup-option-description {
       margin-top: 10px;
-      color: var(--text-secondary);
+      color: var(--texte-2);
       font-size: 0.9em;
       padding-left: 28px;
     }
@@ -207,13 +184,13 @@
     }
 
     .backup-history-date {
-      color: var(--text-primary);
+      color: var(--texte);
       font-weight: 500;
       margin-bottom: 5px;
     }
 
     .backup-history-details {
-      color: var(--text-secondary);
+      color: var(--texte-2);
       font-size: 0.9em;
     }
 
@@ -247,7 +224,7 @@
     }
 
     .stat-label {
-      color: var(--text-secondary);
+      color: var(--texte-2);
       font-size: 0.9em;
     }
 
@@ -274,21 +251,6 @@
       .backup-container {
         margin: 0;
         padding: 10px;
-      }
-
-      .backup-header {
-        padding: 15px;
-        margin-bottom: 15px;
-      }
-
-      .backup-header h1 {
-        font-size: 1em;
-        gap: 8px;
-        justify-content: center;
-      }
-
-      .backup-header p {
-        font-size: 0.85em;
       }
 
       .backup-section {
@@ -360,11 +322,11 @@
 
   <div class="backup-container">
     <!-- En-tête -->
-    <div class="backup-header">
-      <h1>
+    <div class="controls-header">
+      <div class="controls-title">
         <i class="fas fa-database"></i>
-        Sauvegarde de la BDD
-      </h1>
+        <span>Sauvegarde de la BDD</span>
+      </div>
       <p>Gérez vos sauvegardes et restaurations de données généalogiques</p>
     </div>
 
@@ -527,7 +489,7 @@
     <!-- Restauration -->
     <div class="backup-section">
       <h2><i class="fas fa-upload"></i> Restaurer une Sauvegarde</h2>
-      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+      <p style="color: var(--texte-2); margin-bottom: 20px;">
         <i class="fas fa-exclamation-triangle" style="color: var(--alerte);"></i>
         <strong>Attention :</strong> La restauration remplacera toutes les données actuelles. Créez une sauvegarde avant de continuer.
       </p>
@@ -571,7 +533,7 @@
     function showApiUnavailable() {
       document.getElementById('apiUnavailableBanner').style.display = 'flex';
       document.getElementById('backupHistory').innerHTML =
-        '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">Historique indisponible</p>';
+        '<p style="color: var(--texte-2); text-align: center; padding: 20px;">Historique indisponible</p>';
     }
 
     // Charger les statistiques
@@ -613,7 +575,7 @@
       const container = document.getElementById('backupHistory');
       
       if (backups.length === 0) {
-        container.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">Aucune sauvegarde trouvée</p>';
+        container.innerHTML = '<p style="color: var(--texte-2); text-align: center; padding: 20px;">Aucune sauvegarde trouvée</p>';
         return;
       }
 

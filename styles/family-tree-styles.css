@@ -11,10 +11,6 @@ VARIABLES CSS - THÈME CLAIR
   --bg-secondary: #becddd;
 
   /* Couleurs de texte */
-  /* Anciennes variables de texte : alias des jetons du standard */
-  --text-color: var(--texte);
-  --text-primary: var(--texte);
-  --text-secondary: var(--texte-2);
   --tree-date-color: #4b5563;
 
   /* Bordures et séparateurs */
@@ -57,14 +53,12 @@ VARIABLES CSS - MODE SOMBRE
   --bg-color: var(--creux);
   --bg-secondary: #293d58;
 
-  /* Couleurs de texte */
-  --text-color: var(--texte);
-  --text-primary: var(--texte);
-  --text-secondary: var(--texte-2);
   /* Redéclarées ici pour être recalculées avec les valeurs de nuit */
   --accent-hover: color-mix(in srgb, var(--accent-color) 88%, black);
   --accent-color-alpha: color-mix(in srgb, var(--accent-color) 20%, transparent);
   --accent-color-alpha-light: color-mix(in srgb, var(--accent-color) 10%, transparent);
+
+  /* Couleurs de texte */
   --tree-date-color: #cbd5e1;
 
   /* Bordures */
@@ -279,7 +273,7 @@ ROOT TAB
   text-orientation: mixed;
   font-size: 0.7rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--texte);
   padding: 15px 10px;
   transition: color var(--transition-fast);
 }
@@ -307,7 +301,7 @@ ROOT TAB
 .root-tab-arrow {
   padding-top: 15px;
   font-size: 1.2rem;
-  color: var(--text-primary);
+  color: var(--texte);
   transition: all var(--transition-fast);
   writing-mode: horizontal-tb;
   display: flex;
@@ -344,7 +338,7 @@ ROOT TAB
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-primary);
+  color: var(--texte);
   font-size: 1.2rem;
   border-radius: var(--r-petit);
   transition: all var(--transition-fast);
@@ -369,7 +363,7 @@ li:has(> #burgerTabGedcom) {
   position: absolute;
   left: calc(100% + 4px);
   background: var(--creux);
-  color: var(--text-primary);
+  color: var(--texte);
   padding: 6px;
   border-radius: var(--r-petit);
   font-size: 0.7rem;
@@ -476,7 +470,7 @@ CONTRÔLES ET ACTIONS
 .controls-title {
   font-size: 1.5rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--texte);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -600,7 +594,7 @@ FORMULAIRES ET INPUTS
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  color: var(--text-color);
+  color: var(--texte);
   font-size: 0.85rem;
 }
 
@@ -637,7 +631,7 @@ FORMULAIRES ET INPUTS
   border-radius: var(--r-pastille);
   border: 1px solid var(--border-color);
   background: var(--creux);
-  color: var(--text-primary);
+  color: var(--texte);
   font-size: 0.9rem;
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -725,7 +719,7 @@ SECTION DES RELATIONS
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  color: var(--text-color);
+  color: var(--texte);
 }
 
 .temp-relation {
@@ -820,7 +814,7 @@ RECHERCHE ET SUGGESTIONS
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-color);
+  color: var(--texte);
   opacity: 0.5;
 }
 
@@ -829,7 +823,7 @@ RECHERCHE ET SUGGESTIONS
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-color);
+  color: var(--texte);
   opacity: 0.5;
   cursor: pointer;
   display: none;
@@ -887,12 +881,12 @@ RECHERCHE ET SUGGESTIONS
 .suggestion-main {
   font-weight: 500;
   margin-bottom: 4px;
-  color: var(--text-color);
+  color: var(--texte);
 }
 
 .suggestion-details {
   font-size: 0.75rem;
-  color: var(--text-color);
+  color: var(--texte);
   opacity: 0.7;
   display: flex;
   gap: 12px;
@@ -925,7 +919,7 @@ INDEX ALPHABÉTIQUE
   border-radius: var(--r-petit);
   cursor: pointer;
   background: var(--creux);
-  color: var(--text-color);
+  color: var(--texte);
   transition: all var(--transition-fast);
   font-size: 0.85rem;
   text-decoration: none;
@@ -1016,7 +1010,7 @@ TABLEAUX
   border-top: 1px solid var(--bord);
   font-size: 0.67rem;
   vertical-align: middle;
-  color: var(--text-color);
+  color: var(--texte);
   background: var(--carte);
 }
 
@@ -1072,7 +1066,7 @@ PAGINATION
 
 .page-ellipsis {
   padding: 8px 16px;
-  color: var(--text-color);
+  color: var(--texte);
 }
 
 .page-btn {
@@ -1083,7 +1077,7 @@ PAGINATION
   cursor: pointer;
   transition: all var(--transition-fast);
   font-size: 0.85rem;
-  color: var(--text-color);
+  color: var(--texte);
 }
 
 .page-btn:hover {
@@ -1121,7 +1115,7 @@ GROUPES DE STATUT (VIVANT/DÉCÉDÉ)
   gap: 8px;
   transition: all var(--transition-fast);
   font-size: 0.85rem;
-  color: var(--text-color);
+  color: var(--texte);
 }
 
 .status-button.active {
@@ -1185,7 +1179,7 @@ BARRE DE RECHERCHE (TREE-FAMILY)
   right: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-secondary);
+  color: var(--texte-2);
   cursor: pointer;
   display: none;
   transition: color var(--transition-fast);
@@ -1194,7 +1188,7 @@ BARRE DE RECHERCHE (TREE-FAMILY)
 }
 
 .controls-actions .search-bar .clear-icon:hover {
-  color: var(--text-primary);
+  color: var(--texte);
   background: var(--creux);
 }
 
@@ -1240,12 +1234,12 @@ RÉSULTATS DE RECHERCHE
   font-weight: 600;
   margin-bottom: 4px;
   font-size: 0.95rem;
-  color: var(--text-primary);
+  color: var(--texte);
 }
 
 .search-result-details {
   font-size: 0.8rem;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1261,7 +1255,7 @@ RÉSULTATS DE RECHERCHE
 .no-results {
   padding: 30px 20px;
   text-align: center;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   font-size: 0.9rem;
 }
 
@@ -1294,7 +1288,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   background: transparent;
   border: none;
   font-size: 1.1rem;
-  color: var(--text-primary);
+  color: var(--texte);
   cursor: pointer;
   opacity: 0.6;
   transition: all var(--transition-fast);
@@ -1346,7 +1340,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   z-index: 100;
   text-align: center;
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: var(--texte-2);
 }
 
 .panel-footer.fixed-footer p {
@@ -1369,7 +1363,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
 .panel-header h3 {
   font-size: 0.85rem;
   margin: 0;
-  color: var(--text-primary);
+  color: var(--texte);
   font-weight: 600;
 }
 
@@ -1378,7 +1372,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   align-items: center;
   gap: 3px;
   padding: 4px 8px;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   background: var(--creux);
   border: none;
   border-radius: var(--r-petit);
@@ -1420,7 +1414,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   flex-shrink: 0;
   /* Même apparence que le bouton « Voir documents » de l'en-tête */
   padding: 4px 8px;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   background: var(--creux);
   border-radius: var(--r-petit);
   font-size: 0.7rem;
@@ -1461,12 +1455,12 @@ PANNEAU D'INFORMATIONS PERSONNELLES
 
 .panel-label {
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--texte);
   flex-shrink: 0;
 }
 
 .panel-value {
-  color: var(--text-secondary);
+  color: var(--texte-2);
   text-align: left;
   word-break: break-word;
 }
@@ -1556,7 +1550,7 @@ STATISTIQUES (statistics.html)
   align-items: center;
   gap: 8px;
   font-size: 0.75rem;
-  color: var(--text-primary);
+  color: var(--texte);
 }
 
 .tabs-container {
@@ -1578,7 +1572,7 @@ STATISTIQUES (statistics.html)
   cursor: pointer;
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   transition: all var(--transition-fast);
   display: flex;
   align-items: center;
@@ -1639,7 +1633,7 @@ LOADER / CHARGEMENT (MÉCANISME UNIQUE)
 }
 
 .loader-overlay p {
-  color: var(--text-primary);
+  color: var(--texte);
   font-size: 1rem;
   font-weight: 500;
 }
@@ -1651,7 +1645,7 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 /* Rectangles des nœuds (nouvelle structure) */
 .node rect {
   fill: var(--bg-color);
-  stroke: var(--text-secondary);
+  stroke: var(--texte-2);
   stroke-width: 1.5px;
   transition: all var(--transition-fast);
   cursor: pointer;
@@ -1675,7 +1669,7 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 
 .node rect.unknown {
   fill: var(--bandeau);
-  stroke: var(--text-secondary);
+  stroke: var(--texte-2);
 }
 
 /* Fratries : atténuées et en pointillés, pour distinguer la lignée directe */
@@ -1717,13 +1711,13 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 /* Date de mariage */
 .marriage-date {
   font-size: 16px;
-  fill: var(--text-primary);
+  fill: var(--texte);
   pointer-events: none;
 }
 
 /* Texte des nœuds - hérite du font-size de .tree-container (10px) */
 .node-text {
-  fill: var(--text-primary);
+  fill: var(--texte);
   pointer-events: none;
 }
 
@@ -1742,13 +1736,13 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 
 .confidential-portrait circle,
 .confidential-portrait path {
-  fill: var(--text-secondary);
+  fill: var(--texte-2);
   fill-opacity: 0.3;
 }
 
 .confidential-label {
   font-size: 0.8rem;
-  fill: var(--text-secondary);
+  fill: var(--texte-2);
   pointer-events: none;
   font-style: italic;
 }
@@ -1765,7 +1759,7 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
   max-width: 260px;
   padding: 6px 10px;
   background: var(--creux);
-  color: var(--text-primary);
+  color: var(--texte);
   border: 1px solid var(--bord);
   border-radius: var(--r-petit);
   box-shadow: var(--shadow-lg);
@@ -1794,12 +1788,12 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 .tree-tooltip-confidential {
   font-weight: normal;
   font-style: italic;
-  color: var(--text-secondary);
+  color: var(--texte-2);
 }
 
 .tree-tooltip-surnom {
   font-style: italic;
-  color: var(--text-secondary);
+  color: var(--texte-2);
 }
 
 .tree-tooltip-event {
@@ -1822,7 +1816,7 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 
 .tree-tooltip-place {
   display: block;
-  color: var(--text-secondary);
+  color: var(--texte-2);
 }
 
 /* Liens entre les nœuds */
@@ -1842,7 +1836,7 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 /* Numéros et symboles de mariage */
 .marriage-number {
   font-size: 0.95rem;
-  fill: var(--text-secondary);
+  fill: var(--texte-2);
 }
 
 
@@ -1910,7 +1904,7 @@ SYSTÈME DE STATISTIQUES FLEXIBLES
   font-size: 0.9rem;
   font-weight: 600;
   margin-bottom: 15px;
-  color: var(--text-primary);
+  color: var(--texte);
 }
 
 .places-list {
@@ -1959,12 +1953,12 @@ SYSTÈME DE STATISTIQUES FLEXIBLES
 
 .event-name {
   font-size: 0.7rem;
-  color: var(--text-primary);
+  color: var(--texte);
 }
 
 .event-details {
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: var(--texte-2);
 }
 
 .event-date {
@@ -1998,7 +1992,7 @@ SYSTÈME DE STATISTIQUES FLEXIBLES
 
 .frequency-name {
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--texte);
 }
 
 .frequency-count {
@@ -2013,13 +2007,13 @@ SYSTÈME DE STATISTIQUES FLEXIBLES
 .empty-state {
   text-align: center;
   padding: 40px 20px;
-  color: var(--text-secondary);
+  color: var(--texte-2);
 }
 
 .empty-state i {
   font-size: 3rem;
   margin-bottom: 15px;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   opacity: 0.5;
 }
 
@@ -2178,7 +2172,7 @@ UTILITAIRES
 }
 
 .person-date {
-  color: var(--text-secondary);
+  color: var(--texte-2);
   font-size: 0.75rem;
   padding-left: 10px;
 }
@@ -2223,7 +2217,7 @@ UTILITAIRES
 }
 
 .stat-label {
-  color: var(--text-secondary);
+  color: var(--texte-2);
   font-size: 0.85rem;
 }
 
@@ -2256,7 +2250,7 @@ UTILITAIRES
 .empty-message {
   text-align: center;
   padding: 20px;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   font-style: italic;
 }
 
@@ -2481,7 +2475,7 @@ UTILITAIRES
 /* Nom de la personne */
 .current-person-wrapper {
   font-size: 0.8em;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   white-space: nowrap;
   display: none;
 }
@@ -2490,7 +2484,7 @@ UTILITAIRES
 .legend-inline {
   margin-left: auto;
   display: flex;
-  color: var(--text-primary);
+  color: var(--texte);
   gap: 3px;
   font-size: 0.8em;
 }
@@ -2518,7 +2512,7 @@ UTILITAIRES
   margin-left: 10px;
   display: flex;
   align-items: center;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   gap: 5px;
 }
 
@@ -2628,7 +2622,7 @@ UTILITAIRES
     z-index: 2;
     margin: 0;
     font-size: 0.72rem;
-    color: var(--text-secondary);
+    color: var(--texte-2);
     pointer-events: none;
   }
 
