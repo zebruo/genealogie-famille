@@ -7,20 +7,17 @@ VARIABLES CSS - THÈME CLAIR
 ======================================== */
 :root {
   /* Couleurs de fond */
-  --bg-color: #fdfdfd;
-  --bg-primary: #f0f2f5;
+  --bg-color: var(--carte);
+  --bg-primary: var(--creux);
   --bg-secondary: #becddd;
 
   /* Couleurs de texte */
-  --text-color: #1c3641;
-  --text-primary: #1c3641;
-  --text-secondary: #6c757d;
+  /* Anciennes variables de texte : alias des jetons du standard */
+  --text-color: var(--texte);
+  --text-primary: var(--texte);
+  --text-secondary: var(--texte-2);
   --tree-date-color: #4b5563;
-  --tree-bg: #f3f5f7; /* fond de la page de l'arbre (index.html) */
-
-  /* Boutons */
-  --button-bg: #45b7af;
-  --button-hover: #3ca29a;
+  --tree-bg: var(--page); /* fond de la page de l'arbre (index.html) : suit le fond de page */
 
   /* Bordures et séparateurs */
   --border-color: #b0b9c2;
@@ -42,14 +39,14 @@ VARIABLES CSS - THÈME CLAIR
   /* Couleurs de liens */
   --link-color: #ccc;
   --accent-color: #45b7af;
-  --accent-hover: #3ca29a;
+  --accent-hover: color-mix(in srgb, var(--accent-color) 88%, black);
 
   /* Couleurs des nœuds de l'arbre */
   --color-male: #5b9bd5;
   --color-female: #e57373;
   --color-root-bg: rgba(21, 217, 29, 0.24);
   --color-root-stroke: #166534;
-  --accent-color-alpha: rgba(69, 183, 175, 0.2);
+  --accent-color-alpha: color-mix(in srgb, var(--accent-color) 20%, transparent);
   --accent-color-alpha-light: rgba(69, 183, 175, 0.1);
 
   /* Couleurs des graphiques */
@@ -68,20 +65,19 @@ VARIABLES CSS - MODE SOMBRE
 ======================================== */
 .dark-mode {
   /* Couleurs de fond */
-  --bg-color: #1e293b;
-  --bg-primary: #1e293b;
+  --bg-color: var(--creux);
+  --bg-primary: var(--creux);
   --bg-secondary: #293d58;
 
   /* Couleurs de texte */
-  --text-color: #ffffff;
-  --text-primary: #ffffff;
-  --text-secondary: #94a3b8;
+  --text-color: var(--texte);
+  --text-primary: var(--texte);
+  --text-secondary: var(--texte-2);
+  /* Redéclarées ici pour être recalculées avec les valeurs de nuit */
+  --accent-hover: color-mix(in srgb, var(--accent-color) 88%, black);
+  --accent-color-alpha: color-mix(in srgb, var(--accent-color) 20%, transparent);
   --tree-date-color: #cbd5e1;
-  --tree-bg: #243247;
-
-  /* Boutons */
-  --button-bg: #45b7af;
-  --button-hover: #3ca29a;
+  --tree-bg: var(--page);
 
   /* Bordures */
   --border-color: #334155;
@@ -113,18 +109,18 @@ L'arbre garde ses propres réglages (--tree-bg, cases, liens).
   --texte-2: #56636e;       /* texte secondaire */
 
   /* Accent (action principale, liens) */
-  --accent-doux: rgba(69, 183, 175, 0.15);
+  --accent-doux: color-mix(in srgb, var(--accent-color) 15%, transparent);
   --sur-accent: #08302d;    /* texte posé sur l'accent */
 
   /* États : couleur pleine et fond doux */
   --ok: #2f855a;
-  --ok-doux: rgba(47, 133, 90, 0.12);
+  --ok-doux: color-mix(in srgb, var(--ok) 12%, transparent);
   --info: #2b6cb0;
-  --info-doux: rgba(43, 108, 176, 0.1);
+  --info-doux: color-mix(in srgb, var(--info) 10%, transparent);
   --alerte: #b7791f;
-  --alerte-doux: rgba(214, 158, 46, 0.15);
+  --alerte-doux: color-mix(in srgb, var(--alerte) 15%, transparent);
   --erreur: #c53030;
-  --erreur-doux: rgba(197, 48, 48, 0.1);
+  --erreur-doux: color-mix(in srgb, var(--erreur) 10%, transparent);
 
   /* Formes */
   --r-petit: 6px;           /* champs, boutons */
@@ -144,17 +140,17 @@ L'arbre garde ses propres réglages (--tree-bg, cases, liens).
   --texte: #f1f5f9;
   --texte-2: #a3b1c6;
 
-  --accent-doux: rgba(69, 183, 175, 0.2);
+  --accent-doux: color-mix(in srgb, var(--accent-color) 20%, transparent);
   --sur-accent: #ffffff;
 
   --ok: #68d391;
-  --ok-doux: rgba(104, 211, 145, 0.14);
+  --ok-doux: color-mix(in srgb, var(--ok) 14%, transparent);
   --info: #7cb3f0;
-  --info-doux: rgba(124, 179, 240, 0.14);
+  --info-doux: color-mix(in srgb, var(--info) 14%, transparent);
   --alerte: #f6c453;
-  --alerte-doux: rgba(246, 196, 83, 0.14);
+  --alerte-doux: color-mix(in srgb, var(--alerte) 14%, transparent);
   --erreur: #fc8181;
-  --erreur-doux: rgba(252, 129, 129, 0.14);
+  --erreur-doux: color-mix(in srgb, var(--erreur) 14%, transparent);
 
   --ombre-carte: 0 1px 3px rgba(0, 0, 0, 0.35);
   --ombre-flottant: 0 12px 28px rgba(0, 0, 0, 0.5);
@@ -2732,9 +2728,9 @@ UTILITAIRES
   border-radius: 50%;
   border: none;
   background: var(--bandeau);
-  color: var(--text-primary);
+  color: var(--texte);
   cursor: pointer;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--ombre-flottant);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2742,25 +2738,26 @@ UTILITAIRES
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Sur accent, l'icône prend --sur-accent (comme le ☰ du burger) */
 .zoom-btn:active {
   transform: scale(0.95);
   background: var(--accent-color);
-  color: white;
+  color: var(--sur-accent);
 }
 
 .zoom-btn:hover {
   background: var(--accent-color);
-  color: white;
+  color: var(--sur-accent);
 }
 
 /* Bouton centrer mobile */
 .zoom-btn.center-btn {
   background: var(--accent-color);
-  color: white;
+  color: var(--sur-accent);
 }
 
 .zoom-btn.center-btn:active {
-  background: var(--button-hover);
+  background: var(--accent-hover);
 }
 
 /* ========================================
