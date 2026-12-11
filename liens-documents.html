@@ -14,46 +14,59 @@
     .filters {
       display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;
     }
+    /* Filtres en pastilles : survol = contour accent, filtre actif = plein accent */
     .filter-btn {
-      padding: 6px 14px; border-radius: 20px; border: 1px solid var(--input-border);
-      background: var(--bg-secondary); color: var(--text-primary); cursor: pointer;
-      font-size: 0.85rem; transition: background 0.15s;
+      padding: 6px 14px; border-radius: var(--r-pastille); border: 1px solid var(--bord);
+      background: var(--creux); color: var(--texte); cursor: pointer;
+      font-size: 0.85rem;
+      transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
     }
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--accent-color); color: #fff; border-color: var(--accent-color);
+    .filter-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+    .filter-btn.active {
+      background: var(--accent-color); color: var(--sur-accent); border-color: var(--accent-color);
     }
     .search-box {
       margin-left: auto;
-      padding: 6px 12px; border-radius: 6px; border: 1px solid var(--input-border);
-      background: var(--bg-secondary); color: var(--text-primary); font-size: 0.85rem; width: 220px;
+      padding: 6px 12px; border-radius: var(--r-petit); border: 1px solid var(--bord);
+      background: var(--creux); color: var(--texte); font-size: 0.85rem; width: 220px;
     }
 
-    .summary { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; }
+    .summary { font-size: 0.85rem; color: var(--texte-2); margin-bottom: 16px; }
+
+    /* Le tableau est posé dans une carte du standard */
+    #tableContainer {
+      background: var(--carte);
+      border: 1px solid var(--bord);
+      border-radius: var(--r-carte);
+      box-shadow: var(--ombre-carte);
+      overflow: hidden;
+    }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th {
-      text-align: left; padding: 10px 12px; background: var(--bg-secondary);
-      border-bottom: 2px solid var(--input-border); color: var(--text-secondary);
+      text-align: left; padding: 10px 12px; background: var(--carte);
+      border-bottom: 1px solid var(--bord); color: var(--texte-2);
       font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;
       cursor: pointer; user-select: none;
     }
     th:hover { color: var(--accent-color); }
     th .sort-icon { margin-left: 4px; opacity: 0.4; font-size: 0.75rem; }
     th.sorted .sort-icon { opacity: 1; color: var(--accent-color); }
-    td { padding: 9px 9px; border-bottom: 1px solid var(--input-border); }
-    tr:hover td { background: var(--bg-primary); }
+    td { padding: 9px 9px; border-bottom: 1px solid var(--bord); }
+    tbody tr:last-child td { border-bottom: none; }
+    tr:hover td { background: color-mix(in srgb, var(--accent-color) 12%, var(--carte)); }
 
     .texte-cell {
       white-space: pre-wrap; word-break: break-word; line-height: 1.5;
-      color: var(--text-primary);
+      color: var(--texte);
     }
     .texte-cell a {
       color: var(--accent-color); text-decoration: none;
     }
     .texte-cell a:hover { text-decoration: underline; }
     .texte-cell[contenteditable="true"] {
-      outline: 2px solid var(--accent-color); border-radius: 4px;
-      padding: 4px 6px; background: var(--bg-secondary); cursor: text;
+      outline: 2px solid var(--accent-color); border-radius: var(--r-petit);
+      padding: 4px 6px; background: var(--creux); cursor: text;
     }
     .edit-hint {
       display: none; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px 0;
@@ -61,27 +74,28 @@
     .texte-cell[contenteditable="true"] .edit-hint { display: flex; }
     .edit-actions { display: flex; gap: 6px; margin: 0 auto; }
     .edit-action-btn {
-      padding: 4px 12px; border-radius: 4px; border: none; cursor: pointer;
+      padding: 4px 12px; border-radius: var(--r-petit); border: none; cursor: pointer;
       font-size: 0.8rem; font-weight: 600;
     }
-    .edit-save-btn { background: var(--accent-color); color: #fff; }
+    .edit-save-btn { background: var(--accent-color); color: var(--sur-accent); }
+    .edit-save-btn:hover { background: var(--accent-hover); }
     .edit-cancel-btn {
-      background: var(--bg-secondary); color: var(--text-primary);
-      border: 1px solid var(--input-border);
+      background: var(--creux); color: var(--texte);
+      border: 1px solid var(--bord);
     }
     .saving { opacity: 0.5; pointer-events: none; }
     .copy-btn {
-      background: none; border: none; cursor: pointer; color: var(--text-secondary);
+      background: none; border: none; cursor: pointer; color: var(--texte-2);
       padding: 1px 5px; border-radius: 4px; font-size: 0.75rem; margin-left: 4px;
       vertical-align: middle;
     }
     .copy-btn:hover { color: var(--accent-color); }
 
-    .empty { text-align: center; padding: 40px; color: var(--text-secondary); }
+    .empty { text-align: center; padding: 40px; color: var(--texte-2); }
 
     .verify-btn {
       background: none; border: none; cursor: pointer; padding: 2px;
-      color: var(--text-secondary); font-size: 1rem; line-height: 1;
+      color: var(--texte-2); font-size: 1rem; line-height: 1;
     }
     .verify-btn:hover { color: var(--accent-color); }
     .verify-btn.verified { color: var(--accent-color); }
@@ -95,19 +109,20 @@
       .filter-btn { padding: 5px 10px; font-size: 0.7rem; }
       .search-box { margin: 6px 0 0 0; width: 100%; box-sizing: border-box; }
 
-      /* Table → cards */
+      /* Table → cards : chaque ligne devient sa propre carte, le conteneur s'efface */
+      #tableContainer { background: none; border: none; box-shadow: none; overflow: visible; }
       table, thead, tbody, tr, th, td { display: block; }
       thead { display: none; }
       tr {
-        border: 1px solid var(--input-border); border-radius: 8px;
+        border: 1px solid var(--bord); border-radius: var(--r-carte);
         margin-bottom: 10px; padding: 10px 12px;
-        background: var(--bg-secondary);
+        background: var(--carte); box-shadow: var(--ombre-carte);
       }
       tr:hover td { background: transparent; }
       td { padding: 3px 0; border: none; }
       td:first-child { font-weight: 600; font-size: 0.8rem; margin-bottom: 4px; }
       td:nth-child(2) { margin-bottom: 6px; }
-      td.texte-cell { font-size: 0.85rem; border-top: 1px solid var(--input-border); padding-top: 8px; margin-top: 4px; }
+      td.texte-cell { font-size: 0.85rem; border-top: 1px solid var(--bord); padding-top: 8px; margin-top: 4px; }
       td:last-child { text-align: left; display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: nowrap; }
       td:last-child span { display: inline !important; }
     }
