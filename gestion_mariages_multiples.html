@@ -9,18 +9,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" />
     <style>
         .person-card {
-            background: var(--form-section-bg);
-            border: 1px solid var(--card-border);
-            border-radius: var(--radius-md);
+            background: var(--carte);
+            border: 1px solid var(--bord);
+            border-radius: var(--r-carte);
             padding: 20px;
             margin-bottom: 20px;
-            box-shadow: var(--shadow-md);
-            transition: all var(--transition-base);
-        }
-
-        .person-card:hover {
-            box-shadow: var(--shadow-lg);
-            transform: translateY(-2px);
+            box-shadow: var(--ombre-carte);
+            color: var(--texte);
         }
 
         .person-header {
@@ -29,7 +24,7 @@
             align-items: center;
             margin-bottom: 15px;
             padding-bottom: 15px;
-            border-bottom: 2px solid var(--border-color);
+            border-bottom: 1px solid var(--bord);
         }
 
         .person-info {
@@ -40,7 +35,7 @@
 
         .person-info i {
             font-size: 1.5rem;
-            color: var(--button-bg);
+            color: var(--accent-color);
         }
 
         .person-name {
@@ -51,13 +46,14 @@
         .person-id {
             font-size: 0.85rem;
             margin-left: 10px;
+            color: var(--texte-2);
         }
 
         .marriage-count {
-            background: var(--button-bg);
-            color: var(--button-text);
+            background: var(--accent-doux);
+            color: var(--accent-color);
             padding: 6px 14px;
-            border-radius: var(--radius-full);
+            border-radius: var(--r-pastille);
             font-size: 0.85rem;
             font-weight: 600;
         }
@@ -69,18 +65,18 @@
         }
 
         .marriage-item {
-            background: var(--bg-color);
-            border: 2px solid var(--input-border);
-            border-radius: var(--radius-sm);
+            background: var(--creux);
+            border: 1px solid var(--bord);
+            border-radius: var(--r-petit);
             padding: 15px;
             display: flex;
             gap: 15px;
             align-items: center;
-            transition: all var(--transition-fast);
+            transition: border-color var(--transition-fast);
         }
 
         .marriage-item:hover {
-            border-color: var(--button-bg);
+            border-color: var(--accent-color);
         }
 
         .marriage-order {
@@ -94,24 +90,25 @@
             font-size: 0.75rem;
             text-transform: uppercase;
             font-weight: 600;
+            color: var(--texte-2);
         }
 
         .order-input {
             width: 50px;
             padding: 8px;
-            border: 2px solid var(--input-border);
-            border-radius: var(--radius-sm);
+            border: 1px solid var(--bord);
+            border-radius: var(--r-petit);
             text-align: center;
-            color: var(--button-bg);
+            color: var(--accent-color);
             font-size: 1rem;
             font-weight: 700;
-            background: var(--bg-color);
+            background: var(--carte);
         }
 
         .order-input:focus {
-            border-color: var(--button-bg);
+            border-color: var(--accent-color);
             outline: none;
-            box-shadow: 0 0 0 2px rgba(69, 183, 175, 0.2);
+            box-shadow: 0 0 0 3px var(--accent-doux);
         }
 
         .marriage-details {
@@ -128,7 +125,7 @@
         }
 
         .spouse-name i {
-            color: var(--button-bg);
+            color: var(--accent-color);
         }
 
         .marriage-info {
@@ -137,6 +134,7 @@
             align-items: center;
             gap: 15px;
             font-size: 0.85rem;
+            color: var(--texte-2);
         }
 
         .marriage-actions {
@@ -144,26 +142,8 @@
             gap: 8px;
         }
 
-        .error {
-            background: #ff4444;
-            color: white;
-            padding: 15px 20px;
-            border-radius: var(--radius-sm);
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .success {
-            background: #4caf50;
-            color: white;
-            padding: 15px 20px;
-            border-radius: var(--radius-sm);
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        /* Messages : encarts communs (encart-erreur / encart-ok), apparition animée */
+        .msg-apparition {
             animation: slideIn 0.3s ease;
         }
 
@@ -181,6 +161,7 @@
         .no-data {
             text-align: center;
             padding: 60px 20px;
+            color: var(--texte-2);
         }
 
         .no-data i {
@@ -467,7 +448,7 @@
                             <div class="marriage-details">
                                 <div class="spouse-name">
                                     ${marriage.spouseName}
-                                    ${marriage.spouseDeathDate ? '<i class="fas fa-cross" style="color: #607d8b; margin-left: 8px;" title="Décédé(e)"></i>' : ''}
+                                    ${marriage.spouseDeathDate ? '<i class="fas fa-cross" style="color: var(--texte-2); margin-left: 8px;" title="Décédé(e)"></i>' : ''}
                                 </div>
                                 <div class="marriage-info">
                                     ${marriage.dateMarriage ? `
@@ -579,9 +560,9 @@
         function showError(message) {
             const container = document.getElementById('message-container');
             container.innerHTML = `
-                <div class="error">
+                <div class="encart encart-erreur">
                     <i class="fas fa-exclamation-triangle"></i>
-                    ${message}
+                    <div>${message}</div>
                 </div>
             `;
             setTimeout(() => container.innerHTML = '', 5000);
@@ -591,9 +572,9 @@
         function showSuccess(message) {
             const container = document.getElementById('message-container');
             container.innerHTML = `
-                <div class="success">
+                <div class="encart encart-ok msg-apparition">
                     <i class="fas fa-check-circle"></i>
-                    ${message}
+                    <div>${message}</div>
                 </div>
             `;
             setTimeout(() => container.innerHTML = '', 3000);
