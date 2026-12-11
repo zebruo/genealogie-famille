@@ -1667,6 +1667,7 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
   stroke-width: 1.5px;
   transition: all var(--transition-fast);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .node:hover rect {
@@ -1845,13 +1846,9 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 
 .sibling-link,
 .child-link {
+  fill: none;
   stroke: var(--link-color);
   stroke-width: 2px;
-}
-
-.sibling-link,
-.child-link {
-  fill: none;
 }
 
 /* Numéros et symboles de mariage */
@@ -2695,10 +2692,6 @@ UTILITAIRES
    ======================================== */
 
 /* Touch feedback sur les nœuds */
-.node rect {
-  -webkit-tap-highlight-color: transparent;
-}
-
 .node:active rect {
   filter: brightness(0.9);
   transform: scale(0.98);
