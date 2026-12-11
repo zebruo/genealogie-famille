@@ -20,7 +20,6 @@ VARIABLES CSS - THÈME CLAIR
 
   /* Boutons */
   --button-bg: #45b7af;
-  --button-text: #ffffff;
   --button-hover: #3ca29a;
 
   /* Bordures et séparateurs */
@@ -36,7 +35,6 @@ VARIABLES CSS - THÈME CLAIR
   --shadow-bottom: 0 -2px 4px rgba(0, 0, 0, 0.1);
 
   /* Effets de survol */
-  --table-hover-bg: rgba(69, 183, 175, 0.05);
 
   /* Suggestions et recherche */
   --highlight-bg: #45b7af;
@@ -83,7 +81,6 @@ VARIABLES CSS - MODE SOMBRE
 
   /* Boutons */
   --button-bg: #45b7af;
-  --button-text: #1a1a1a;
   --button-hover: #3ca29a;
 
   /* Bordures */
@@ -91,7 +88,6 @@ VARIABLES CSS - MODE SOMBRE
   --card-border: #4a4a4a;
 
   /* Effets de survol */
-  --table-hover-bg: rgba(69, 183, 175, 0.1);
 
   /* Couleurs de liens */
   --link-color: #4a4a4a;
@@ -380,9 +376,12 @@ ROOT TAB
   color: var(--accent-color);
 }
 
-/* Histoires et GEDCOM sans utilité pour le moment : retirer cette règle pour les réafficher */
+/* Histoires et GEDCOM sans utilité pour le moment : retirer cette règle pour les réafficher
+   (barre latérale + menu burger ; dans le burger on masque le <li> entier) */
 #rootTabStories,
-#rootTabGedcom {
+#rootTabGedcom,
+li:has(> #burgerTabStories),
+li:has(> #burgerTabGedcom) {
   display: none;
 }
 
@@ -2296,7 +2295,7 @@ UTILITAIRES
 
 /* Bouton burger - masqué par défaut sur desktop */
 .burger-menu {
-  background: var(--button-bg);
+  background: var(--accent-color);
   border: none;
   border-radius: var(--r-petit);
   cursor: pointer;
@@ -2304,20 +2303,20 @@ UTILITAIRES
   justify-content: center;
   align-items: center;
   gap: 5px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--ombre-flottant);
   transition: all var(--transition-base);
 }
 
 .burger-menu:hover {
-  background: var(--button-hover);
-  transform: scale(1.05);
+  background: var(--accent-hover);
 }
 
+/* Barres du ☰ : couleur du texte posé sur l'accent, comme les autres boutons pleins */
 .burger-menu span {
   display: block;
   width: 20px;
   height: 3px;
-  background: var(--button-text);
+  background: var(--sur-accent);
   border-radius: 2px;
   transition: all var(--transition-base);
 }
@@ -2328,7 +2327,7 @@ UTILITAIRES
   top: 0;
   left: -320px;
   width: 320px;
-  background: var(--bg-color);
+  background: var(--carte);
   box-shadow: none;
   z-index: 4000;
   overflow-y: auto;
@@ -2337,7 +2336,7 @@ UTILITAIRES
 
 .burger-nav.active {
   left: 0;
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--ombre-flottant);
 }
 
 /* En-tête du menu */
@@ -2346,14 +2345,14 @@ UTILITAIRES
   justify-content: space-between;
   align-items: center;
   padding: 20px;
-  border-bottom: 2px solid var(--border-color);
-  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--bord);
+  background: var(--bandeau);
 }
 
 .burger-nav-header h2 {
   margin: 0 0 0 10px;
   font-size: 1.3rem;
-  color: var(--text-primary);
+  color: var(--texte);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2367,7 +2366,7 @@ UTILITAIRES
   background: transparent;
   border: none;
   font-size: 1.5rem;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   cursor: pointer;
   padding: 5px 10px;
   border-radius: var(--r-petit);
@@ -2375,8 +2374,8 @@ UTILITAIRES
 }
 
 .burger-close:hover {
-  background: var(--bandeau);
-  color: var(--text-primary);
+  background: var(--accent-doux);
+  color: var(--accent-color);
 }
 
 /* Liste de navigation */
@@ -2393,20 +2392,21 @@ UTILITAIRES
 .burger-nav-item {
   display: flex;
   align-items: center;
-  color: var(--text-primary);
+  color: var(--texte);
   text-decoration: none;
   transition: all var(--transition-fast);
   border-left: 3px solid transparent;
 }
 
 .burger-nav-item:hover {
-  background: var(--bandeau);
+  background: var(--accent-doux);
   border-left-color: var(--accent-color);
 }
 
 .burger-nav-item.active {
-  background: var(--table-hover-bg);
+  background: var(--accent-doux);
   border-left-color: var(--accent-color);
+  color: var(--accent-color);
   font-weight: 500;
 }
 
@@ -2430,7 +2430,7 @@ UTILITAIRES
 /* Divider */
 .burger-nav-divider {
   height: 1px;
-  background: var(--border-color);
+  background: var(--bord);
   margin: 10px 20px;
 }
 
@@ -2453,14 +2453,6 @@ UTILITAIRES
   visibility: visible;
 }
 
-/* Mode sombre - ajustements spécifiques */
-.dark-mode .burger-nav {
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5);
-}
-
-.dark-mode .burger-menu {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-}
 
 
 /* Desktop - masquer le burger menu et afficher root-tab */
