@@ -910,11 +910,6 @@ class FamilyTreeApp {
       node.y = -node.depth * CONFIG.tree.verticalSpacing;
     });
 
-    // Appliquer le transform optimal avant le dessin : les positions viennent
-    // du layout D3 (synchrone), pas du DOM, donc disponibles immédiatement.
-    var finalTransform = self.visualizer.calculateOptimalTransform(nodes);
-    svg.call(self.visualizer.zoom.transform, finalTransform);
-
     // Dessiner d'abord tous les liens (arrière-plan)
     this.drawTreeLinks(g, treeData);
     // Dessiner les fratries avant les nœuds principaux
@@ -924,6 +919,11 @@ class FamilyTreeApp {
 
     // Dessiner les nœuds EN DERNIER pour qu'ils soient au-dessus de tous les liens
     this.drawTreeNodes(g, treeData);
+
+    // Cadrer une fois l'arbre dessiné : « Centrer » mesure ce qui est réellement affiché
+    // (dessin synchrone, rien n'est peint avant ce transform)
+    var finalTransform = self.visualizer.calculateOptimalTransform(nodes, g.node());
+    svg.call(self.visualizer.zoom.transform, finalTransform);
   }
   drawTreeLinks(g, treeData) {
     var self = this;

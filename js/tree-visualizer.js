@@ -43,8 +43,10 @@ class TreeVisualizer {
    * - lastOptimalTransform : l'arbre entier (bouton « Centrer ») ;
    * - lastInitialTransform : la racine et ses générations proches, lisibles.
    * Sur mobile, les deux sont centrées sur la racine (comportement inchangé).
+   * @param {Array} nodes - Nœuds du layout D3
+   * @param {SVGGElement} [groupe] - Groupe dessiné, mesuré pour cadrer l'arbre entier
    */
-  calculateOptimalTransform(nodes) {
+  calculateOptimalTransform(nodes, groupe) {
     var dims = this.getDimensions();
     var isMobile = window.innerWidth <= CONFIG.view.mobileBreakpoint;
 
@@ -61,7 +63,9 @@ class TreeVisualizer {
       return this.lastInitialTransform;
     }
 
-    var full = this.fitBounds(this.getTreeBounds(nodes), dims, 60);
+    // Partie de l'écran où l'arbre est réellement visible (sous le bandeau, à droite de la languette)
+    var zone = this.getVisibleZone();
+    var full = this.fitBounds(this.getDrawnBounds(groupe) || this.getTreeBounds(nodes), zone, 24);
     this.lastOptimalTransform = full.transform;
     this.lastInitialTransform = full.transform;
 
@@ -70,7 +74,7 @@ class TreeVisualizer {
     if (nodes.length > 0 && full.scale < CONFIG.view.minReadableScale) {
       var maxDepth = d3.max(nodes, function(d) { return d.depth; });
       for (var depth = Math.min(CONFIG.view.initialGenerations, maxDepth); depth >= 1; depth--) {
-        var proche = this.fitBounds(this.getFocusBounds(nodes, depth), dims, 30);
+        var proche = this.fitBounds(this.getFocusBounds(nodes, depth), zone, 30);
         if (proche.scale <= full.scale) break;  // l'arbre entier est déjà plus grand
         this.lastInitialTransform = proche.transform;
         if (proche.scale >= CONFIG.view.minReadableScale) break;
@@ -80,11 +84,56 @@ class TreeVisualizer {
   }
 
   /**
-   * Transform qui fait tenir les bornes dans le conteneur
+   * Zone visible du conteneur, en coordonnées du conteneur : on retire le bandeau
+   * (une ou deux lignes selon la largeur), la languette de gauche et ce qui dépasse de la fenêtre.
+   * Un élément masqué (mobile) a un rectangle nul et ne retire rien.
    */
-  fitBounds(bounds, dims, padding) {
-    var scaleX = (dims.width - padding * 2) / (bounds.maxX - bounds.minX);
-    var scaleY = (dims.height - padding * 2) / (bounds.maxY - bounds.minY);
+  getVisibleZone() {
+    var rect = this.container.getBoundingClientRect();
+    var haut = rect.top;
+    var gauche = rect.left;
+    var bas = Math.min(rect.bottom, window.innerHeight);
+    var droite = Math.min(rect.right, window.innerWidth);
+    [".top-fixed-bar", ".controls"].forEach(function(selecteur) {
+      var el = document.querySelector(selecteur);
+      if (el) haut = Math.max(haut, el.getBoundingClientRect().bottom);
+    });
+    var languette = document.querySelector(".root-tab");
+    if (languette) gauche = Math.max(gauche, languette.getBoundingClientRect().right);
+
+    var zone = { x: gauche - rect.left, y: haut - rect.top, width: droite - gauche, height: bas - haut };
+    // Mise en page inattendue : revenir au conteneur entier
+    if (zone.width < 200 || zone.height < 150) {
+      var dims = this.getDimensions();
+      return { x: 0, y: 0, width: dims.width, height: dims.height };
+    }
+    return zone;
+  }
+
+  /**
+   * Bornes de ce qui est réellement dessiné (fratries et conjoints compris)
+   * @returns {Object|null} null si le groupe ne peut pas être mesuré
+   */
+  getDrawnBounds(groupe) {
+    if (!groupe || !groupe.getBBox) return null;
+    var box;
+    try {
+      box = groupe.getBBox();
+    } catch (e) {
+      console.warn("Mesure de l'arbre impossible :", e);
+      return null;
+    }
+    if (!box.width || !box.height) return null;
+    return { minX: box.x, maxX: box.x + box.width, minY: box.y, maxY: box.y + box.height };
+  }
+
+  /**
+   * Transform qui fait tenir les bornes dans une zone du conteneur
+   * @param {Object} zone - { x, y, width, height } en coordonnées du conteneur
+   */
+  fitBounds(bounds, zone, padding) {
+    var scaleX = (zone.width - padding * 2) / (bounds.maxX - bounds.minX);
+    var scaleY = (zone.height - padding * 2) / (bounds.maxY - bounds.minY);
     var scale = Math.min(scaleX, scaleY, CONFIG.view.zoomExtent[1]);
     scale = Math.max(scale, CONFIG.view.zoomExtent[0]);
     var centerX = (bounds.minX + bounds.maxX) / 2;
@@ -92,7 +141,7 @@ class TreeVisualizer {
     return {
       scale: scale,
       transform: d3.zoomIdentity
-        .translate(dims.width / 2 - centerX * scale, dims.height / 2 - centerY * scale)
+        .translate(zone.x + zone.width / 2 - centerX * scale, zone.y + zone.height / 2 - centerY * scale)
         .scale(scale),
     };
   }
