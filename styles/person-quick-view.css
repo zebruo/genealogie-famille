@@ -1,4 +1,33 @@
 /* ==========================================================================
+   Code couleur des types de documents
+   Mode jour : teintes d'origine. Mode nuit : mêmes teintes, éclaircies
+   pour rester lisibles sur le fond bleu nuit.
+   ========================================================================== */
+
+:root {
+  --doc-note: #1976d2;
+  --doc-mariage: #c2185b;
+  --doc-documents: #e65100;
+  --doc-pdf: #f43636;
+  --doc-photo: #2e7d32;
+  --doc-naissance: #ff69b4;
+  --doc-deces: #607d8b;
+  --doc-vie-deces: #3f51b5;
+  --doc-coeur: #30eb36;
+}
+
+.dark-mode {
+  --doc-note: #64b5f6;
+  --doc-mariage: #f48fb1;
+  --doc-documents: #ffa266;
+  --doc-pdf: #ff8a80;
+  --doc-photo: #81c784;
+  --doc-naissance: #ff8cc6;
+  --doc-deces: #a7b9c2;
+  --doc-vie-deces: #9fa8da;
+}
+
+/* ==========================================================================
    Base & Overlays
    ========================================================================== */
 
@@ -22,18 +51,19 @@
 }
 
 .modal-content-qv {
-  background: var(--bg-primary);
-  border-radius: 12px;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-carte);
   width: 90%;
   max-width: 550px;
   max-height: 90vh;
   overflow-y: auto;
   padding: 30px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--ombre-flottant);
   animation: slideUp 0.3s ease;
 }
 
-/* Photo Modal */
+/* Photo Modal (visionneuse sur fond noir : couleurs volontairement fixes) */
 .photo-modal {
   position: fixed;
   top: 0;
@@ -60,7 +90,7 @@
 .photo-modal-content img {
   max-width: 90vw;
   max-height: 90vh;
-  border-radius: 8px;
+  border-radius: var(--r-petit);
 }
 
 .photo-modal-close {
@@ -97,7 +127,7 @@
   z-index: 10002;
   background: rgba(0, 0, 0, 0.5);
   padding: 6px 16px;
-  border-radius: 20px;
+  border-radius: var(--r-pastille);
   pointer-events: none;
 }
 
@@ -111,7 +141,7 @@
   z-index: 10002;
   background: rgba(0, 0, 0, 0.6);
   padding: 5px 14px;
-  border-radius: 20px;
+  border-radius: var(--r-pastille);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s ease;
@@ -133,12 +163,12 @@
   align-items: center;
   margin-bottom: 20px;
   padding-bottom: 15px;
-  border-bottom: 2px solid var(--input-border);
+  border-bottom: 1px solid var(--bord);
 }
 
 .modal-header-qv h2 {
   margin: 0;
-  color: var(--text-primary);
+  color: var(--texte);
 }
 
 .modal-header-qv h2 i {
@@ -152,18 +182,18 @@
   background: transparent;
   border: none;
   font-size: 1.5rem;
-  color: var(--text-primary);
+  color: var(--texte);
   cursor: pointer;
   opacity: 0.6;
   transition: all var(--transition-fast);
   padding: 5px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
 }
 
 .modal-close-qv:hover {
   opacity: 1;
   color: var(--accent-color);
-  background: rgba(69, 183, 175, 0.1);
+  background: var(--accent-doux);
 }
 
 /* ==========================================================================
@@ -177,32 +207,32 @@
   gap: 15px;
   margin-bottom: 20px;
   padding-bottom: 15px;
-  border-bottom: 2px solid var(--input-border);
+  border-bottom: 1px solid var(--bord);
 }
 
 .documents-view-header h3 {
   margin: 0;
   flex: 1;
-  color: var(--text-primary);
+  color: var(--texte);
 }
 
 .btn-back {
-  background: var(--bg-tertiary);
-  border: 1px solid var(--input-border);
-  border-radius: 8px;
+  background: var(--creux);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   padding: 8px 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--transition-fast);
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--text-primary);
+  color: var(--texte);
   font-weight: 500;
 }
 
 .btn-back:hover {
-  background: var(--hover-bg);
-  transform: translateX(-2px);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
 }
 
 
@@ -220,10 +250,10 @@
 .document-item {
   padding: 12px;
   margin-right: 5px;
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   margin-bottom: 10px;
-  background: var(--bg-tertiary);
+  background: var(--creux);
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -231,13 +261,13 @@
 
 .document-title {
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--texte);
   margin-bottom: 4px;
 }
 
 .document-meta {
   font-size: 0.85em;
-  color: var(--text-secondary);
+  color: var(--texte-2);
 }
 
 /* ==========================================================================
@@ -252,17 +282,16 @@
 }
 
 .document-card {
-  background: var(--bg-tertiary);
-  border-radius: 8px;
+  background: var(--creux);
+  border-radius: var(--r-petit);
   padding: 15px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  border: 1px solid var(--input-border);
+  transition: border-color var(--transition-fast);
+  border: 1px solid var(--bord);
 }
 
 .document-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: var(--accent-color);
 }
 
 .document-info {
@@ -273,7 +302,7 @@
 .document-preview {
   word-break: break-all;
   font-size: 0.85em;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   margin-bottom: 5px;
 }
 
@@ -285,7 +314,7 @@
 
 .document-size {
   font-size: 0.85em;
-  color: var(--text-secondary);
+  color: var(--texte-2);
   margin-top: 5px;
 }
 
@@ -297,7 +326,7 @@
 .photo-preview {
   width: 100%;
   height: 200px;
-  border-radius: 8px;
+  border-radius: var(--r-petit);
   overflow: hidden;
   cursor: pointer;
   display: flex;
@@ -311,8 +340,9 @@
 
 /* Note Detail */
 .note-detail {
-  background: var(--bg-tertiary);
-  border-radius: 8px;
+  background: var(--creux);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
   padding: 20px;
 }
 
@@ -321,9 +351,9 @@
   gap: 20px;
   margin-bottom: 15px;
   padding-bottom: 15px;
-  border-bottom: 1px solid var(--input-border);
+  border-bottom: 1px solid var(--bord);
   font-size: 0.9em;
-  color: var(--text-secondary);
+  color: var(--texte-2);
 }
 
 .note-meta i {
@@ -331,7 +361,7 @@
 }
 
 .note-content {
-  color: var(--text-primary);
+  color: var(--texte);
   font-size: 0.85rem;
   white-space: pre-wrap;
 }
@@ -349,7 +379,7 @@
    Badges, Icons & Clipping
    ========================================================================== */
 
-/* Trombone sur le bouton du panel */
+/* Trombone sur le bouton du panel (même orange que celui de la languette) */
 .doc-clip {
   position: absolute;
   top: 1px;
@@ -367,42 +397,35 @@
 }
 
 .badge-note-membre {
-  /*font-size: 1.8em;*/
-  color: #1976d2;
+  color: var(--doc-note);
 }
 
 .badge-note-mariage {
-  /*font-size: 1.8em;*/
-  color: #c2185b;
+  color: var(--doc-mariage);
 }
 
 .badge-documents {
-  /*font-size: 1.8rem;*/
-  color: #e65100;
+  color: var(--doc-documents);
 }
 
 .badge-pdf {
-  /*font-size: 1.8em;*/
-  color: #f43636;
+  color: var(--doc-pdf);
 }
 
 .badge-photos {
-  /*font-size: 1.8em;*/
-  color: #2e7d32;
+  color: var(--doc-photo);
 }
 
 .badge-note-naissance {
-  /*font-size: 1.8em;*/
-  color: #ff69b4;
+  color: var(--doc-naissance);
 }
 
 .badge-note-deces {
-  /*font-size: 1.8em;*/
-  color: #607d8b;
+  color: var(--doc-deces);
 }
 
 .badge-note-heart {
-  color: #30eb36;
+  color: var(--doc-coeur);
 }
 
 /* Badges de comptage */
@@ -421,14 +444,14 @@
 
 .doc-count-badge[style*="cursor: pointer"]:hover {
   transform: scale(1.02);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--ombre-carte);
   transition: all 0.2s ease;
 }
 
 /* Badges de type de document dans la liste */
 .document-type-badge {
   padding: 4px 6px 0px 0px;
-  border-radius: 20px;
+  border-radius: var(--r-pastille);
   font-size: 1em;
   font-weight: 500;
   margin-bottom: 2px;
@@ -438,43 +461,35 @@
 }
 
 .document-type-note {
-  /*background: #c9e9ff;*/
-  color: #1976d2;
+  color: var(--doc-note);
 }
 
 .document-type-mariage {
-  /*background: #fde4f0;*/
-  color: #c2185b;
+  color: var(--doc-mariage);
 }
 
 .document-type-document {
-  /*background: #fff4e5;*/
-  color: #e65100;
+  color: var(--doc-documents);
 }
 
 .document-type-pdf {
-  /*background: #fff3e0;*/
-  color: #f43636;
+  color: var(--doc-pdf);
 }
 
 .document-type-photo {
-  /*background: #e5f5e6;*/
-  color: #2e7d32;
+  color: var(--doc-photo);
 }
 
 .document-type-naissance {
-  /*background: #ffd0e7;*/
-  color: #ff69b4;
+  color: var(--doc-naissance);
 }
 
 .document-type-deces {
-  /*background: #b4e6ff;*/
-  color: #607d8b;
+  color: var(--doc-deces);
 }
 
 .document-type-vie_deces {
-  /*background: #b4e6ff;*/
-  color: #3F51B5;
+  color: var(--doc-vie-deces);
 }
 
 /* Icônes de documents dans le tableau */
@@ -500,15 +515,15 @@
 }
 
 .doc-icon-documents {
-  color: #e65100;
+  color: var(--doc-documents);
 }
 
 .doc-icon-pdf {
-  color: #f43636;
+  color: var(--doc-pdf);
 }
 
 .doc-icon-photos {
-  color: #2e7d32;
+  color: var(--doc-photo);
 }
 
 
@@ -518,19 +533,19 @@
 
 /* Upload de fichiers */
 .file-upload-zone {
-  border: 2px dashed var(--input-border);
-  border-radius: var(--radius-md);
+  border: 2px dashed var(--bord);
+  border-radius: var(--r-carte);
   padding: 30px;
   text-align: center;
   margin: 15px 0;
-  background: var(--form-section-bg);
+  background: var(--creux);
   transition: all var(--transition-base);
   cursor: pointer;
 }
 
 .file-upload-zone:hover {
   border-color: var(--accent-color);
-  background: rgba(69, 183, 175, 0.05);
+  background: var(--accent-doux);
 }
 
 .file-upload-zone i {
@@ -555,9 +570,10 @@
 .type-btn {
   flex: 1;
   padding: 6px;
-  border: 2px solid var(--input-border);
-  border-radius: var(--radius-md);
-  background: var(--bg-color);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-petit);
+  background: var(--creux);
+  color: var(--texte);
   cursor: pointer;
   transition: all var(--transition-fast);
   text-align: center;
@@ -565,12 +581,12 @@
 
 .type-btn:hover {
   border-color: var(--accent-color);
-  background: rgba(69, 183, 175, 0.05);
+  color: var(--accent-color);
 }
 
 .type-btn.active {
   background: var(--accent-color);
-  color: white;
+  color: var(--sur-accent);
   border-color: var(--accent-color);
 }
 
@@ -588,9 +604,9 @@
 .btn-view,
 .btn-download {
   background: var(--accent-color);
-  color: white;
+  color: var(--sur-accent);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--r-petit);
   padding: 8px 12px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -599,24 +615,27 @@
   align-items: center;
 }
 
-.btn-download {
-  background: #2e7d32;
+.btn-view:hover {
+  background: var(--accent-hover);
 }
 
-.btn-view:hover {
-  background: #2980b9;
+/* Télécharger : vert « ok » ; le texte prend la couleur de la carte
+   (blanc en jour sur vert foncé, bleu nuit en nuit sur vert clair) */
+.btn-download {
+  background: var(--ok);
+  color: var(--carte);
 }
 
 .btn-download:hover {
-  background: #1b5e20;
+  filter: brightness(0.92);
 }
 
 .btn-secondary {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--input-border);
+  background: var(--creux);
+  color: var(--texte);
+  border: 1px solid var(--bord);
   padding: 10px 20px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   cursor: pointer;
   transition: all var(--transition-fast);
   display: inline-flex;
@@ -625,15 +644,17 @@
 }
 
 .btn-secondary:hover {
-  background: var(--hover-bg);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
 }
 
+/* Supprimer : même principe que Télécharger, en rouge « erreur » */
 .btn-danger {
-  background: #f44336;
-  color: white;
+  background: var(--erreur);
+  color: var(--carte);
   border: none;
   padding: 10px 20px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   cursor: pointer;
   transition: all var(--transition-fast);
   display: inline-flex;
@@ -642,8 +663,7 @@
 }
 
 .btn-danger:hover {
-  background: #d32f2f;
-  transform: translateY(-1px);
+  filter: brightness(0.92);
 }
 
 
@@ -656,19 +676,21 @@
   gap: 7px;
   flex-wrap: wrap;
   padding: 15px 20px;
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-lg);
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-carte);
   margin: 0 20px 15px 20px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--ombre-carte);
   justify-content: center;
 }
 
+/* Filtres en pastilles : survol = contour accent, filtre actif = plein accent */
 .filter-btn {
   padding: 8px 16px;
-  border: 2px solid var(--input-border);
-  background: var(--bg-color);
-  color: var(--text-primary);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--bord);
+  background: var(--creux);
+  color: var(--texte);
+  border-radius: var(--r-pastille);
   cursor: pointer;
   font-size: 0.9em;
   transition: all 0.2s ease;
@@ -680,12 +702,12 @@
 
 .filter-btn:hover {
   border-color: var(--accent-color);
-  background: var(--form-section-bg);
+  color: var(--accent-color);
 }
 
 .filter-btn.active {
   background: var(--accent-color);
-  color: white;
+  color: var(--sur-accent);
   border-color: var(--accent-color);
 }
 
@@ -693,16 +715,13 @@
   font-size: 1em;
 }
 
+/* Compteur : teinte légère de la couleur du texte du bouton, quel que soit l'état */
 .filter-count {
-  background: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, currentColor 15%, transparent);
   padding: 2px 6px;
-  border-radius: 10px;
+  border-radius: var(--r-pastille);
   font-size: 0.85em;
   font-weight: 600;
-}
-
-.filter-btn.active .filter-count {
-  background: rgba(255, 255, 255, 0.3);
 }
 
 
