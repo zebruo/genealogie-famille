@@ -301,8 +301,8 @@ ROOT TAB
 }
 
 .root-tab-handle {
-  background: linear-gradient(145deg, var(--bg-tertiary), var(--bg-secondary));
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: linear-gradient(145deg, var(--bandeau), var(--bg-secondary));
+  border-radius: 0 var(--r-carte) var(--r-carte) 0;
   transition: all var(--transition-base);
   display: flex;
   flex-direction: column;
@@ -323,7 +323,7 @@ ROOT TAB
 
 .root-tab-header:hover {
   background: var(--accent-color-alpha-light);
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
 }
 
 .root-tab-name {
@@ -398,7 +398,7 @@ ROOT TAB
   justify-content: center;
   color: var(--text-primary);
   font-size: 1.2rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   transition: all var(--transition-fast);
   position: relative;
   cursor: pointer;
@@ -420,7 +420,7 @@ ROOT TAB
   background: var(--bg-primary);
   color: var(--text-primary);
   padding: 6px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   font-size: 0.7rem;
   white-space: nowrap;
   opacity: 0;
@@ -550,10 +550,10 @@ CONTRÔLES ET ACTIONS
   justify-content: center;
   gap: 6px;
   padding: 10px 9px;
-  border-radius: var(--radius-full);
+  border-radius: var(--r-pastille);
   border: none;
-  background: var(--bg-color);
-  color: var(--text-primary);
+  background: var(--creux);
+  color: var(--texte);
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
@@ -562,13 +562,8 @@ CONTRÔLES ET ACTIONS
 }
 
 .action-button:hover {
-  background: var(--border-color);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
-}
-
-.action-button:active {
-  transform: translateY(0);
+  background: var(--accent-doux);
+  color: var(--accent-color);
 }
 
 .action-button i {
@@ -585,11 +580,11 @@ CONTRÔLES ET ACTIONS
 }
 
 #returnToDefaultButton {
-  background-color: var(--bg-color);
+  background-color: var(--creux);
 }
 
 #returnToDefaultButton:hover {
-  background-color: var(--border-color);
+  background-color: var(--accent-doux);
 }
 
 .note-link {
@@ -681,7 +676,6 @@ FORMULAIRES ET INPUTS
   padding: 8px 16px;
   border: 1px solid var(--bord);
   border-radius: var(--r-petit);
-  background: var(--bg-color);
   color: var(--texte);
   font-size: 0.85rem;
   background-color: var(--creux);
@@ -689,7 +683,7 @@ FORMULAIRES ET INPUTS
 
 .generation-select {
   padding: 10px 38px 10px 16px;
-  border-radius: var(--radius-full);
+  border-radius: var(--r-pastille);
   border: 1px solid var(--border-color);
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -739,7 +733,6 @@ SECTION DES RELATIONS
   padding: 8px 16px;
   border: 1px solid var(--bord);
   border-radius: var(--r-petit);
-  background: var(--bg-color);
   color: var(--texte);
   font-size: 0.85rem;
   background-color: var(--creux);
@@ -1226,7 +1219,7 @@ CHECKBOXES
   gap: 8px;
   font-size: 0.85rem;
   padding: 8px 14px;
-  border-radius: var(--radius-full);
+  border-radius: var(--r-pastille);
   cursor: pointer;
   color: var(--text-primary);
   transition: background var(--transition-fast);
@@ -1260,10 +1253,10 @@ BARRE DE RECHERCHE (TREE-FAMILY)
 .controls-actions .search-bar input {
   width: 100%;
   padding: 10px 42px 10px 38px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-color);
-  background: var(--bg-primary);
-  color: var(--text-primary);
+  border-radius: var(--r-pastille);
+  border: 1px solid var(--bord);
+  background: var(--creux);
+  color: var(--texte);
   font-size: 0.9rem;
   transition: all var(--transition-fast);
 }
@@ -1314,10 +1307,10 @@ RÉSULTATS DE RECHERCHE
   top: calc(100% + 8px);
   left: 0;
   right: 0;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-carte);
+  box-shadow: var(--ombre-flottant);
   z-index: 1000;
   max-height: 400px;
   overflow-y: auto;
@@ -1328,7 +1321,7 @@ RÉSULTATS DE RECHERCHE
   padding: 12px 15px;
   cursor: pointer;
   transition: background var(--transition-fast);
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--bord);
 }
 
 .search-result-item:last-child {
@@ -1336,7 +1329,7 @@ RÉSULTATS DE RECHERCHE
 }
 
 .search-result-item:hover {
-  background-color: var(--border-color);
+  background-color: var(--accent-doux);
 }
 
 .search-result-name {
@@ -1378,12 +1371,12 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   top: 0;
   height: 94vh;
   width: 350px;
-  background: var(--bg-tertiary);
+  background: var(--bandeau);
   box-shadow: var(--shadow-panel);
   z-index: 2000;
   transform: translateX(-100%);
   transition: transform var(--transition-base);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border-radius: 0 var(--r-carte) var(--r-carte) 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1402,7 +1395,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   opacity: 0.6;
   transition: all var(--transition-fast);
   padding: 4px 6px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
 }
 
 .close-panel-button:hover {
@@ -1426,7 +1419,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
 }
 
 .panel-header.fixed-header {
-  background-color: var(--bg-tertiary);
+  background-color: var(--bandeau);
   margin: 0;
   padding: 15px 20px 10px 20px;
   flex-shrink: 0;
@@ -1441,7 +1434,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
 }
 
 .panel-footer.fixed-footer {
-  background-color: var(--bg-tertiary);
+  background-color: var(--bandeau);
   margin: 0;
   padding: 4px 20px;
   flex-shrink: 0;
@@ -1484,7 +1477,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   color: var(--text-secondary);
   background: var(--bg-primary);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
@@ -1525,7 +1518,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   padding: 4px 8px;
   color: var(--text-secondary);
   background: var(--bg-primary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   font-size: 0.7rem;
   font-weight: 400;
   text-decoration: none;
@@ -1545,7 +1538,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   margin-bottom: 10px;
   background: var(--bg-primary);
   padding: 6px 8px 6px 5px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   box-shadow: var(--shadow-sm);
 }
 
@@ -1735,7 +1728,7 @@ LOADER / CHARGEMENT (MÉCANISME UNIQUE)
 }
 
 .loader {
-  border: 4px solid var(--border-color);
+  border: 4px solid var(--bord);
   border-top: 4px solid var(--accent-color);
   border-radius: 50%;
   width: 50px;
@@ -1776,17 +1769,17 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 }
 
 .node rect.male {
-  fill: var(--bg-tertiary);
+  fill: var(--bandeau);
   stroke: var(--color-male);
 }
 
 .node rect.female {
-  fill: var(--bg-tertiary);
+  fill: var(--bandeau);
   stroke: var(--color-female);
 }
 
 .node rect.unknown {
-  fill: var(--bg-tertiary);
+  fill: var(--bandeau);
   stroke: var(--text-secondary);
 }
 
@@ -1879,7 +1872,7 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
   background: var(--bg-primary);
   color: var(--text-primary);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   box-shadow: var(--shadow-lg);
   font-size: 0.72rem;
   line-height: 1.4;
@@ -1984,16 +1977,16 @@ TOOLTIPS GÉNÉRAUX
   left: 50%;
   top: 200%;
   transform: translateX(-50%);
-  background: var(--bg-color);
-  color: var(--text-primary);
+  background: var(--carte);
+  color: var(--texte);
   padding: 6px 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   font-size: 0.75rem;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--transition-fast);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--ombre-flottant);
   z-index: 10000;
 }
 
@@ -2219,7 +2212,7 @@ SYSTÈME DE STATISTIQUES FLEXIBLES
   color: var(--accent-color);
   padding: 4px 12px;
   background: var(--accent-color-alpha-light);
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
 }
 
 /* État vide */
@@ -2330,7 +2323,7 @@ UTILITAIRES
 .lieu-badge {
   display: inline-block;
   padding: 3px 3px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   margin: 0 3px;
 }
 
@@ -2469,7 +2462,7 @@ UTILITAIRES
 }
 
 .btn-showDetails {
-  background: var(--bg-tertiary);
+  background: var(--bandeau);
   border: none;
   color: #ff9800;
 }
@@ -2515,7 +2508,7 @@ UTILITAIRES
 .burger-menu {
   background: var(--button-bg);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   cursor: pointer;
   flex-direction: column;
   justify-content: center;
@@ -2587,12 +2580,12 @@ UTILITAIRES
   color: var(--text-secondary);
   cursor: pointer;
   padding: 5px 10px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-petit);
   transition: all var(--transition-fast);
 }
 
 .burger-close:hover {
-  background: var(--bg-tertiary);
+  background: var(--bandeau);
   color: var(--text-primary);
 }
 
@@ -2617,7 +2610,7 @@ UTILITAIRES
 }
 
 .burger-nav-item:hover {
-  background: var(--bg-tertiary);
+  background: var(--bandeau);
   border-left-color: var(--accent-color);
 }
 
@@ -2707,7 +2700,7 @@ UTILITAIRES
   left: 0;
   width: 100%;
   height: 45px;
-  background: var(--bg-tertiary);
+  background: var(--bandeau);
   color: white;
   display: flex;
   align-items: center;
@@ -2810,7 +2803,7 @@ UTILITAIRES
   /* Bandeau uni, continu avec celui du titre : l'arbre passe clairement dessous */
   .controls.tree-header {
     padding: 55px 20px 10px;
-    background: var(--bg-tertiary);
+    background: var(--bandeau);
     border-bottom: 1px solid var(--border-color);
     box-shadow: none;
   }
@@ -2847,7 +2840,8 @@ UTILITAIRES
     padding: 0;
   }
 
-  .tree-toolbar .action-button:hover {
+  .tree-toolbar .action-button:hover,
+  .tree-toolbar #returnToDefaultButton:hover {
     color: var(--accent-color);
     background: var(--bg-primary);
     transform: none;
@@ -2955,7 +2949,7 @@ UTILITAIRES
 .zoom-btn {
   border-radius: 50%;
   border: none;
-  background: var(--bg-tertiary);
+  background: var(--bandeau);
   color: var(--text-primary);
   cursor: pointer;
   box-shadow: var(--shadow-lg);
