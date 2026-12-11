@@ -74,8 +74,12 @@
       .catch(error => {
         console.error('Erreur lors du chargement du menu:', error);
         // Afficher un message d'erreur à l'utilisateur
+        // Encart d'erreur du standard, posé sur un fond carte opaque (notification flottante)
         const errorDiv = document.createElement('div');
-        errorDiv.style.cssText = 'position:fixed;top:10px;right:10px;background:red;color:white;padding:10px;border-radius:5px;z-index:10000;';
+        errorDiv.className = 'encart encart-erreur';
+        errorDiv.style.cssText = 'position:fixed;top:10px;right:10px;margin:0;' +
+          'background:linear-gradient(var(--erreur-doux), var(--erreur-doux)), var(--carte);' +
+          'box-shadow:var(--ombre-flottant);z-index:10000;';
         errorDiv.textContent = 'Erreur de chargement du menu';
         document.body.appendChild(errorDiv);
         setTimeout(() => errorDiv.remove(), 3000);

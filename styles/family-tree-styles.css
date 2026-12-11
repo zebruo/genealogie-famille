@@ -1207,7 +1207,7 @@ BARRE DE RECHERCHE (TREE-FAMILY)
 
 .controls-actions .search-bar .clear-icon:hover {
   color: var(--text-primary);
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--creux);
 }
 
 .controls-actions .search-bar input:not(:placeholder-shown) + .clear-icon,
