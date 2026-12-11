@@ -272,20 +272,20 @@
               </div>
               <div id="photoPreview" style="max-width: 100%; text-align: center;">
                 <img id="photoPreviewImg"
-                  style="max-width: 100%; max-height: 400px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" />
+                  style="max-width: 100%; max-height: 400px; border-radius: var(--r-petit); box-shadow: var(--ombre-carte);" />
               </div>
             </div>
           </div>
 
-          <div id="linkedMembersSection" style="display:none; margin-top:20px; border-top:1px solid var(--input-border); padding-top:16px;">
+          <div id="linkedMembersSection" style="display:none; margin-top:20px; border-top:1px solid var(--bord); padding-top:16px;">
             <h4 style="margin-bottom:12px;"><i class="fas fa-users"></i> Personnes liées</h4>
             <div id="linkedMembersList" style="margin-bottom:12px;"></div>
             <div style="position:relative;">
               <input type="text" id="linkedMemberSearch" aria-label="Rechercher une personne à lier" class="form-control"
                 placeholder="Rechercher une personne à lier…" autocomplete="off" />
               <div id="linkedMemberSuggestions" style="display:none; position:absolute; top:100%; left:0; right:0;
-                background:var(--bg-primary); border:1px solid var(--input-border);
-                border-radius:var(--radius-sm); z-index:200; max-height:200px; overflow-y:auto; box-shadow:var(--shadow-md);"></div>
+                background:var(--carte); border:1px solid var(--bord);
+                border-radius:var(--r-petit); z-index:200; max-height:200px; overflow-y:auto; box-shadow:var(--ombre-flottant);"></div>
             </div>
           </div>
         </form>
@@ -346,7 +346,7 @@
         <div>
           <strong>Contenu :</strong>
           <div id="noteViewContent"
-            style="margin-top: 10px; padding: 15px; background: var(--bg-tertiary); font-size: 0.8em; border-radius: var(--radius-md); white-space: pre-wrap;">
+            style="margin-top: 10px; padding: 15px; background: var(--creux); border: 1px solid var(--bord); font-size: 0.8em; border-radius: var(--r-petit); white-space: pre-wrap;">
           </div>
         </div>
       </div>
@@ -376,16 +376,17 @@
     // UTILITAIRES
     // ========================================
     function showTemporaryInfo(message, type = 'info') {
+      // Encart du standard ; la teinte douce est posée sur un fond carte opaque (notification flottante)
+      const etat = type === 'success' ? 'ok' : type === 'error' ? 'erreur' : 'info';
       const notification = document.createElement('div');
+      notification.className = `encart encart-${etat}`;
       notification.style.cssText = `
         position: fixed;
         top: 20px;
         right: 20px;
-        padding: 15px 20px;
-        background: ${type === 'success' ? '#4caf50' : type === 'error' ? '#f44336' : '#2196f3'};
-        color: white;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        margin: 0;
+        background: linear-gradient(var(--${etat}-doux), var(--${etat}-doux)), var(--carte);
+        box-shadow: var(--ombre-flottant);
         z-index: 10000;
         animation: slideIn 0.3s ease;
       `;
@@ -1144,7 +1145,7 @@
         `;
         if (!isSimpleList && window.userRole !== 'viewer') {
           container.innerHTML += `
-            <div style="border-top: 2px solid var(--input-border); padding-top: 20px; margin-top: 20px;">
+            <div style="border-top: 1px solid var(--bord); padding-top: 20px; margin-top: 20px;">
               <button class="btn btn-submit" onclick="openCreateDocumentModal(${state.selectedPerson.id})">
                 <i class="fas fa-plus"></i> Ajouter un document
               </button>
@@ -1253,7 +1254,7 @@
       }).join('');
       if (!isSimpleList && window.userRole !== 'viewer') {
         container.innerHTML += `
-          <div style="border-top: 2px solid var(--input-border); padding-top: 20px; margin-top: 20px;">
+          <div style="border-top: 1px solid var(--bord); padding-top: 20px; margin-top: 20px;">
             <button class="btn btn-submit" onclick="openCreateDocumentModal(${state.selectedPerson.id})">
               <i class="fas fa-plus"></i> Ajouter un document
             </button>
@@ -1813,7 +1814,7 @@
         if (data.success) renderLinkedMembers(data.members, documentId);
       } catch {
         document.getElementById('linkedMembersList').innerHTML =
-          '<span style="color:#f44336; font-size:0.85em;">Erreur de chargement</span>';
+          '<span style="color:var(--erreur); font-size:0.85em;">Erreur de chargement</span>';
       }
     }
 
@@ -1829,8 +1830,8 @@
         const name = `${m.prenom || ''} ${m.nom || ''}`.trim();
         return `
           <div style="display:flex; align-items:center; justify-content:space-between;
-            padding:6px 10px; margin-bottom:6px; border-radius:var(--radius-sm);
-            background:var(--bg-tertiary); font-size:0.88em;">
+            padding:6px 10px; margin-bottom:6px; border-radius:var(--r-petit);
+            background:var(--creux); border:1px solid var(--bord); font-size:0.88em;">
             <span>
               <i class="fas fa-user" style="color:var(--accent-color); margin-right:6px;"></i>
               ${name}
