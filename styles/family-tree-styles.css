@@ -1617,11 +1617,11 @@ STATISTIQUES (statistics.html)
 }
 
 .stat-card-icon {
-  color: var(--button-bg);
+  color: var(--accent-color);
 }
 
 .stat-card-icon.fa-heart {
-  color: #4caf50;
+  color: var(--ok);
 }
 
 .stats-details {
@@ -2090,15 +2090,16 @@ SYSTÈME DE STATISTIQUES FLEXIBLES
 /* Barres de progression */
 .progress-bar {
   height: 8px;
-  background: var(--bg-color);
-  border-radius: var(--radius-full);
+  background: var(--creux);
+  border: 1px solid var(--bord);
+  border-radius: var(--r-pastille);
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
   background: var(--accent-color);
-  border-radius: var(--radius-full);
+  border-radius: var(--r-pastille);
   transition: width 0.5s ease;
 }
 

@@ -16,25 +16,26 @@
         align-items: center;
         gap: 5px;
         padding: 3px 8px;
-        border-radius: 20px;
+        border-radius: var(--r-pastille);
         font-size: 0.75rem;
         font-weight: 500;
         border: 1px solid transparent;
       }
+      /* Date inconnue = erreur, partielle = alerte, connue = neutre */
       .date-badge--unknown {
-        background: rgba(239, 68, 68, 0.12);
-        color: #ef4444;
-        border-color: rgba(239, 68, 68, 0.3);
+        background: var(--erreur-doux);
+        color: var(--erreur);
+        border-color: color-mix(in srgb, var(--erreur) 35%, transparent);
       }
       .date-badge--partial {
-        background: rgba(249, 115, 22, 0.12);
-        color: #f97316;
-        border-color: rgba(249, 115, 22, 0.3);
+        background: var(--alerte-doux);
+        color: var(--alerte);
+        border-color: color-mix(in srgb, var(--alerte) 35%, transparent);
       }
       .date-badge--known {
-        background: var(--bg-secondary, rgba(0,0,0,0.05));
-        color: var(--text-secondary);
-        border-color: var(--input-border);
+        background: var(--creux);
+        color: var(--texte-2);
+        border-color: var(--bord);
       }
       .date-badges {
         display: flex;
