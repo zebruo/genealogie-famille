@@ -173,10 +173,11 @@
   background: var(--accent-hover);
 }
 
-/* Bouton Supprimer (rouge) */
+/* Bouton Supprimer (rouge) : le texte prend la couleur de la carte
+   (blanc en jour sur rouge foncé, bleu nuit en nuit sur rouge clair) */
 .modal-btn-danger {
   background: var(--erreur);
-  color: #ffffff;
+  color: var(--carte);
 }
 
 .modal-btn-danger:hover {
