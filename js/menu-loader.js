@@ -4,8 +4,8 @@
  * et initialise les scripts qui en dépendent
  * 
  * Usage:
- * - Par défaut: charge 'menu-navigation.html'
- * - Avec attribut: <script src="js/menu-loader.js" data-menu="menu-navigation-users.html"></script>
+ * - Par défaut: charge 'menus/menu-navigation.html'
+ * - Avec attribut: <script src="js/menu-loader.js" data-menu="menus/menu-navigation-users.html"></script>
  */
 
 (function() {
@@ -23,8 +23,8 @@
       return currentScript.dataset.menu;
     }
     
-    // Par défaut, charger menu-navigation.html
-    return 'menu-navigation.html';
+    // Par défaut, charger menus/menu-navigation.html
+    return 'menus/menu-navigation.html';
   }
 
   /**

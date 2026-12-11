@@ -66,13 +66,15 @@ genealogie-famille/
 ├── histoires.html                  # Récits et histoires familiales
 ├── liens-documents.html            # Permaliens ARK (lecture/validation)
 ├── login.html                      # Page de connexion
-├── menu-navigation.html            # Menu navigation (admin)
-├── menu-navigation-users.html      # Menu navigation (tous rôles)
 ├── statistics.html                 # Page de statistiques
 ├── .htaccess                       # Configuration Apache
 ├── README.md                       # Documentation
 ├── eslint.config.mjs               # Configuration ESLint (développement)
 ├── package.json                    # Outils de développement (+ package-lock.json)
+│
+├── menus/                          # Menus insérés dans les pages par js/menu-loader.js
+│   ├── menu-navigation.html        # Menu navigation (admin)
+│   └── menu-navigation-users.html  # Menu navigation (tous rôles)
 │
 ├── admin/                          # Backend PHP
 │   ├── api3.php                    # API principale pour les données

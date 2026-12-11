@@ -33,9 +33,7 @@ uploads/*
 !uploads/.htaccess
 
 # Fichiers de travail
-taille_caractères.md
 fichiers-github.txt
-gestion-dates.md
 make-release.ps1
 
 # Notes personnelles
