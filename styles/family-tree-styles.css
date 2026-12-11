@@ -576,11 +576,12 @@ CONTRÔLES ET ACTIONS
 }
 
 #setDefaultButton.active {
-  background-color: var(--button-bg);
+  background-color: var(--accent-color);
+  color: var(--sur-accent);
 }
 
 #setDefaultButton.active:hover {
-  background-color: var(--button-hover);
+  background-color: var(--accent-hover);
 }
 
 #returnToDefaultButton {
@@ -805,9 +806,9 @@ SECTION DES RELATIONS
 }
 
 .temp-relation {
-  background-color: var(--button-bg);
-  border-color: var(--button-hover);
-  color: var(--button-text);
+  background-color: var(--accent-color);
+  border-color: var(--accent-hover);
+  color: var(--sur-accent);
   border-radius: var(--r-pastille);
   padding: 8px 16px;
 }
@@ -979,7 +980,7 @@ RECHERCHE ET SUGGESTIONS
 
 .suggestion-highlight {
   background-color: var(--accent-color);
-  color: white;
+  color: var(--sur-accent);
   padding: 0 2px;
   border-radius: 2px;
 }
@@ -1015,8 +1016,8 @@ INDEX ALPHABÉTIQUE
 BOUTONS
 ======================================== */
 .btn-submit {
-  background: var(--button-bg);
-  color: var(--button-text);
+  background: var(--accent-color);
+  color: var(--sur-accent);
   padding: 10px 24px;
   border-radius: var(--r-petit);
   border: none;
@@ -1038,8 +1039,7 @@ BOUTONS
 }
 
 .btn-submit:hover {
-  background: var(--button-hover);
-  transform: translateY(-1px);
+  background: var(--accent-hover);
 }
 
 .btn-action {
@@ -1055,7 +1055,7 @@ BOUTONS
 .btn-edit {
   border: none;
   background: transparent;
-  color: var(--button-hover);
+  color: var(--accent-color);
 }
 
 .btn-showDetails + .btn-edit,
@@ -1178,9 +1178,9 @@ PAGINATION
 }
 
 .page-btn.active {
-  background: var(--button-bg);
-  color: var(--button-text);
-  border-color: var(--button-bg);
+  background: var(--accent-color);
+  color: var(--sur-accent);
+  border-color: var(--accent-color);
 }
 
 .page-btn:disabled {
@@ -1212,9 +1212,9 @@ GROUPES DE STATUT (VIVANT/DÉCÉDÉ)
 }
 
 .status-button.active {
-  border-color: var(--button-hover);
-  color: var(--text-color);
-  background: var(--button-bg);
+  border-color: var(--accent-color);
+  color: var(--sur-accent);
+  background: var(--accent-color);
 }
 
 /* ========================================
