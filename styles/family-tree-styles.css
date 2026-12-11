@@ -127,6 +127,72 @@ VARIABLES CSS - MODE SOMBRE
 }
 
 /* ========================================
+STANDARD VISUEL (en cours de mise en place)
+Un jeton par rôle, pour toutes les pages. Les anciennes variables ci-dessus
+restent en service tant que les composants et les pages n'ont pas été repris.
+L'arbre garde ses propres réglages (--tree-bg, cases, liens).
+======================================== */
+:root {
+  /* Surfaces */
+  --page: #f3f5f7;          /* fond de page */
+  --carte: #ffffff;         /* carte, section, tableau */
+  --creux: #eef1f4;         /* champ, bouton, zone en retrait */
+  --bandeau: #c8d0d6;       /* bandeau du haut, en-têtes */
+  --bord: #dde2e7;          /* toutes les bordures */
+
+  /* Textes */
+  --texte: #1c3641;
+  --texte-2: #56636e;       /* texte secondaire */
+
+  /* Accent (action principale, liens) */
+  --accent-doux: rgba(69, 183, 175, 0.15);
+  --sur-accent: #08302d;    /* texte posé sur l'accent */
+
+  /* États : couleur pleine et fond doux */
+  --ok: #2f855a;
+  --ok-doux: rgba(47, 133, 90, 0.12);
+  --info: #2b6cb0;
+  --info-doux: rgba(43, 108, 176, 0.1);
+  --alerte: #b7791f;
+  --alerte-doux: rgba(214, 158, 46, 0.15);
+  --erreur: #c53030;
+  --erreur-doux: rgba(197, 48, 48, 0.1);
+
+  /* Formes */
+  --r-petit: 6px;           /* champs, boutons */
+  --r-carte: 12px;          /* cartes, fenêtres */
+  --r-pastille: 999px;      /* pastilles */
+  --ombre-carte: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --ombre-flottant: 0 10px 24px rgba(15, 23, 42, 0.18);
+}
+
+.dark-mode {
+  --page: #243247;
+  --carte: #2d3e5a;
+  --creux: #1e293b;
+  --bandeau: #151c29;
+  --bord: #3b4d6b;
+
+  --texte: #f1f5f9;
+  --texte-2: #a3b1c6;
+
+  --accent-doux: rgba(69, 183, 175, 0.2);
+  --sur-accent: #ffffff;
+
+  --ok: #68d391;
+  --ok-doux: rgba(104, 211, 145, 0.14);
+  --info: #7cb3f0;
+  --info-doux: rgba(124, 179, 240, 0.14);
+  --alerte: #f6c453;
+  --alerte-doux: rgba(246, 196, 83, 0.14);
+  --erreur: #fc8181;
+  --erreur-doux: rgba(252, 129, 129, 0.14);
+
+  --ombre-carte: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --ombre-flottant: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* ========================================
 RESET ET STYLES DE BASE
 ======================================== */
 *,
