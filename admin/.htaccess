@@ -2,6 +2,6 @@
 Options -Indexes
 
 # Interdire l'accès direct aux fichiers sensibles
-<FilesMatch "^(config\.php|config\.example\.php|mdp\.php)$">
+<FilesMatch "^(config\.php|config\.example\.php|mdp\.php|histoires-data\.js)$">
   Require all denied
 </FilesMatch>

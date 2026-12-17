@@ -227,6 +227,16 @@
 
     .story-modal-body p { margin-bottom: 0.9rem; }
     .story-modal-body p:last-child { margin-bottom: 0; }
+    .story-modal-body h3 { font-size: 1rem; margin: 1.4rem 0 0.6rem; color: var(--accent-color); }
+    .story-modal-body blockquote {
+      margin: 0 0 0.9rem;
+      padding-left: 0.9rem;
+      border-left: 3px solid var(--accent-color);
+      font-style: italic;
+    }
+
+    .story-modal-footer a.btn-read-more { text-decoration: none; margin-right: auto; }
+    .story-modal-footer a.btn-read-more[hidden] { display: none; }
 
     .story-modal-footer {
       padding: 0.75rem 1.5rem;
@@ -260,132 +270,7 @@
     </div>
 
     <!-- ── Cartes d'histoires ───────────────────────────────────────── -->
-    <div class="stories-grid" id="storiesGrid">
-
-      <!-- CARTE 1 -->
-      <div class="story-card">
-        <div class="story-card-header">
-          <span class="story-badge badge-histoire">
-            <i class="fas fa-scroll"></i> Histoire
-          </span>
-          <div class="story-card-title">Les origines bretonnes des Famille</div>
-        </div>
-        <div class="story-card-meta">
-          <span><i class="fas fa-calendar-alt"></i> XIXe siècle</span>
-          <span><i class="fas fa-users"></i> Famille Famille</span>
-        </div>
-        <div class="story-card-body">
-          <div class="story-excerpt">
-            La famille Famille est originaire du Finistère, établie depuis plusieurs générations
-            dans la région de Landerneau. Les premiers ancêtres recensés étaient cultivateurs
-            et marins, tirant leur subsistance de la mer et de la terre bretonne.
-          </div>
-        </div>
-        <div class="story-card-footer">
-          <button class="btn-read-more" onclick="openStory(0)">
-            <i class="fas fa-book-open"></i> Lire
-          </button>
-          <div class="story-card-actions admin-only">
-            <button class="btn-edit" title="Modifier"><i class="fas fa-pen"></i></button>
-            <button class="btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
-          </div>
-        </div>
-      </div>
-
-      <!-- CARTE 2 -->
-      <div class="story-card">
-        <div class="story-card-header">
-          <span class="story-badge badge-anecdote">
-            <i class="fas fa-star"></i> Anecdote
-          </span>
-          <div class="story-card-title">Le mariage de Joseph et Marie-Anne</div>
-        </div>
-        <div class="story-card-meta">
-          <span><i class="fas fa-calendar-alt"></i> 12 juin 1887</span>
-          <span><i class="fas fa-user"></i> Joseph Famille · Marie-Anne Ancêtre</span>
-        </div>
-        <div class="story-card-body">
-          <div class="story-excerpt">
-            Le mariage fut célébré par un temps exceptionnel pour la saison. Selon la tradition
-            familiale, la noce dura trois jours et réunit plus de cent convives venus des
-            communes voisines. On raconte que le marié arriva à cheval, coiffé d'un chapeau haut-de-forme
-            hérité de son propre père.
-          </div>
-        </div>
-        <div class="story-card-footer">
-          <button class="btn-read-more" onclick="openStory(1)">
-            <i class="fas fa-book-open"></i> Lire
-          </button>
-          <div class="story-card-actions admin-only">
-            <button class="btn-edit" title="Modifier"><i class="fas fa-pen"></i></button>
-            <button class="btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
-          </div>
-        </div>
-      </div>
-
-      <!-- CARTE 3 -->
-      <div class="story-card">
-        <div class="story-card-header">
-          <span class="story-badge badge-portrait">
-            <i class="fas fa-user-circle"></i> Portrait
-          </span>
-          <div class="story-card-title">Portrait de l'arrière-grand-père Pierre</div>
-        </div>
-        <div class="story-card-meta">
-          <span><i class="fas fa-calendar-alt"></i> 1862 – 1941</span>
-          <span><i class="fas fa-user"></i> Pierre Famille</span>
-        </div>
-        <div class="story-card-body">
-          <div class="story-excerpt">
-            Pierre Famille était forgeron de son état, homme de grande stature réputé pour sa
-            droiture et son sens de la communauté. Il participa à la construction de l'église
-            du village et fut conseiller municipal pendant vingt ans. Ses descendants se
-            souviennent de lui comme d'un homme juste et généreux.
-          </div>
-        </div>
-        <div class="story-card-footer">
-          <button class="btn-read-more" onclick="openStory(2)">
-            <i class="fas fa-book-open"></i> Lire
-          </button>
-          <div class="story-card-actions admin-only">
-            <button class="btn-edit" title="Modifier"><i class="fas fa-pen"></i></button>
-            <button class="btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
-          </div>
-        </div>
-      </div>
-
-      <!-- CARTE 4 -->
-      <div class="story-card">
-        <div class="story-card-header">
-          <span class="story-badge badge-document">
-            <i class="fas fa-file-alt"></i> Document
-          </span>
-          <div class="story-card-title">La lettre retrouvée de 1914</div>
-        </div>
-        <div class="story-card-meta">
-          <span><i class="fas fa-calendar-alt"></i> Août 1914</span>
-          <span><i class="fas fa-user"></i> Henri Famille</span>
-        </div>
-        <div class="story-card-body">
-          <div class="story-excerpt">
-            Parmi les archives familiales a été retrouvée une lettre écrite par Henri Famille
-            à sa femme Marguerite, depuis le front. Elle témoigne de la dureté des premiers
-            mois de guerre et de sa foi dans un retour rapide. Henri fut rapatrié blessé
-            en 1916 et survécut au conflit.
-          </div>
-        </div>
-        <div class="story-card-footer">
-          <button class="btn-read-more" onclick="openStory(3)">
-            <i class="fas fa-book-open"></i> Lire
-          </button>
-          <div class="story-card-actions admin-only">
-            <button class="btn-edit" title="Modifier"><i class="fas fa-pen"></i></button>
-            <button class="btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- /stories-grid -->
+    <div class="stories-grid" id="storiesGrid"></div>
   </div>
 
   <!-- ── Modal de lecture ──────────────────────────────────────────────── -->
@@ -402,6 +287,9 @@
       </div>
       <div class="story-modal-body" id="modalBody"></div>
       <div class="story-modal-footer">
+        <a class="btn-read-more" id="modalPdf" hidden>
+          <i class="fas fa-download"></i> Télécharger le livret (PDF)
+        </a>
         <button class="btn-close-modal" onclick="closeStoryModal()">
           <i class="fas fa-times"></i> Fermer
         </button>
@@ -413,97 +301,44 @@
   <script src="js/menu-loader.js" data-menu="menus/menu-navigation-users.html"></script>
   <script src="js/darkMode.js"></script>
   <script src="js/burger.js"></script>
+  <script src="admin/histoires.php"></script>
 
   <script>
     /* ── Données des histoires ──────────────────────────────────────── */
-    const STORIES = [
-      {
-        titre: "Les origines bretonnes des Famille",
-        badge: '<span class="story-badge badge-histoire"><i class="fas fa-scroll"></i> Histoire</span>',
-        meta: [
-          { icon: "fa-calendar-alt", text: "XIXe siècle" },
-          { icon: "fa-users",        text: "Famille Famille" }
-        ],
-        contenu: `
-          <p>La famille Famille est originaire du Finistère, établie depuis plusieurs générations
-          dans la région de Landerneau. Les premiers ancêtres recensés étaient cultivateurs
-          et marins, tirant leur subsistance de la mer et de la terre bretonne.</p>
-          <p>Les registres paroissiaux attestent de la présence du patronyme Famille dès 1780
-          dans la commune de Saint-Thonan. La famille s'y est progressivement agrandie,
-          les enfants épousant souvent des familles des villages voisins.</p>
-          <p>Au tournant du XXe siècle, plusieurs branches ont migré vers les villes côtières,
-          notamment Brest et Landerneau, attirées par le développement industriel et naval
-          de la région. C'est lors de cette période qu'apparaît le lien avec la famille Ancêtre,
-          originaire de Plougastel-Daoulas.</p>
-        `
-      },
-      {
-        titre: "Le mariage de Joseph et Marie-Anne",
-        badge: '<span class="story-badge badge-anecdote"><i class="fas fa-star"></i> Anecdote</span>',
-        meta: [
-          { icon: "fa-calendar-alt", text: "12 juin 1887" },
-          { icon: "fa-user",         text: "Joseph Famille · Marie-Anne Ancêtre" }
-        ],
-        contenu: `
-          <p>Le mariage fut célébré par un temps exceptionnel pour la saison. Selon la tradition
-          familiale, la noce dura trois jours et réunit plus de cent convives venus des
-          communes voisines.</p>
-          <p>On raconte que le marié arriva à cheval, coiffé d'un chapeau haut-de-forme
-          hérité de son propre père. La mariée portait une robe confectionnée par sa mère
-          pendant plusieurs mois, en dentelle de Pont-l'Abbé.</p>
-          <p>Le banquet fut animé par un accordéoniste de Landerneau dont le répertoire
-          mêlait airs bretons et chansons parisiennes à la mode. La tradition voulait que
-          les invités déposent une pièce d'or dans le sabot de la mariée — en 1887, la
-          collecte aurait atteint une somme considérable pour l'époque.</p>
-          <p>Joseph et Marie-Anne eurent sept enfants entre 1888 et 1903. Leur descendance
-          constitue le cœur de l'arbre généalogique de la famille Famille-Ancêtre.</p>
-        `
-      },
-      {
-        titre: "Portrait de l'arrière-grand-père Pierre",
-        badge: '<span class="story-badge badge-portrait"><i class="fas fa-user-circle"></i> Portrait</span>',
-        meta: [
-          { icon: "fa-calendar-alt", text: "1862 – 1941" },
-          { icon: "fa-user",         text: "Pierre Famille" }
-        ],
-        contenu: `
-          <p>Pierre Famille était forgeron de son état, homme de grande stature réputé pour
-          sa droiture et son sens de la communauté. Né le 3 mars 1862 à Saint-Thonan,
-          il apprit le métier auprès de son père dès l'âge de douze ans.</p>
-          <p>Il participa à la construction de l'église du village et fut conseiller municipal
-          pendant vingt ans, de 1895 à 1914. Son registre de forge, conservé dans la famille,
-          témoigne d'une clientèle étendue à une douzaine de communes environnantes.</p>
-          <p>Ses descendants se souviennent de lui comme d'un homme juste et généreux,
-          n'hésitant pas à accorder crédit aux agriculteurs dans la difficulté. Il refusa
-          toujours la politique nationale, préférant se consacrer aux affaires locales.</p>
-          <p>Pierre Famille s'éteignit le 14 janvier 1941, à l'âge de 78 ans, entouré de
-          ses enfants et petits-enfants. Sa forge fut reprise par son fils aîné jusqu'en 1958.</p>
-        `
-      },
-      {
-        titre: "La lettre retrouvée de 1914",
-        badge: '<span class="story-badge badge-document"><i class="fas fa-file-alt"></i> Document</span>',
-        meta: [
-          { icon: "fa-calendar-alt", text: "Août 1914" },
-          { icon: "fa-user",         text: "Henri Famille" }
-        ],
-        contenu: `
-          <p>Parmi les archives familiales a été retrouvée une lettre écrite par Henri Famille
-          à sa femme Marguerite, depuis le front, au mois d'août 1914. Elle témoigne de la
-          dureté des premiers mois de guerre et de sa foi dans un retour rapide.</p>
-          <p><em>« Ma chère Marguerite, je t'écris depuis un village dont je ne peux te
-          donner le nom. Nous avons marché trois jours sans véritable repos. Les camarades
-          tiennent bon, mais l'inquiétude grandit. Embrasse les enfants pour moi et dis
-          à ma mère de ne pas se tourmenter. Je rentrerai avant les vendanges. »</em></p>
-          <p>Henri ne rentra pas avant les vendanges. Il fut blessé à l'épaule droite lors
-          de la bataille de la Marne en septembre 1914, puis rapatrié en soin à Brest en
-          mars 1916. Il survécut au conflit et ne parla jamais de la guerre à ses enfants.</p>
-          <p>La lettre, écrite au crayon sur papier réglementé, est conservée avec soin.
-          L'écriture en est ferme malgré les conditions, l'encre légèrement effacée sur
-          les pliures. Elle reste l'un des documents les plus précieux des archives familiales.</p>
-        `
+    /* Les textes sont dans admin/histoires-data.js (non suivi par Git), servis par admin/histoires.php aux personnes connectées */
+    const STORIES = window.STORIES || [];
+
+    /* ── Cartes ─────────────────────────────────────────────────────── */
+    function renderStories() {
+      const grid = document.getElementById('storiesGrid');
+      if (!STORIES.length) {
+        grid.innerHTML = '<p>Aucune histoire pour le moment.</p>';
+        return;
       }
-    ];
+      grid.innerHTML = STORIES.map((s, i) => `
+        <div class="story-card">
+          <div class="story-card-header">
+            ${s.badge}
+            <div class="story-card-title">${s.titre}</div>
+          </div>
+          <div class="story-card-meta">
+            ${s.meta.map(m => `<span><i class="fas ${m.icon}"></i> ${m.text}</span>`).join('')}
+          </div>
+          <div class="story-card-body">
+            <div class="story-excerpt">${s.extrait}</div>
+          </div>
+          <div class="story-card-footer">
+            <button class="btn-read-more" onclick="openStory(${i})">
+              <i class="fas fa-book-open"></i> Lire
+            </button>
+            <div class="story-card-actions admin-only">
+              <button class="btn-edit" title="Modifier"><i class="fas fa-pen"></i></button>
+              <button class="btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+    renderStories();
 
     /* ── Ouverture / fermeture de la modal de lecture ───────────────── */
     function openStory(index) {
@@ -515,6 +350,14 @@
       ).join('');
       document.getElementById('modalMeta').innerHTML = s.badge + metaHtml;
       document.getElementById('modalBody').innerHTML = s.contenu;
+      document.getElementById('modalBody').scrollTop = 0;
+
+      const pdfLink = document.getElementById('modalPdf');
+      pdfLink.hidden = !s.pdf;
+      if (s.pdf) {
+        pdfLink.href = s.pdf.url;
+        pdfLink.download = s.pdf.nom;
+      }
 
       document.getElementById('storyModal').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -537,7 +380,7 @@
 
     /* ── Placeholder admin ──────────────────────────────────────────── */
     function openAddModal() {
-      alert('Fonctionnalité d\'ajout : modifier directement histoires.html pour ajouter une carte et une entrée dans le tableau STORIES.');
+      alert('Fonctionnalité d\'ajout : ajouter une entrée dans admin/histoires-data.js.');
     }
   </script>
 </body>

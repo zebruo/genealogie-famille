@@ -36,6 +36,9 @@ uploads/*
 fichiers-github.txt
 make-release.ps1
 
+# Histoires de la famille (données personnelles)
+admin/histoires-data.js
+
 # Notes personnelles
 notes/
 
