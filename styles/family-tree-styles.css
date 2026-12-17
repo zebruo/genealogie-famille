@@ -350,9 +350,8 @@ ROOT TAB
   color: var(--accent-color);
 }
 
-/* Histoires et GEDCOM sans utilité pour le moment : retirer cette règle pour les réafficher
-   (barre latérale + menu burger ; dans le burger on masque le <li> entier) */
-#rootTabStories,
+/* GEDCOM sans utilité pour le moment, Histoires masqué dans le burger seulement :
+   retirer le sélecteur concerné pour le réafficher (dans le burger on masque le <li> entier) */
 #rootTabGedcom,
 li:has(> #burgerTabStories),
 li:has(> #burgerTabGedcom) {
