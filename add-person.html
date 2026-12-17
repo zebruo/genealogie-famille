@@ -1261,9 +1261,9 @@
 
       // Filtrer par lettre
       function filterByLetter(letter) {
-        state.filteredMembers = state.members.filter(m =>
+        state.filteredMembers = sortMembers(state.members.filter(m =>
           (m.lastName || '').charAt(0).toUpperCase() === letter
-        );
+        ));
         state.currentPage = 1;
         // Mettre à jour l'état actif des boutons
         document.querySelectorAll('.letter-btn').forEach(btn => {
