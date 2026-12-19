@@ -133,29 +133,6 @@
       color: var(--sur-accent);
     }
 
-    .story-card-actions {
-      display: flex;
-      gap: 0.25rem;
-    }
-
-    /* ── Bouton Ajouter ───────────────────────────────────────────────── */
-    .btn-add-story {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      background: var(--accent-color);
-      color: var(--sur-accent);
-      border: none;
-      border-radius: var(--r-petit);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background var(--transition-fast);
-    }
-
-    .btn-add-story:hover { background: var(--accent-hover); }
-
     /* ── Modal de lecture ─────────────────────────────────────────────── */
     .story-modal-overlay {
       display: none;
@@ -262,11 +239,6 @@
         <i class="fas fa-book-open"></i>
         <span>Histoires &amp; Anecdotes</span>
       </div>
-      <div class="controls-actions">
-        <button class="btn-add-story admin-only" onclick="openAddModal()">
-          <i class="fas fa-plus"></i> Ajouter
-        </button>
-      </div>
     </div>
 
     <!-- ── Cartes d'histoires ───────────────────────────────────────── -->
@@ -331,10 +303,6 @@
             <button class="btn-read-more" onclick="openStory(${i})">
               <i class="fas fa-book-open"></i> Lire
             </button>
-            <div class="story-card-actions admin-only">
-              <button class="btn-edit" title="Modifier"><i class="fas fa-pen"></i></button>
-              <button class="btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
-            </div>
           </div>
         </div>`).join('');
     }
@@ -377,11 +345,6 @@
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') closeStoryModal();
     });
-
-    /* ── Placeholder admin ──────────────────────────────────────────── */
-    function openAddModal() {
-      alert('Fonctionnalité d\'ajout : ajouter une entrée dans admin/histoires-data.js.');
-    }
   </script>
 </body>
 
