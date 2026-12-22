@@ -51,6 +51,16 @@ class MariageManager {
  * Ajouter un nouveau mariage
  */
 public function ajouterMariage(string $epoux_id, string $epouse_id, ?string $date_mariage = null, ?string $lieu_mariage = null, ?string $date_fin = null, ?string $type_fin = null, ?string $notes = null, ?string $date_mariage_affichage = null, ?string $date_fin_affichage = null) {
+    // Si une femme est saisie comme « époux » et un homme comme « épouse », on remet les rôles dans le bon sens
+    $st = $this->pdo->prepare("SELECT id, sex FROM membres WHERE id IN (:a, :b)");
+    $st->bindValue(':a', $epoux_id, PDO::PARAM_INT);
+    $st->bindValue(':b', $epouse_id, PDO::PARAM_INT);
+    $st->execute();
+    $sexes = $st->fetchAll(PDO::FETCH_KEY_PAIR);
+    if (($sexes[(int)$epoux_id] ?? '') === 'F' && ($sexes[(int)$epouse_id] ?? '') === 'M') {
+        [$epoux_id, $epouse_id] = [$epouse_id, $epoux_id];
+    }
+
     // Calculer le numéro d'ordre pour chaque conjoint
     $numero_ordre_epoux = $this->getProchainNumeroOrdre($epoux_id);
     $numero_ordre_epouse = $this->getProchainNumeroOrdre($epouse_id);
