@@ -636,6 +636,43 @@ class FamilyTreeApp {
       html += '</div>';
       return html;
     }.bind(this);
+    // Événements (naissance, union, décès) : date en toutes lettres, puis lieu en dessous
+    var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
+      "août", "septembre", "octobre", "novembre", "décembre"];
+    // « 16-09-1830 » → « 16 septembre 1830 » ; « En 1912 », « Avant 1860 »… inchangés ; « ? » → ""
+    var dateEnClair = function(date) {
+      var d = String(date || "").trim();
+      if (!d || d === "?") return "";
+      var m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(d);
+      var mois = m ? Number.parseInt(m[2], 10) : 0;
+      if (!m || mois < 1 || mois > 12) return d;
+      var jour = Number.parseInt(m[1], 10);
+      return (jour === 1 ? "1er" : jour) + " " + MOIS[mois - 1] + " " + m[3];
+    };
+    // Date en début de phrase : « Le 16 septembre 1830 », « En 1830 », « Avant 1860 »
+    var phraseDate = function(date) {
+      var clair = dateEnClair(date);
+      if (!clair) return "";
+      if (/^\d{4}$/.test(clair)) return "En " + clair;
+      return /^\d/.test(clair) ? "Le " + clair : clair;
+    };
+    var formatEvenement = function(date, suffixe, lieu) {
+      var phrase = phraseDate(date);
+      var html = '<div class="panel-info-item evenement">';
+      html += phrase ?
+        '<span class="evenement-date">' + phrase + (suffixe || "") + '</span>' :
+        '<span class="evenement-inconnu">Date inconnue</span>';
+      if (lieu) {
+        var virgule = lieu.indexOf(",");
+        var commune = virgule === -1 ? lieu : lieu.slice(0, virgule);
+        var region = virgule === -1 ? "" : lieu.slice(virgule + 1).trim();
+        html += '<span class="evenement-lieu"><span class="evenement-commune">' + commune + '</span>' +
+          (region ? '<span class="evenement-region">, ' + region + '</span>' : '') + '</span>';
+      } else {
+        html += '<span class="evenement-inconnu">Lieu inconnu</span>';
+      }
+      return html + '</div>';
+    };
     var formatInfo = function(label, value) {
       var displayValue = value || "?";
       return (
@@ -708,8 +745,7 @@ class FamilyTreeApp {
     contentHtml += '<h4><i class="fas fa-baby"></i> Naissance' +
       boutonRegistre("naissances", person.fullBirthDate, person.birthPlace) + '</h4>';
     contentHtml += '<div class="panel-info-group">';
-    contentHtml += formatInfo("Date", person.fullBirthDate);
-    contentHtml += formatInfo("Lieu", person.birthPlace);
+    contentHtml += formatEvenement(person.fullBirthDate, "", person.birthPlace);
     if (person.doc_naissance) {
       contentHtml += '<div class="panel-info-item">';
       contentHtml += '<span class="panel-label">Sources :</span>';
@@ -799,17 +835,15 @@ class FamilyTreeApp {
             marriageAgeText = " (" + ageAtMarriage + " ans)";
           }
         }
-        var marriageDateDisplay = marriageDate ? marriageDate + marriageAgeText : "";
-        contentHtml += formatInfo("Date", marriageDateDisplay);
-        contentHtml += formatInfo("Lieu", marriagePlace);
+        contentHtml += formatEvenement(marriageDate, marriageAgeText, marriagePlace);
         if (divorceDate && divorceDate === spouse.fullDeathDate) {
           // Si la date de fin du mariage correspond à la date de décès
-          contentHtml += formatInfo("Décès de " + (spouse.sex === 'M' ? "son mari" : spouse.sex === 'F' ? "son épouse" : "son conjoint"), spouse.fullDeathDate);
+          contentHtml += formatInfo("Décès de " + (spouse.sex === 'M' ? "son mari" : spouse.sex === 'F' ? "son épouse" : "son conjoint"), phraseDate(spouse.fullDeathDate));
         } else if (hasDivorce && !divorceDate) {
           // Divorce sans date
           contentHtml += formatInfo("Statut", "Divorcé");
         } else if (divorceDate && divorceDate !== person.fullDeathDate && divorceDate !== spouse.fullDeathDate) {
-          contentHtml += formatInfo((person.sex === 'F' ? "Divorcée" : "Divorcé") + " le", divorceDate);
+          contentHtml += formatInfo(person.sex === 'F' ? "Divorcée" : "Divorcé", phraseDate(divorceDate));
         }
         if (marriageNotes) {
           contentHtml += '<div class="panel-info-item">';
@@ -838,8 +872,7 @@ class FamilyTreeApp {
         }
         ageText = " (" + age + " ans)";
       }
-      contentHtml += formatInfo("Date", person.fullDeathDate + ageText);
-      contentHtml += formatInfo("Lieu", person.deathPlace);
+      contentHtml += formatEvenement(person.fullDeathDate, ageText, person.deathPlace);
       if (person.doc_deces) {
         contentHtml += '<div class="panel-info-item">';
         contentHtml += '<span class="panel-label">Sources :</span>';
