@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aide — Généalogie familiale</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles/family-tree-styles.css?v=1.3.0" />
-  <link rel="stylesheet" href="styles/readonly.css?v=1.3.0" />
+  <link rel="stylesheet" href="styles/family-tree-styles.css?v=1.4.0" />
+  <link rel="stylesheet" href="styles/readonly.css?v=1.4.0" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" />
   <style>
     /* ── Mise en page ──────────────────────────────────────────────────── */
@@ -226,6 +226,7 @@
         <a href="#navigation"><i class="fas fa-compass"></i> Navigation</a>
         <a href="#arbre"><i class="fas fa-sitemap"></i> Arbre généalogique</a>
         <a href="#panel"><i class="fas fa-user-circle"></i> Panel de détails</a>
+        <a href="#parente"><i class="fas fa-people-arrows"></i> Lien de parenté</a>
         <a href="#pages"><i class="fas fa-th-large"></i> Les pages</a>
         <a href="#recherche"><i class="fas fa-search"></i> Recherche</a>
         <a href="#astuces"><i class="fas fa-lightbulb"></i> Astuces</a>
@@ -282,12 +283,16 @@
               <p>Chiffres clés, répartitions, durées de vie et événements marquants.</p>
             </div>
             <div class="feature-card">
+              <div class="feature-card-title"><i class="fas fa-people-arrows"></i> Lien de parenté</div>
+              <p>Lien entre deux personnes, par le sang ou par alliance, expliqué en phrases et en schéma.</p>
+            </div>
+            <div class="feature-card">
               <div class="feature-card-title"><i class="fas fa-link"></i> Permaliens</div>
               <p>Consultation des liens ARK vers les sources d'archives. Les administrateurs peuvent les éditer et les valider.</p>
             </div>
             <div class="feature-card">
               <div class="feature-card-title"><i class="fas fa-book-open"></i> Histoires</div>
-              <p>Récits, anecdotes et portraits sur les membres de la famille. <em style="color: var(--texte-2);">(non implémenté)</em></p>
+              <p>Récits, anecdotes et portraits sur les membres de la famille. <em style="color: var(--texte-2);">(lecture seule)</em></p>
             </div>
             <div class="feature-card">
               <div class="feature-card-title"><i class="fas fa-calendar-alt"></i> Calendrier républicain</div>
@@ -311,6 +316,7 @@
             <li><i class="fas fa-ring"></i> <span>Le bouton <strong>Mariages</strong> (une case en haut sur mobile) affiche ou masque les dates de mariage sur les liens conjugaux.</span></li>
             <li><i class="fas fa-flag"></i> <span>Le <strong>drapeau</strong> définit l'individu affiché comme individu racine ; il est plein quand vous y êtes déjà.</span></li>
             <li><i class="fa-solid fa-bullseye"></i> <span>La <strong>cible</strong> revient à l'individu racine (sur ordinateur, elle n'apparaît que lorsque vous l'avez quitté).</span></li>
+            <li><i class="fas fa-people-arrows"></i> <span>Le bouton <strong>Lien de parenté</strong> calcule le lien entre l'individu racine et la personne affichée (voir <a href="#parente">Lien de parenté</a>).</span></li>
             <li><i class="fas fa-down-left-and-up-right-to-center"></i> <span>Le bouton <strong>Recentrer</strong> : repositionne l'arbre sur la personne racine.</span></li>
           </ul>
         </section>
@@ -333,6 +339,30 @@
             <li><i class="fas fa-child"></i> <span>Enfants listés avec accès direct à leur fiche. <em style="color: var(--texte-2);">(non implémenté)</em></span></li>
             <li><i class="fas fa-file-alt"></i> <span>Onglet <strong>Documents</strong> : sources et archives liées à la personne.</span></li>
           </ul>
+        </section>
+
+        <!-- Lien de parenté -->
+        <section class="aide-section" id="parente">
+          <div class="aide-section-title">
+            <i class="fas fa-people-arrows"></i> Lien de parenté
+          </div>
+          <p>
+            La page <strong>Lien de parenté</strong> indique comment deux personnes de la famille sont liées.
+            Elle s'ouvre depuis le bouton <i class="fas fa-people-arrows" style="color:var(--accent-color);"></i>
+            de la barre de l'arbre ou depuis le menu.
+          </p>
+          <ul class="aide-list">
+            <li><i class="fas fa-user-check"></i> <span>Le champ <strong>Entre</strong> est pré-rempli avec l'individu racine ; depuis l'arbre, le champ <strong>Et</strong> reçoit la personne affichée. Les deux champs se modifient par recherche.</span></li>
+            <li><i class="fas fa-right-left"></i> <span>Les <strong>flèches</strong> entre les deux champs inversent les deux personnes.</span></li>
+            <li><i class="fas fa-comment"></i> <span>Le lien est donné en <strong>deux phrases</strong>, une dans chaque sens : « Marie est la grand-mère de Luc », « Luc est un petit-fils de Marie ».</span></li>
+            <li><i class="fas fa-tint"></i> <span><strong>Lien de sang</strong> : il passe par l'ancêtre commun le plus proche (parents, grands-parents, oncles, cousins germains, issus de germains…), avec le degré de parenté.</span></li>
+            <li><i class="fas fa-ring"></i> <span><strong>Lien par alliance</strong> : sans lien de sang, il passe par un couple (beau-père, gendre, belle-sœur…) ou par plusieurs, expliqués étape par étape.</span></li>
+            <li><i class="fas fa-sitemap"></i> <span>Le <strong>schéma</strong> montre le chemin : l'ancêtre commun en haut, chaque génération avec son lien (Père, Grand-père…) et son conjoint, les deux personnes en couleur. Cliquer sur un nom ouvre l'arbre sur cette personne.</span></li>
+          </ul>
+          <div class="encart encart-info">
+            <i class="fas fa-info-circle"></i>
+            <div>Le calcul repose sur les parents et les mariages saisis : un parent manquant peut masquer un lien ou faire paraître complet un lien de demi-frère.</div>
+          </div>
         </section>
 
         <!-- Les pages -->
@@ -376,7 +406,7 @@
             Les liens validés sont marqués d'une coche <i class="fas fa-check-circle" style="color:var(--accent-color);"></i> avec la date de vérification.
           </p>
 
-          <p style="margin-top: 0.75rem;"><strong><i class="fas fa-book-open" style="color:var(--accent-color);margin-right:5px;"></i>Histoires &amp; Anecdotes</strong> <em style="color: var(--texte-2);">(non implémenté)</em></p>
+          <p style="margin-top: 0.75rem;"><strong><i class="fas fa-book-open" style="color:var(--accent-color);margin-right:5px;"></i>Histoires &amp; Anecdotes</strong> <em style="color: var(--texte-2);">(lecture seule)</em></p>
           <p>
             Récits familiaux classés par catégorie (Histoire, Anecdote, Portrait, Document).
             Cliquer sur <em>Lire</em> ouvre le texte complet dans une fenêtre.
@@ -431,10 +461,10 @@
     <div style="height: 60vh;"></div>
   </div>
 
-  <script src="js/auth.js?v=1.3.0"></script>
-  <script src="js/menu-loader.js?v=1.3.0" data-menu="menus/menu-navigation-users.html"></script>
-  <script src="js/darkMode.js?v=1.3.0"></script>
-  <script src="js/burger.js?v=1.3.0"></script>
+  <script src="js/auth.js?v=1.4.0"></script>
+  <script src="js/menu-loader.js?v=1.4.0" data-menu="menus/menu-navigation-users.html"></script>
+  <script src="js/darkMode.js?v=1.4.0"></script>
+  <script src="js/burger.js?v=1.4.0"></script>
   <script>
     // Surligner la section active dans le sommaire au scroll
     const sections = Array.from(document.querySelectorAll('.aide-section'));

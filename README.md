@@ -1,6 +1,6 @@
 # Arbre Généalogique Familial
 
-**Version 1.3.0**
+**Version 1.4.0**
 
 Application web professionnelle et interactive pour visualiser et gérer un arbre généalogique ascendant avec une interface moderne. Accès sécurisé par rôles (administrateur / visiteur).
 
@@ -45,10 +45,11 @@ Application web professionnelle et interactive pour visualiser et gérer un arbr
 - **Gestion des unions** — mariages multiples
 - **Gestionnaire de documents** — notes, PDFs, photos
 - **Statistiques** — analyse de la généalogie
+- **Lien de parenté** — lien entre deux personnes (sang ou alliance), en phrases et en schéma
 - **Permaliens** — consultation et validation des liens ARK (admin : édition + validation)
 - **Backup** — sauvegarde et restauration de la base de données
 - **Aide** — documentation utilisateur
-- **Histoires & Anecdotes** — récits familiaux *(non implémenté)*
+- **Histoires & Anecdotes** — récits familiaux (lecture seule)
 - **Convertisseur républicain** — conversion de dates
 
 ## Structure du projet
@@ -66,6 +67,7 @@ genealogie-famille/
 ├── histoires.html                  # Récits et histoires familiales
 ├── liens-documents.html            # Permaliens ARK (lecture/validation)
 ├── login.html                      # Page de connexion
+├── parente.html                    # Lien de parenté entre deux personnes
 ├── statistics.html                 # Page de statistiques
 ├── .htaccess                       # Configuration Apache
 ├── README.md                       # Documentation
@@ -105,6 +107,7 @@ genealogie-famille/
 │   ├── init.js                     # Initialisation et événements
 │   ├── menu-loader.js              # Chargeur de menu dynamique
 │   ├── modal-system.js             # Système de modales (alert, confirm)
+│   ├── parente.js                  # Calcul et affichage du lien de parenté
 │   ├── person-quick-view.js        # Quick View des personnes
 │   ├── photo-modal.js              # Modal photos
 │   ├── search-engine.js            # Moteur de recherche
@@ -216,6 +219,8 @@ genealogie-famille/
 ## Sécurité
 
 - Credentials de base de données non versionnés (`.gitignore`)
+- Redirection HTTPS permanente (301) et en-têtes de sécurité (HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy) dans le `.htaccess` racine
+- Histoires servies par `admin/histoires.php` aux seules personnes connectées
 - Mots de passe hashés avec `password_hash()` (bcrypt)
 - Sessions PHP avec cookie HttpOnly/SameSite, et Secure en HTTPS
 - Bibliothèques chargées depuis cdnjs avec contrôle d'intégrité (`integrity`)
@@ -247,6 +252,7 @@ Facultatif : l'application n'a besoin ni de Node.js ni d'étape de compilation.
 
 ## Historique des versions
 
+- **v1.4.0** - Nouvelle page « Lien de parenté » : liens de sang et par alliance entre deux personnes, en phrases et en schéma, depuis la barre de l'arbre ou les menus ; fiche avec événements en clair (« Le 16 septembre 1830 », lieu sur une ligne) ; « individu racine » à la place de « point de départ », fratries et mariages affichés par défaut ; redirection HTTPS et en-têtes de sécurité ; histoires réservées aux personnes connectées ; numéro de version sur les scripts et styles (`npm run versionner`) ; titres des onglets harmonisés ; corrections (tri par lettre, rôles époux/épouse à l'ajout d'un mariage)
 - **v1.3.0** - Standard visuel commun à tout le site (palette de couleurs et de formes, encarts, boutons, badges, jour et nuit), page de connexion comprise ; arbre plus lisible (vue de départ, noms composés, fratries, dates, info-bulle, barre d'outils dans le bandeau du titre, « Centrer » cadre l'arbre dessiné) ; liens « Registre » vers les Archives de la Manche dans la fiche ; menus rangés dans `menus/`
 - **v1.2.4** - Recherche : « Jean Emmanuel » est trouvé même séparé par un trait d'union ou un autre prénom, toutes les personnes trouvées sont affichées, règle commune à toutes les pages
 - **v1.2.3** - Qualité du code PHP (remarques SonarQube, comportement inchangé) ; le numéro d'un document ajouté est correctement renvoyé
