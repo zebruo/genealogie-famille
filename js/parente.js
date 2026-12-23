@@ -1,0 +1,460 @@
+"use strict";
+
+/**
+ * Lien de parenté entre deux personnes (page parente.html)
+ * Étape 1 : liens de sang, par l'ancêtre commun le plus proche
+ */
+
+const Parente = {
+  membres: {},
+
+  // ── Données ────────────────────────────────────────────────
+
+  async charger() {
+    const reponse = await fetch("admin/api3.php?action=getFamilyData");
+    if (!reponse.ok) throw new Error("Impossible de charger les données de la famille");
+    this.membres = await reponse.json();
+  },
+
+  parents(id) {
+    const m = this.membres[id];
+    return m && Array.isArray(m.parentIds) ? m.parentIds.map(String).filter(p => this.membres[p]) : [];
+  },
+
+  /**
+   * Ascendants d'une personne : id → { dist, enfant } (enfant = personne suivante vers le bas)
+   */
+  ascendants(id) {
+    const vus = new Map([[id, { dist: 0, enfant: null }]]);
+    let niveau = [id];
+    while (niveau.length) {
+      const suivant = [];
+      niveau.forEach(courant => {
+        this.parents(courant).forEach(p => {
+          if (!vus.has(p)) {
+            vus.set(p, { dist: vus.get(courant).dist + 1, enfant: courant });
+            suivant.push(p);
+          }
+        });
+      });
+      niveau = suivant;
+    }
+    return vus;
+  },
+
+  // Chemin de l'ancêtre vers la personne : [ancêtre, …, personne]
+  cheminDepuis(ancetre, table) {
+    const chemin = [ancetre];
+    let courant = ancetre;
+    while (table.get(courant).enfant !== null) {
+      courant = table.get(courant).enfant;
+      chemin.push(courant);
+    }
+    return chemin;
+  },
+
+  /**
+   * Lien de sang entre a et b, ou null
+   * Retourne { ancetre, conjoint, gA, gB, cheminA, cheminB, demi }
+   */
+  lienDeSang(a, b) {
+    const ascA = this.ascendants(a);
+    const ascB = this.ascendants(b);
+    let meilleur = null;
+    ascA.forEach((infoA, id) => {
+      if (!ascB.has(id)) return;
+      const somme = infoA.dist + ascB.get(id).dist;
+      if (!meilleur || somme < meilleur.somme ||
+          (somme === meilleur.somme && Math.abs(infoA.dist - ascB.get(id).dist) < Math.abs(meilleur.gA - meilleur.gB))) {
+        meilleur = { id, somme, gA: infoA.dist, gB: ascB.get(id).dist };
+      }
+    });
+    if (!meilleur) return null;
+
+    const { id: ancetre, gA, gB } = meilleur;
+    const cheminA = this.cheminDepuis(ancetre, ascA);
+    const cheminB = this.cheminDepuis(ancetre, ascB);
+
+    // Conjoint de l'ancêtre, s'il est aussi ancêtre commun au même rang (couple d'ancêtres)
+    let conjoint = null;
+    if (gA > 0 && gB > 0) {
+      const enfantA = cheminA[1];
+      const enfantB = cheminB[1];
+      const autresA = this.parents(enfantA).filter(p => p !== ancetre);
+      const autresB = this.parents(enfantB).filter(p => p !== ancetre);
+      conjoint = autresA.find(p => autresB.includes(p)) || null;
+    }
+
+    // Demi-lien : chaque branche a deux parents connus, mais un seul en commun
+    let demi = false;
+    if (gA > 0 && gB > 0 && !conjoint) {
+      demi = this.parents(cheminA[1]).length === 2 && this.parents(cheminB[1]).length === 2;
+    }
+
+    return { ancetre, conjoint, gA, gB, cheminA, cheminB, demi };
+  },
+
+  // ── Vocabulaire ────────────────────────────────────────────
+
+  sexe(id) {
+    return (this.membres[id] && this.membres[id].sex) === "F" ? "F" : "M";
+  },
+
+  genre(id, masculin, feminin) {
+    return this.sexe(id) === "F" ? feminin : masculin;
+  },
+
+  arrieres(n) {
+    return "arrière-".repeat(Math.max(0, n));
+  },
+
+  ordinal(n) {
+    return n === 1 ? "1er" : n + "e";
+  },
+
+  // Côté paternel ou maternel : sexe du parent de la personne sur le chemin
+  cote(chemin, personne) {
+    const parent = chemin[chemin.length - 2];
+    if (!parent) return "";
+    const masculin = this.sexe(parent) === "M";
+    return this.sexe(personne) === "F"
+      ? (masculin ? " paternelle" : " maternelle")
+      : (masculin ? " paternel" : " maternel");
+  },
+
+  /**
+   * Nom du lien de x par rapport à y
+   * gX, gY : générations entre x (ou y) et l'ancêtre ; cheminX, cheminY : chemins ancêtre → x et ancêtre → y
+   * Retourne { article, nom }
+   */
+  nommer(x, gX, gY, cheminX, cheminY, demi) {
+    const un = this.genre(x, "un", "une");
+    const le = this.genre(x, "le", "la");
+    const pre = demi ? "demi-" : "";
+
+    if (gX === 0 && gY === 0) return { article: "", nom: "la même personne" };
+
+    // x est un ascendant de y
+    if (gX === 0) {
+      if (gY === 1) return { article: le, nom: this.genre(x, "père", "mère") };
+      if (gY <= 5) {
+        const base = this.arrieres(gY - 2) + this.genre(x, "grand-père", "grand-mère");
+        return { article: gY === 2 ? le : un, nom: base + (gY === 2 ? this.cote(cheminY, x) : "") };
+      }
+      return { article: un, nom: this.genre(x, "ascendant", "ascendante") + " à la " + this.ordinal(gY) + " génération" };
+    }
+
+    // x est un descendant de y
+    if (gY === 0) {
+      if (gX === 1) return { article: un, nom: this.genre(x, "fils", "fille") };
+      if (gX <= 5) return { article: un, nom: this.arrieres(gX - 2) + this.genre(x, "petit-fils", "petite-fille") };
+      return { article: un, nom: this.genre(x, "descendant", "descendante") + " à la " + this.ordinal(gX) + " génération" };
+    }
+
+    // Frère ou sœur
+    if (gX === 1 && gY === 1) return { article: un, nom: pre + this.genre(x, "frère", "sœur") };
+
+    // x est frère ou sœur d'un ascendant de y : oncle, grand-oncle…
+    // Au-delà de deux « arrière- », frère ou sœur d'un ascendant (ou descendant d'un frère ou d'une sœur)
+    if (gX === 1 && gY > 5) {
+      const asc = cheminY[1];
+      return { article: un, nom: pre + this.genre(x, "frère", "sœur") + " " + this.genre(asc, "d'un ascendant", "d'une ascendante") +
+        " à la " + this.ordinal(gY - 1) + " génération" };
+    }
+    if (gY === 1 && gX > 5) {
+      return { article: un, nom: this.genre(x, "descendant", "descendante") + " à la " + this.ordinal(gX - 1) + " génération " +
+        this.genre(cheminX[1], "d'un ", "d'une ") + pre + this.genre(cheminX[1], "frère", "sœur") };
+    }
+
+    if (gX === 1) {
+      const base = gY === 2 ? this.genre(x, "oncle", "tante")
+        : this.arrieres(gY - 3) + this.genre(x, "grand-oncle", "grand-tante");
+      return { article: un, nom: pre + base + (gY === 2 ? this.cote(cheminY, x) : "") };
+    }
+
+    // x descend d'un frère ou d'une sœur de y : neveu, petit-neveu…
+    if (gY === 1) {
+      const base = gX === 2 ? this.genre(x, "neveu", "nièce")
+        : this.arrieres(gX - 3) + this.genre(x, "petit-neveu", "petite-nièce");
+      return { article: un, nom: pre + base };
+    }
+
+    // Cousins
+    const cousin = this.genre(x, "cousin", "cousine");
+    const issu = this.genre(x, "issu", "issue");
+    const memeRang = {
+      2: this.genre(x, " germain", " germaine"),
+      3: " " + issu + " de germains",
+      4: " " + issu + " d'issus de germains"
+    };
+    if (gX === gY && memeRang[gX]) return { article: un, nom: pre + cousin + memeRang[gX] };
+    // x est cousin germain d'un parent de y : « oncle à la mode de Bretagne »
+    if (gX === 2 && gY === 3) return { article: un, nom: pre + this.genre(x, "oncle", "tante") + " à la mode de Bretagne" };
+    if (gX === 3 && gY === 2) return { article: un, nom: pre + this.genre(x, "neveu", "nièce") + " à la mode de Bretagne" };
+    return { article: un, nom: pre + cousin + " au " + this.ordinal(gX + gY) + " degré" };
+  },
+
+  // ── Affichage ──────────────────────────────────────────────
+
+  echapper(texte) {
+    const div = document.createElement("div");
+    div.textContent = texte == null ? "" : String(texte);
+    return div.innerHTML;
+  },
+
+  nomComplet(id) {
+    const m = this.membres[id];
+    if (!m) return "Inconnu";
+    if (m.isConfidential) return "Personne confidentielle";
+    return ((m.firstNames || m.firstName || "") + " " + (m.lastName || "")).trim();
+  },
+
+  prenom(id) {
+    const m = this.membres[id];
+    if (!m) return "Inconnu";
+    if (m.isConfidential) return "Personne confidentielle";
+    return m.firstName || m.firstNames || this.nomComplet(id);
+  },
+
+  annees(id) {
+    const m = this.membres[id];
+    if (!m || m.isConfidential) return "";
+    const n = m.birthDate || "";
+    const d = m.deathDate || "";
+    if (!n && !d) return "";
+    return (n || "?") + (d ? " – " + d : "");
+  },
+
+  lienPersonne(id) {
+    return '<a class="parente-nom" href="index.html?person=' + encodeURIComponent(id) + '">' +
+      this.echapper(this.nomComplet(id)) + "</a>";
+  },
+
+  phrase(x, y, lien) {
+    const r = this.nommer(x, lien.gX, lien.gY, lien.cheminX, lien.cheminY, lien.demi);
+    return "<p class=\"parente-phrase\"><strong>" + this.echapper(this.prenom(x)) + "</strong> est " +
+      (r.article ? r.article + " " : "") + "<strong>" + this.echapper(r.nom) + "</strong> de <strong>" +
+      this.echapper(this.prenom(y)) + "</strong></p>";
+  },
+
+  // Nom et années sur une ligne
+  identite(id) {
+    const annees = this.annees(id);
+    return this.lienPersonne(id) + (annees ? ' <span class="parente-annees">' + this.echapper(annees) + "</span>" : "");
+  },
+
+  /**
+   * Carte d'une personne
+   * extremite : l'une des deux personnes comparées (carte pleine)
+   * etiquette : lien de la personne avec l'extrémité de sa branche (Père, Grand-père…)
+   */
+  carte(id, options) {
+    const opts = options || {};
+    if (opts.extremite) {
+      const annees = this.annees(id);
+      return '<div class="parente-carte parente-extremite">' +
+        '<span class="parente-bloc">' + this.lienPersonne(id) +
+        (annees ? '<span class="parente-annees">' + this.echapper(annees) + "</span>" : "") + "</span></div>";
+    }
+    return '<div class="parente-carte">' +
+      (opts.etiquette ? '<span class="parente-etiquette">' + this.echapper(opts.etiquette) + "</span>" : "") +
+      '<span class="parente-ligne">' + this.identite(id) + "</span></div>";
+  },
+
+  // Autre parent de l'enfant (conjoint de la personne sur le chemin)
+  autreParent(personne, enfant) {
+    return this.parents(enfant).find(p => p !== personne) || null;
+  },
+
+  anneeMariage(x, y) {
+    const mx = this.membres[x];
+    const my = this.membres[y];
+    if (!mx || !my || mx.isConfidential || my.isConfidential) return "";
+    const mariage = (mx.marriages || {})[y];
+    return mariage && mariage.marriageDate ? String(mariage.marriageDate) : "";
+  },
+
+  // Ligne « & conjoint » sous une carte
+  ligneConjoint(personne, enfant) {
+    const conjoint = this.autreParent(personne, enfant);
+    if (!conjoint) return "";
+    return '<div class="parente-conjoint"><span class="parente-et">&amp;</span>' +
+      '<span class="parente-ligne">' + this.identite(conjoint) + "</span></div>";
+  },
+
+  // Lien d'un ascendant avec l'extrémité de la branche, avec majuscule
+  etiquette(id, generations, chemin) {
+    const nom = this.nommer(id, 0, generations, null, chemin, false).nom;
+    return nom.charAt(0).toUpperCase() + nom.slice(1);
+  },
+
+  // Branche descendante (sans l'ancêtre) : chaque carte suivie du conjoint qui mène à l'enfant suivant
+  branche(chemin) {
+    const fin = chemin.length - 1;
+    return chemin.slice(1).map((id, i) => {
+      const rang = i + 1;
+      if (rang === fin) return '<div class="parente-pas">' + this.carte(id, { extremite: true }) + "</div>";
+      return '<div class="parente-pas">' + this.carte(id, { etiquette: this.etiquette(id, fin - rang, chemin) }) +
+        this.ligneConjoint(id, chemin[rang + 1]) + "</div>";
+    }).join("");
+  },
+
+  // Couple en haut du schéma
+  couple(ancetre, conjoint, extremite) {
+    if (!conjoint) return '<div class="parente-sommet">' + this.carte(ancetre, { extremite }) + "</div>";
+    const annee = this.anneeMariage(ancetre, conjoint);
+    return '<div class="parente-sommet">' + this.carte(ancetre, { extremite }) +
+      '<span class="parente-union">' + (annee ? '<i class="fas fa-ring"></i> ' + this.echapper(annee) : "") + "</span>" +
+      this.carte(conjoint) + "</div>";
+  },
+
+  schema(r) {
+    const direct = r.gA === 0 || r.gB === 0;
+
+    // Ligne directe : l'ascendant et son conjoint en haut, une seule colonne
+    if (direct) {
+      const chemin = r.gA === 0 ? r.cheminB : r.cheminA;
+      return '<p class="parente-legende">Ligne directe</p><div class="parente-schema">' +
+        this.couple(r.ancetre, this.autreParent(r.ancetre, chemin[1]), true) +
+        '<div class="parente-colonnes"><div class="parente-colonne">' + this.branche(chemin) + "</div></div></div>";
+    }
+
+    // Demi-lien : le conjoint de l'ancêtre diffère selon la branche, il s'affiche en tête de colonne
+    const enTete = chemin => (r.conjoint ? "" : '<div class="parente-pas parente-tete">' + this.ligneConjoint(r.ancetre, chemin[1]) + "</div>");
+    return '<p class="parente-legende">' + (r.conjoint ? "Ancêtres communs" : "Ancêtre commun") + '</p><div class="parente-schema">' +
+      this.couple(r.ancetre, r.conjoint, false) +
+      '<div class="parente-colonnes parente-deux">' +
+      '<div class="parente-colonne">' + enTete(r.cheminA) + this.branche(r.cheminA) + "</div>" +
+      '<div class="parente-colonne">' + enTete(r.cheminB) + this.branche(r.cheminB) + "</div>" +
+      "</div></div>";
+  },
+
+  afficher(a, b) {
+    const zone = document.getElementById("parenteResultat");
+    if (!a || !b) { zone.innerHTML = ""; return; }
+
+    if (a === b) {
+      zone.innerHTML = '<div class="encart encart-info">Choisissez deux personnes différentes.</div>';
+      return;
+    }
+
+    const r = this.lienDeSang(a, b);
+    if (!r) {
+      zone.innerHTML = '<div class="encart encart-alerte">Aucun lien de sang trouvé entre ' +
+        this.echapper(this.nomComplet(a)) + " et " + this.echapper(this.nomComplet(b)) +
+        ". Les liens par alliance seront ajoutés prochainement.</div>";
+      return;
+    }
+
+    const phrases =
+      this.phrase(b, a, { gX: r.gB, gY: r.gA, cheminX: r.cheminB, cheminY: r.cheminA, demi: r.demi }) +
+      this.phrase(a, b, { gX: r.gA, gY: r.gB, cheminX: r.cheminA, cheminY: r.cheminB, demi: r.demi });
+    const degre = '<p class="parente-degre">Degré de parenté : ' + (r.gA + r.gB) + "</p>";
+    zone.innerHTML = '<div class="parente-phrases">' + phrases + degre + "</div>" + this.schema(r);
+  },
+
+  // ── Champs de recherche ────────────────────────────────────
+
+  champ(prefixe) {
+    return {
+      saisie: document.getElementById(prefixe + "Saisie"),
+      resultats: document.getElementById(prefixe + "Resultats"),
+      effacer: document.getElementById(prefixe + "Effacer"),
+      id: null
+    };
+  },
+
+  choisir(champ, id) {
+    champ.id = id;
+    champ.saisie.value = id ? this.nomComplet(id) : "";
+    champ.saisie.parentElement.classList.toggle("has-text", !!id);
+    champ.resultats.style.display = "none";
+    this.mettreAJour();
+  },
+
+  rechercher(champ) {
+    const saisie = champ.saisie.value.trim();
+    champ.saisie.parentElement.classList.toggle("has-text", saisie.length > 0);
+    if (saisie.length < 2) { champ.resultats.style.display = "none"; return; }
+    const mots = UniversalSearchEngine.mots(saisie);
+    const trouves = Object.values(this.membres)
+      .filter(m => !m.isConfidential)
+      .filter(m => UniversalSearchEngine.correspond(mots, [m.firstNames || m.firstName, m.lastName]))
+      .sort((x, y) => ((x.lastName || "") + " " + (x.firstNames || "")).localeCompare((y.lastName || "") + " " + (y.firstNames || ""), "fr"))
+      .slice(0, 8);
+
+    champ.resultats.innerHTML = trouves.length
+      ? trouves.map(m =>
+        '<div class="search-result-item" data-person-id="' + this.echapper(m.id) + '">' +
+        '<div class="search-result-name">' +
+        UniversalSearchEngine.surligner(this.nomComplet(String(m.id)), saisie, "search-highlight") + "</div>" +
+        (this.annees(String(m.id)) ? '<div class="search-result-details">' + this.echapper(this.annees(String(m.id))) + "</div>" : "") +
+        "</div>").join("")
+      : '<div class="no-results">Aucune personne trouvée</div>';
+    champ.resultats.style.display = "block";
+  },
+
+  brancher(champ) {
+    champ.saisie.addEventListener("input", () => {
+      champ.id = null;
+      this.mettreAJour();
+      this.rechercher(champ);
+    });
+    champ.saisie.addEventListener("focus", () => champ.saisie.select());
+    champ.resultats.addEventListener("click", e => {
+      const item = e.target.closest(".search-result-item");
+      if (item) this.choisir(champ, item.dataset.personId);
+    });
+    champ.effacer.addEventListener("click", () => { this.choisir(champ, null); champ.saisie.focus(); });
+    document.addEventListener("click", e => {
+      if (!champ.saisie.parentElement.contains(e.target)) champ.resultats.style.display = "none";
+    });
+  },
+
+  mettreAJour() {
+    const params = new URLSearchParams();
+    if (this.entre.id) params.set("de", this.entre.id);
+    if (this.et.id) params.set("avec", this.et.id);
+    history.replaceState(null, "", "parente.html" + (params.toString() ? "?" + params : ""));
+    this.afficher(this.entre.id, this.et.id);
+  },
+
+  async init() {
+    this.entre = this.champ("entre");
+    this.et = this.champ("et");
+    try {
+      await this.charger();
+    } catch (e) {
+      document.getElementById("parenteResultat").innerHTML =
+        '<div class="encart encart-erreur">' + this.echapper(e.message) + "</div>";
+      return;
+    }
+    this.brancher(this.entre);
+    this.brancher(this.et);
+    document.getElementById("parenteInverser").addEventListener("click", () => {
+      const id = this.entre.id;
+      this.entre.id = this.et.id;
+      this.et.id = id;
+      [this.entre, this.et].forEach(c => {
+        c.saisie.value = c.id ? this.nomComplet(c.id) : "";
+        c.saisie.parentElement.classList.toggle("has-text", !!c.id);
+      });
+      this.mettreAJour();
+    });
+
+    // Pré-remplissage : ?de= sinon l'individu racine ; ?avec= pour la seconde personne
+    const params = new URLSearchParams(window.location.search);
+    const existe = id => (id && this.membres[id] ? String(id) : null);
+    this.entre.id = existe(params.get("de")) || existe(localStorage.getItem("defaultPersonId"));
+    this.et.id = existe(params.get("avec"));
+    if (this.et.id === this.entre.id) this.et.id = null;
+    [this.entre, this.et].forEach(c => {
+      c.saisie.value = c.id ? this.nomComplet(c.id) : "";
+      c.saisie.parentElement.classList.toggle("has-text", !!c.id);
+    });
+    this.mettreAJour();
+    if (!this.et.id) this.et.saisie.focus();
+  }
+};
+
+document.addEventListener("DOMContentLoaded", () => Parente.init());

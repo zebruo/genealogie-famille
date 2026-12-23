@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lien de parenté — Généalogie familiale</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles/family-tree-styles.css?v=1.3.0" />
+  <link rel="stylesheet" href="styles/readonly.css?v=1.3.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" />
+  <style>
+    body { padding: 20px; max-width: 1000px; margin: 0 auto; }
+
+    /* Choix des deux personnes */
+    /* flex-direction : annule le row-reverse de .controls-actions (barre de l'arbre) */
+    .parente-choix {
+      display: flex; flex-direction: row; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+      background: var(--carte); border: 1px solid var(--bord); border-radius: var(--r-carte);
+      box-shadow: var(--ombre-carte); padding: 16px 20px; margin-bottom: 24px;
+    }
+    .parente-champ { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 6px; }
+    .parente-champ label { font-size: 0.8rem; font-weight: 600; color: var(--texte-2); }
+    .parente-champ .search-bar { width: 100%; }
+    .parente-inverser { margin-bottom: 2px; }
+    /* Résultats de recherche sans gras sur cette page */
+    .parente-choix .search-result-name, .parente-choix .search-highlight { font-weight: normal; }
+
+    /* Phrases */
+    .parente-phrases {
+      background: var(--carte); border: 1px solid var(--bord); border-radius: var(--r-carte);
+      box-shadow: var(--ombre-carte); padding: 16px 20px; margin-bottom: 24px;
+    }
+    .parente-phrase { margin: 0 0 6px; font-size: 0.9rem; color: var(--texte); }
+    .parente-phrase strong { font-weight: normal; }
+    .parente-degre { margin: 8px 0 0; font-size: 0.75rem; color: var(--texte-2); }
+
+    /* Schéma : ancêtre commun en haut, branches descendantes */
+    .parente-legende { text-align: center; font-size: 0.8rem; font-weight: 600; color: var(--texte-2); margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .parente-schema { display: flex; flex-direction: column; align-items: center; }
+    .parente-colonnes { display: flex; justify-content: center; gap: 32px; width: 100%; }
+    .parente-colonne { display: flex; flex-direction: column; align-items: center; flex: 0 1 380px; min-width: 0; }
+    .parente-pas { display: flex; flex-direction: column; align-items: center; width: 100%; }
+    /* Trait vertical au-dessus de chaque carte */
+    .parente-pas::before { content: ""; width: 2px; height: 20px; background: var(--bord); }
+    .parente-tete::before { height: 12px; }
+
+    /* Couple en haut : deux cartes reliées par un trait (année du mariage au milieu) */
+    .parente-sommet { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; row-gap: 8px; }
+    .parente-union {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      min-width: 48px; padding: 0 6px; font-size: 0.7rem; color: var(--texte-2);
+      background: linear-gradient(var(--bord), var(--bord)) center / 100% 2px no-repeat;
+    }
+    .parente-union:not(:empty) { background: none; }
+    .parente-union i { color: var(--accent-color); }
+
+    .parente-carte {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      max-width: 100%; padding: 8px 14px; font-size: 0.9rem;
+      background: var(--carte); border: 1px solid var(--bord);
+      border-radius: var(--r-petit); box-shadow: var(--ombre-carte);
+    }
+    .parente-etiquette { font-size: 0.7rem; color: var(--texte-2); }
+    .parente-ligne { display: inline-flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .parente-nom { color: var(--texte); text-decoration: none; }
+    .parente-nom:hover { color: var(--accent-hover); text-decoration: underline; }
+    .parente-annees { font-size: 0.75rem; color: var(--texte-2); }
+
+    /* Les deux personnes comparées : carte pleine */
+    .parente-carte.parente-extremite {
+      flex-direction: row; align-items: center; gap: 12px; padding: 10px 18px;
+      background: var(--accent-color); border-color: var(--accent-color);
+    }
+    .parente-extremite .parente-nom, .parente-extremite .parente-annees { color: var(--sur-accent); }
+    .parente-bloc { display: flex; flex-direction: column; gap: 2px; }
+
+    /* Conjoint qui mène à l'enfant suivant */
+    .parente-conjoint {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+      margin-top: 6px; font-size: 0.8rem; font-style: italic;
+    }
+    .parente-et { color: var(--texte-2); font-weight: 600; font-style: normal; }
+
+    @media (max-width: 600px) {
+      .parente-colonnes { gap: 10px; }
+      .parente-carte { padding: 6px 8px; font-size: 0.8rem; }
+      .parente-carte.parente-extremite { padding: 8px 10px; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Menu de navigation -->
+  <div id="nav-container"></div>
+
+  <div class="controls-header">
+    <div class="controls-title">
+      <i class="fas fa-people-arrows"></i>
+      <span>Lien de parenté</span>
+    </div>
+  </div>
+
+  <!-- Les styles de champ réutilisent ceux de la barre de recherche de l'arbre -->
+  <div class="parente-choix controls-actions">
+    <div class="parente-champ">
+      <label for="entreSaisie">Entre</label>
+      <div class="search-bar">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" id="entreSaisie" placeholder="Rechercher une personne..." autocomplete="off" />
+        <i class="fas fa-times clear-icon" id="entreEffacer" title="Effacer"></i>
+        <div id="entreResultats" class="search-results" style="display: none"></div>
+      </div>
+    </div>
+
+    <button class="action-button icon-button parente-inverser" id="parenteInverser"
+      title="Inverser les deux personnes" aria-label="Inverser les deux personnes">
+      <i class="fas fa-right-left"></i>
+    </button>
+
+    <div class="parente-champ">
+      <label for="etSaisie">Et</label>
+      <div class="search-bar">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" id="etSaisie" placeholder="Rechercher une personne..." autocomplete="off" />
+        <i class="fas fa-times clear-icon" id="etEffacer" title="Effacer"></i>
+        <div id="etResultats" class="search-results" style="display: none"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="parenteResultat"></div>
+
+  <script src="js/menu-loader.js?v=1.3.0" data-menu="menus/menu-navigation-users.html"></script>
+  <script src="js/auth.js?v=1.3.0"></script>
+  <script src="js/burger.js?v=1.3.0"></script>
+  <script src="js/darkMode.js?v=1.3.0"></script>
+  <script src="js/search-engine.js?v=1.3.0"></script>
+  <script src="js/parente.js?v=1.3.0"></script>
+</body>
+</html>

@@ -44,6 +44,11 @@ class UIManager {
     document
       .getElementById("setDefaultButton")
       .addEventListener("click", () => this.app.setDefaultPerson());
+    // Lien de parenté : la personne affichée devient la seconde personne du calcul
+    document.getElementById("parenteButton").addEventListener("click", () => {
+      var id = this.app.currentPersonId;
+      window.location.href = "parente.html" + (id ? "?avec=" + encodeURIComponent(id) : "");
+    });
     this.toggleSiblings.addEventListener("change", () =>
       this.app.toggleSiblings()
     );
