@@ -2,7 +2,7 @@
 
 /**
  * Lien de parenté entre deux personnes (page parente.html)
- * Étape 1 : liens de sang, par l'ancêtre commun le plus proche
+ * Liens de sang (par l'ancêtre commun le plus proche) et liens par alliance
  */
 
 const Parente = {
@@ -14,6 +14,7 @@ const Parente = {
     const reponse = await fetch("admin/api3.php?action=getFamilyData");
     if (!reponse.ok) throw new Error("Impossible de charger les données de la famille");
     this.membres = await reponse.json();
+    this.indexer();
   },
 
   parents(id) {
@@ -233,7 +234,7 @@ const Parente = {
   phrase(x, y, lien) {
     const r = this.nommer(x, lien.gX, lien.gY, lien.cheminX, lien.cheminY, lien.demi);
     return "<p class=\"parente-phrase\"><strong>" + this.echapper(this.prenom(x)) + "</strong> est " +
-      (r.article ? r.article + " " : "") + "<strong>" + this.echapper(r.nom) + "</strong> de <strong>" +
+      (r.article ? r.article + " " : "") + "<strong>" + this.echapper(r.nom) + "</strong> " + this.de(y) + "<strong>" +
       this.echapper(this.prenom(y)) + "</strong></p>";
   },
 
@@ -250,9 +251,21 @@ const Parente = {
    */
   carte(id, options) {
     const opts = options || {};
+    // Conjoint par lequel passe une alliance : affiché à côté de la personne, sur la même ligne
+    const attache = opts.extremite && !opts.seule && this.attaches ? this.attaches[id] : null;
+    if (attache) {
+      const annee = this.anneeMariage(id, attache);
+      // Grille à trois colonnes : la personne reste au centre, sous le trait qui descend vers elle
+      return '<div class="parente-couple"><span></span>' + this.carte(id, { extremite: true, seule: true }) +
+        '<span class="parente-couple-conjoint"><span class="parente-union">' +
+        (annee ? '<i class="fas fa-ring"></i> ' + this.echapper(annee) : "") + "</span>" +
+        this.carte(attache, { extremite: true, seule: true }) + "</span></div>";
+    }
     if (opts.extremite) {
       const annees = this.annees(id);
-      return '<div class="parente-carte parente-extremite">' +
+      // Les personnes comparées en plein ; les autres extrémités (conjoints d'une alliance) en contour
+      const relais = this.principales && !this.principales.has(id) ? " parente-relais" : "";
+      return '<div class="parente-carte parente-extremite' + relais + '">' +
         '<span class="parente-bloc">' + this.lienPersonne(id) +
         (annees ? '<span class="parente-annees">' + this.echapper(annees) + "</span>" : "") + "</span></div>";
     }
@@ -274,11 +287,11 @@ const Parente = {
     return mariage && mariage.marriageDate ? String(mariage.marriageDate) : "";
   },
 
-  // Ligne « & conjoint » sous une carte
+  // Ligne « x conjoint » sous une carte
   ligneConjoint(personne, enfant) {
     const conjoint = this.autreParent(personne, enfant);
     if (!conjoint) return "";
-    return '<div class="parente-conjoint"><span class="parente-et">&amp;</span>' +
+    return '<div class="parente-conjoint"><span class="parente-et">x</span>' +
       '<span class="parente-ligne">' + this.identite(conjoint) + "</span></div>";
   },
 
@@ -301,6 +314,8 @@ const Parente = {
 
   // Couple en haut du schéma
   couple(ancetre, conjoint, extremite) {
+    // Le conjoint de l'alliance est déjà attaché à la carte de l'ancêtre
+    if (extremite && this.attaches && this.attaches[ancetre] === conjoint) conjoint = null;
     if (!conjoint) return '<div class="parente-sommet">' + this.carte(ancetre, { extremite }) + "</div>";
     const annee = this.anneeMariage(ancetre, conjoint);
     return '<div class="parente-sommet">' + this.carte(ancetre, { extremite }) +
@@ -329,6 +344,236 @@ const Parente = {
       "</div></div>";
   },
 
+  // ── Liens par alliance ─────────────────────────────────────
+
+  // Index des enfants et des conjoints (mariages, ou parents d'un même enfant)
+  indexer() {
+    this.enfantsDe = {};
+    this.conjointsDe = {};
+    const ajouter = (table, x, y) => {
+      (table[x] = table[x] || new Set()).add(y);
+    };
+    Object.keys(this.membres).forEach(id => {
+      const parents = this.parents(id);
+      parents.forEach(p => ajouter(this.enfantsDe, p, id));
+      parents.forEach(p => parents.forEach(q => { if (p !== q) ajouter(this.conjointsDe, p, q); }));
+      const m = this.membres[id];
+      (m.spouseIds || []).map(String).filter(s => this.membres[s] && s !== id).forEach(s => {
+        ajouter(this.conjointsDe, id, s);
+        ajouter(this.conjointsDe, s, id);
+      });
+    });
+  },
+
+  /**
+   * Chemin le plus simple de a à b : le moins de passages entre conjoints, puis le plus court.
+   * Entre deux conjoints, le chemin monte vers un ancêtre puis redescend (jamais par un enfant commun).
+   * Retourne { troncons: [[id…], …], conjoints: [[p, q], …] } ou null
+   */
+  cheminAlliance(a, b) {
+    const PAS_CONJOINT = 10000;
+    const cle = (id, descente) => id + "|" + (descente ? 1 : 0);
+    const couts = new Map([[cle(a, false), 0]]);
+    const precedent = new Map();
+    const ouverts = new Map([[cle(a, false), { id: a, descente: false }]]);
+    let arrivee = null;
+
+    while (ouverts.size) {
+      // Plus petit coût parmi les états ouverts
+      let choix = null;
+      ouverts.forEach((etat, k) => { if (choix === null || couts.get(k) < couts.get(choix)) choix = k; });
+      const { id, descente } = ouverts.get(choix);
+      ouverts.delete(choix);
+      if (id === b) { arrivee = choix; break; }
+
+      const voisins = [];
+      if (!descente) this.parents(id).forEach(p => voisins.push([p, false, 1, "parent"]));
+      (this.enfantsDe[id] || []).forEach(e => voisins.push([e, true, 1, "enfant"]));
+      (this.conjointsDe[id] || []).forEach(c => voisins.push([c, false, PAS_CONJOINT, "conjoint"]));
+
+      voisins.forEach(([v, desc, cout, type]) => {
+        const k = cle(v, desc);
+        const total = couts.get(choix) + cout;
+        if (!couts.has(k) || total < couts.get(k)) {
+          couts.set(k, total);
+          precedent.set(k, { de: choix, type });
+          ouverts.set(k, { id: v, descente: desc });
+        }
+      });
+    }
+    if (!arrivee) return null;
+
+    // Reconstitution, puis découpage aux passages entre conjoints
+    const etapes = [];
+    for (let k = arrivee; precedent.has(k); k = precedent.get(k).de) etapes.unshift({ id: k.split("|")[0], type: precedent.get(k).type });
+    const troncons = [[a]];
+    const conjoints = [];
+    etapes.forEach(({ id, type }) => {
+      if (type === "conjoint") {
+        conjoints.push([troncons[troncons.length - 1].slice(-1)[0], id]);
+        troncons.push([id]);
+      } else {
+        troncons[troncons.length - 1].push(id);
+      }
+    });
+    return { troncons, conjoints };
+  },
+
+  // Générations d'un tronçon de sang : { g1 : début → ancêtre, g2 : ancêtre → fin }
+  generations(troncon) {
+    if (troncon.length === 1) return { g1: 0, g2: 0, lien: null };
+    const lien = this.lienDeSang(troncon[0], troncon[troncon.length - 1]);
+    return { g1: lien.gA, g2: lien.gB, lien };
+  },
+
+  /**
+   * Nom d'une alliance simple (un seul passage entre conjoints), pour x par rapport à y
+   * avant : tronçon y → conjoint ; apres : conjoint → x
+   */
+  nommerAlliance(x, avant, apres, epoux) {
+    const un = this.genre(x, "un", "une");
+    const le = this.genre(x, "le", "la");
+    const est = (g, a1, a2) => g.g1 === a1 && g.g2 === a2;
+
+    if (est(avant, 0, 0)) {
+      if (est(apres, 0, 0)) {
+        return epoux ? { article: "l'", nom: this.genre(x, "époux", "épouse") }
+          : { article: le, nom: this.genre(x, "compagnon", "compagne") };
+      }
+      if (est(apres, 1, 0)) return { article: le, nom: this.genre(x, "beau-père", "belle-mère") };
+      if (est(apres, 0, 1)) return { article: un, nom: this.genre(x, "beau-fils", "belle-fille") };
+      if (est(apres, 1, 1)) return { article: un, nom: this.genre(x, "beau-frère", "belle-sœur") };
+    }
+    if (est(apres, 0, 0)) {
+      if (est(avant, 1, 0)) return { article: un, nom: this.genre(x, "beau-père", "belle-mère") };
+      if (est(avant, 0, 1)) return { article: un, nom: this.genre(x, "gendre", "belle-fille") };
+      if (est(avant, 1, 1)) return { article: un, nom: this.genre(x, "beau-frère", "belle-sœur") };
+    }
+    return null;
+  },
+
+  // « de » ou « d' » devant un prénom
+  de(id) {
+    return /^[aeiouyàâéèêëîïôöùûüœæ]/i.test(this.prenom(id)) ? "d'" : "de ";
+  },
+
+  // « Prénom est [article] [nom] de Prénom »
+  phraseTexte(x, r, y) {
+    const article = r.article ? r.article + (r.article.endsWith("'") ? "" : " ") : "";
+    return "<p class=\"parente-phrase\"><strong>" + this.echapper(this.prenom(x)) + "</strong> est " +
+      article + "<strong>" + this.echapper(r.nom) + "</strong> " + this.de(y) + "<strong>" +
+      this.echapper(this.prenom(y)) + "</strong></p>";
+  },
+
+  // Lien de sang de x par rapport à y : { article, nom }
+  nomDeSang(x, y) {
+    const r = this.lienDeSang(y, x);
+    return this.nommer(x, r.gB, r.gA, r.cheminB, r.cheminA, r.demi);
+  },
+
+  conjointDe(x, epoux) {
+    return epoux ? this.genre(x, "époux", "épouse") : this.genre(x, "compagnon", "compagne");
+  },
+
+  /**
+   * Phrases d'une alliance dont un côté est vide : a est le conjoint de p, p est parent par le sang de b
+   * « b est le grand-père de p, épouse de a » et « a est l'époux de p, petite-fille de b »
+   */
+  phrasesConjointDeParent(a, p, b, epoux) {
+    const nomB = this.nomDeSang(b, p);
+    const nomP = this.nomDeSang(p, b);
+    const article = nomB.article ? nomB.article + " " : "";
+    const ligne1 = "<p class=\"parente-phrase\"><strong>" + this.echapper(this.prenom(b)) + "</strong> est " + article +
+      "<strong>" + this.echapper(nomB.nom) + "</strong> " + this.de(p) + "<strong>" + this.echapper(this.prenom(p)) + "</strong>, " +
+      this.conjointDe(p, epoux) + " " + this.de(a) + "<strong>" + this.echapper(this.prenom(a)) + "</strong></p>";
+    const ligne2 = "<p class=\"parente-phrase\"><strong>" + this.echapper(this.prenom(a)) + "</strong> est " +
+      (epoux ? "l'" : this.genre(a, "le ", "la ")) + "<strong>" + this.conjointDe(a, epoux) + "</strong> " + this.de(p) +
+      "<strong>" + this.echapper(this.prenom(p)) + "</strong>, " + this.echapper(nomP.nom) + " " + this.de(b) +
+      "<strong>" + this.echapper(this.prenom(b)) + "</strong></p>";
+    return [ligne1, ligne2];
+  },
+
+  // Phrase d'un tronçon de sang : la fin du tronçon par rapport à son début
+  phraseTroncon(troncon) {
+    const debut = troncon[0];
+    const fin = troncon[troncon.length - 1];
+    return this.phraseTexte(fin, this.nomDeSang(fin, debut), debut);
+  },
+
+  phraseConjoints(p, q) {
+    return '<p class="parente-phrase parente-par">ce lien passe par les conjoints <strong>' +
+      this.echapper(this.prenom(p)) + "</strong> et <strong>" + this.echapper(this.prenom(q)) + "</strong></p>";
+  },
+
+  /**
+   * Bloc « Conjoints » entre deux tronçons du schéma.
+   * Seules les personnes absentes des tronçons voisins (tronçon vide) y ont une carte.
+   */
+  blocConjoints(p, q, cartes) {
+    const annee = this.anneeMariage(p, q);
+    return '<div class="parente-alliance"><span class="parente-alliance-titre"><i class="fas fa-ring"></i> Conjoints' +
+      (annee ? " · " + this.echapper(annee) : "") + "</span>" +
+      (cartes.length ? '<div class="parente-sommet">' + cartes.map(id => this.carte(id, { extremite: true }))
+        .join('<span class="parente-union"></span>') + "</div>" : "") + "</div>";
+  },
+
+  afficherAlliance(a, b, zone) {
+    const chemin = this.cheminAlliance(a, b);
+    if (!chemin) {
+      zone.innerHTML = '<div class="encart encart-alerte">Aucun lien trouvé entre ' +
+        this.echapper(this.nomComplet(a)) + " et " + this.echapper(this.nomComplet(b)) + ".</div>";
+      return;
+    }
+    const { troncons, conjoints } = chemin;
+
+    // Un seul couple sur le chemin : un nom (beau-père…) ou une phrase « conjoint de » dans chaque sens
+    let resume = "";
+    if (conjoints.length === 1) {
+      const [p, q] = conjoints[0];
+      const epoux = !!((this.membres[p].marriages || {})[q]);
+      const avant = this.generations(troncons[0]);
+      const apres = this.generations(troncons[1]);
+      const versB = this.nommerAlliance(b, avant, apres, epoux);
+      const versA = this.nommerAlliance(a, { g1: apres.g2, g2: apres.g1 }, { g1: avant.g2, g2: avant.g1 }, epoux);
+      if (versB && versA) {
+        resume = this.phraseTexte(b, versB, a) + this.phraseTexte(a, versA, b);
+      } else if (troncons[0].length === 1) {
+        resume = this.phrasesConjointDeParent(a, q, b, epoux).join("");
+      } else if (troncons[1].length === 1) {
+        resume = this.phrasesConjointDeParent(b, p, a, epoux).reverse().join("");
+      }
+    }
+
+    // Sinon : une phrase par tronçon de sang, reliées par les conjoints
+    let detail = "";
+    if (!resume) {
+      troncons.forEach((troncon, i) => {
+        if (troncon.length > 1) detail += this.phraseTroncon(troncon);
+        if (conjoints[i]) detail += this.phraseConjoints(conjoints[i][0], conjoints[i][1]);
+      });
+    }
+
+    // Schéma : un conjoint dont le tronçon est vide s'attache à la carte de l'autre conjoint,
+    // sinon un bloc « Conjoints » relie les deux tronçons
+    this.attaches = {};
+    const blocs = conjoints.map(([p, q], i) => {
+      const videAvant = troncons[i].length === 1;
+      const videApres = troncons[i + 1].length === 1;
+      if (videAvant && !videApres) { this.attaches[q] = p; return ""; }
+      if (videApres && !videAvant) { this.attaches[p] = q; return ""; }
+      return this.blocConjoints(p, q, videAvant ? [p, q] : []);
+    });
+    const morceaux = [];
+    troncons.forEach((troncon, i) => {
+      if (troncon.length > 1) morceaux.push('<div class="parente-troncon">' + this.schema(this.lienDeSang(troncon[0], troncon[troncon.length - 1])) + "</div>");
+      if (blocs[i]) morceaux.push(blocs[i]);
+    });
+
+    zone.innerHTML = '<div class="parente-phrases">' + resume + detail +
+      '<p class="parente-degre">Lien par alliance' +
+      (conjoints.length > 1 ? " · " + conjoints.length + " passages entre conjoints" : "") + "</p></div>" + morceaux.join("");
+  },
+
   afficher(a, b) {
     const zone = document.getElementById("parenteResultat");
     if (!a || !b) { zone.innerHTML = ""; return; }
@@ -338,11 +583,11 @@ const Parente = {
       return;
     }
 
+    this.principales = new Set([a, b]);
+    this.attaches = {};
     const r = this.lienDeSang(a, b);
     if (!r) {
-      zone.innerHTML = '<div class="encart encart-alerte">Aucun lien de sang trouvé entre ' +
-        this.echapper(this.nomComplet(a)) + " et " + this.echapper(this.nomComplet(b)) +
-        ". Les liens par alliance seront ajoutés prochainement.</div>";
+      this.afficherAlliance(a, b, zone);
       return;
     }
 

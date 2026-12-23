@@ -39,13 +39,24 @@
     .parente-schema { display: flex; flex-direction: column; align-items: center; }
     .parente-colonnes { display: flex; justify-content: center; gap: 32px; width: 100%; }
     .parente-colonne { display: flex; flex-direction: column; align-items: center; flex: 0 1 380px; min-width: 0; }
+    /* Deux branches : trait depuis le couple d'ancêtres, barre horizontale, puis une descente par branche */
+    .parente-deux { position: relative; padding-top: 14px; }
+    .parente-deux::before { content: ""; position: absolute; top: 0; left: calc(50% - 1px); width: 2px; height: 14px; background: var(--bord); }
+    .parente-deux > .parente-colonne { position: relative; flex: 1 1 auto; }
+    .parente-deux > .parente-colonne::before { content: ""; position: absolute; top: 0; height: 2px; background: var(--bord); }
+    .parente-deux > .parente-colonne:first-child::before { left: 50%; right: -16px; }
+    .parente-deux > .parente-colonne:last-child::before { left: -16px; right: 50%; }
     .parente-pas { display: flex; flex-direction: column; align-items: center; width: 100%; }
     /* Trait vertical au-dessus de chaque carte */
     .parente-pas::before { content: ""; width: 2px; height: 20px; background: var(--bord); }
     .parente-tete::before { height: 12px; }
 
     /* Couple en haut : deux cartes reliées par un trait (année du mariage au milieu) */
-    .parente-sommet { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; row-gap: 8px; }
+    /* Couple : l'union est toujours au centre, pour que le trait vers les enfants parte du milieu */
+    .parente-sommet { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; }
+    .parente-sommet > :first-child { justify-self: end; }
+    .parente-sommet > :last-child { justify-self: start; }
+    .parente-sommet > :only-child { grid-column: 2; justify-self: center; }
     .parente-union {
       display: flex; align-items: center; justify-content: center; gap: 4px;
       min-width: 48px; padding: 0 6px; font-size: 0.7rem; color: var(--texte-2);
@@ -81,8 +92,28 @@
     }
     .parente-et { color: var(--texte-2); font-weight: 600; font-style: normal; }
 
+    /* Liens par alliance : détail sous le résumé, conjoints de passage en contour */
+    .parente-detail { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bord); }
+    .parente-detail .parente-phrase { font-size: 0.85rem; color: var(--texte-2); }
+    .parente-par { font-style: italic; color: var(--texte-2); }
+    .parente-carte.parente-extremite.parente-relais { background: var(--carte); border: 2px solid var(--accent-color); }
+    .parente-relais .parente-nom { color: var(--texte); }
+    .parente-relais .parente-annees { color: var(--texte-2); }
+    .parente-alliance { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 18px 0; }
+    .parente-alliance::before, .parente-alliance::after { content: ""; width: 2px; height: 16px; background: var(--accent-color); }
+    .parente-alliance-titre { font-size: 0.75rem; font-weight: 600; color: var(--accent-color); text-transform: uppercase; letter-spacing: 0.05em; }
+    .parente-troncon { padding: 14px 10px; border: 1px dashed var(--bord); border-radius: var(--r-carte); }
+    /* Personne et conjoint de l'alliance sur une même ligne */
+    .parente-couple { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+    .parente-couple-conjoint { display: flex; align-items: center; justify-self: start; }
+    .parente-couple .parente-carte { max-width: 200px; }
+    /* Pas de trait de liaison au début ni à la fin du schéma */
+    .parente-phrases + .parente-alliance::before, .parente-alliance:last-child::after { display: none; }
+
     @media (max-width: 600px) {
       .parente-colonnes { gap: 10px; }
+      .parente-deux > .parente-colonne:first-child::before { right: -5px; }
+      .parente-deux > .parente-colonne:last-child::before { left: -5px; }
       .parente-carte { padding: 6px 8px; font-size: 0.8rem; }
       .parente-carte.parente-extremite { padding: 8px 10px; gap: 8px; }
     }
