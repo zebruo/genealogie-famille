@@ -170,7 +170,7 @@ class FamilyTreeApp {
         rootTabName.textContent = getFullName(person);
       }
       // Mise à jour du titre de la page
-      document.title = getFullName(person) + " - Arbre Généalogique";
+      document.title = getFullName(person) + " — Arbre — Généalogie familiale";
       // Mise à jour du nom de la personne dans le titre des contrôles
       this.updateCurrentPersonName(personId);
       this.updateSourcesIndicator(personId);
