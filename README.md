@@ -242,7 +242,8 @@ Facultatif : l'application n'a besoin ni de Node.js ni d'étape de compilation.
 
 - `npm install` puis `npm run lint` : vérification du JavaScript avec ESLint, y compris celui des pages HTML
 - Un nom partagé entre plusieurs scripts doit être ajouté à la liste `partages` de `eslint.config.mjs`
-- `node_modules/`, `package.json`, `package-lock.json` et `eslint.config.mjs` ne sont pas à envoyer sur le serveur
+- `npm run versionner` : après un changement de version dans `js/config.js`, ajoute `?v=<version>` aux scripts et feuilles de style des pages (les navigateurs rechargent alors les fichiers modifiés)
+- `node_modules/`, `outils/`, `package.json`, `package-lock.json` et `eslint.config.mjs` ne sont pas à envoyer sur le serveur
 
 ## Historique des versions
 

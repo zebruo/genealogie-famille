@@ -19,12 +19,15 @@
     const currentScript = document.currentScript || 
                           document.querySelector('script[src*="menu-loader.js"]');
     
+    // Même numéro de version (?v=…) que ce script, pour que le menu soit rechargé avec lui
+    var version = currentScript ? (/\?v=[^&#]+/.exec(currentScript.src) || [""])[0] : "";
+
     if (currentScript && currentScript.dataset.menu) {
-      return currentScript.dataset.menu;
+      return currentScript.dataset.menu + version;
     }
-    
+
     // Par défaut, charger menus/menu-navigation.html
-    return 'menus/menu-navigation.html';
+    return 'menus/menu-navigation.html' + version;
   }
 
   /**
