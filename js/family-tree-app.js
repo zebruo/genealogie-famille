@@ -8,8 +8,9 @@ class FamilyTreeApp {
     this.familyDatabase = {};
     this.familyTree = null;
     this.zoom = null;
-    this.showSiblings = false;
-    this.showMarriages = false;
+    // Fratries et années de mariage affichées par défaut (boutons Fratrie / Mariages pour les masquer)
+    this.showSiblings = true;
+    this.showMarriages = true;
     this.maxGenerations = 6;
     this.currentPersonId = null;
     this.searchDebounceTimer = null;
