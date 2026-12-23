@@ -27,10 +27,9 @@
 
 # Redirection vers HTTPS : le mot de passe ne doit jamais circuler en clair.
 # (Sans effet en local avec php -S, qui ne lit pas ce fichier.)
-# 302 (temporaire) le temps de vérifier en ligne, puis passer à 301 (permanent).
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
-  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 </IfModule>
