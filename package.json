@@ -2,7 +2,7 @@
   "name": "genealogie-famille",
   "private": true,
   "scripts": {
-    "lint": "eslint js \"*.html\"",
+    "lint": "eslint js outils \"*.html\"",
     "versionner": "node outils/versionner.mjs"
   },
   "devDependencies": {

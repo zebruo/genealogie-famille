@@ -40,5 +40,17 @@ export default [
       // Le fichier qui définit un nom partagé ne le « redéclare » pas
       'no-redeclare': ['error', { builtinGlobals: false }]
     }
+  },
+  {
+    // Outils de développement lancés avec Node (npm run …), pas dans le navigateur
+    files: ['outils/**/*.mjs'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: globals.node
+    },
+    rules: {
+      'prefer-const': 'error',
+      eqeqeq: ['error', 'always', { null: 'ignore' }]
+    }
   }
 ]
