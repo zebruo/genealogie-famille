@@ -219,19 +219,19 @@ class FamilyTreeApp {
     var returnButtonMobile = document.getElementById("returnToDefaultMobile");
     var surDepart = Boolean(currentPerson) && storedDefaultId === String(this.currentPersonId);
 
-    // Drapeau : plein sur le point de départ, vide quand on peut en définir un nouveau
-    var role = "Point de départ";
+    // Drapeau : plein sur l'individu racine, vide quand on peut en définir un nouveau
+    var role = "Individu racine";
     if (currentPerson) {
       role = surDepart
-        ? "Vous êtes sur le point de départ : " + getFullName(currentPerson)
-        : "Définir " + getFullName(currentPerson) + " comme point de départ";
+        ? "Vous êtes sur l'individu racine : " + getFullName(currentPerson)
+        : "Définir " + getFullName(currentPerson) + " comme nouvel individu racine";
     }
     defaultButton.innerHTML = '<i class="' + (surDepart ? "fas" : "far") + ' fa-flag"></i>';
     defaultButton.classList.toggle("active", surDepart);
     defaultButton.title = role;
     defaultButton.setAttribute("aria-label", role);
 
-    // Cible : seulement quand on s'est éloigné du point de départ (toujours disponible sur mobile)
+    // Cible : seulement quand on s'est éloigné de l'individu racine (toujours disponible sur mobile)
     var defaultPerson = storedDefaultId ? this.familyDatabase[storedDefaultId] : null;
     if (defaultPerson) {
       var retour = "Revenir à " + getFullName(defaultPerson);
@@ -304,13 +304,13 @@ class FamilyTreeApp {
     if (this.currentPersonId) {
       const person = this.familyDatabase[this.currentPersonId];
       const personName = getFullName(person);
-      const message = "défini(e) comme point de départ par défaut. Voulez-vous confirmer ?";
+      const message = "défini(e) comme nouvel individu racine. Voulez-vous confirmer ?";
       
       const confirmed = await showConfirm(message, personName);
       
       if (confirmed) {
         localStorage.setItem("defaultPersonId", this.currentPersonId);
-        showTemporaryInfo("Personne par défaut enregistrée !", "success");
+        showTemporaryInfo("Individu racine enregistré !", "success");
       }
       
       this.updateDefaultButtonState();
@@ -355,7 +355,7 @@ class FamilyTreeApp {
         }
       }
     } else {
-      alert("Aucun point de départ n'a été défini");
+      alert("Aucun individu racine n'a été défini");
     }
   }
   openPanel(personId) {
@@ -550,7 +550,9 @@ class FamilyTreeApp {
       var referenceFullName = getFullName(referencePerson);
       var html = '<div style="line-height: 1.6;">';
       if (relationType === "root") {
-        return "Personne de départ (racine)";
+        // Au centre de l'arbre : l'individu racine enregistré par le drapeau, ou une autre personne
+        var estIndividuRacine = localStorage.getItem("defaultPersonId") === String(currentPerson.id);
+        return estIndividuRacine ? "Individu racine" : "Personne de référence";
       }
       if (relationType === "spouse") {
         var spouseLabel = currentPerson.sex === "M" ? "conjoint" :

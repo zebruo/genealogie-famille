@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
-  // Bouton point de départ mobile
+  // Bouton individu racine mobile
   var setDefaultMobile = document.getElementById("setDefaultMobile");
   if (setDefaultMobile) {
     setDefaultMobile.addEventListener("click", function() {
