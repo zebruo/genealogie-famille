@@ -33,3 +33,17 @@
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 </IfModule>
+
+# En-têtes de sécurité envoyés avec chaque page et chaque fichier
+<IfModule mod_headers.c>
+  # Le navigateur n'utilise plus que HTTPS pour ce site pendant un an
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # Interdit d'afficher le site à l'intérieur d'une page d'un autre site (piège au clic)
+  Header always set X-Frame-Options "SAMEORIGIN"
+  # Le navigateur respecte le type annoncé des fichiers, sans deviner
+  Header always set X-Content-Type-Options "nosniff"
+  # Vers les autres sites (Archives…), seul le nom du site est transmis, pas l'adresse de la page
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Caméra, micro et position : jamais utilisés, donc bloqués
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
