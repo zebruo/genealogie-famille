@@ -1561,7 +1561,12 @@ class FamilyTreeAPI {
                 ORDER BY m.nom, m.prenom
             ");
             $stmt->execute([':document_id' => $documentId]);
-            return ['success' => true, 'members' => $stmt->fetchAll(PDO::FETCH_ASSOC)];
+            $members = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            // Vrai propriétaire du document (documents.person_id)
+            $own = $this->pdo->prepare("SELECT person_id FROM documents WHERE id = :document_id");
+            $own->execute([':document_id' => $documentId]);
+            $ownerId = $own->fetchColumn();
+            return ['success' => true, 'members' => $members, 'owner_id' => $ownerId === false ? null : (int)$ownerId];
         } catch (Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
         }

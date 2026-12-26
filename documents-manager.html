@@ -1811,15 +1811,16 @@
       try {
         const res = await fetch(`${CONFIG.apiEndpoint}?action=getLinkedMembers&document_id=${documentId}`);
         const data = await res.json();
-        if (data.success) renderLinkedMembers(data.members, documentId);
+        if (data.success) renderLinkedMembers(data.members, documentId, data.owner_id);
       } catch {
         document.getElementById('linkedMembersList').innerHTML =
           '<span style="color:var(--erreur); font-size:0.85em;">Erreur de chargement</span>';
       }
     }
 
-    function renderLinkedMembers(members, documentId) {
-      const ownerId = Number.parseInt(document.getElementById('personId').value);
+    function renderLinkedMembers(members, documentId, realOwnerId) {
+      // Vrai propriétaire du document (renvoyé par l'API) ; à défaut, la fiche ouverte
+      const ownerId = Number.parseInt(realOwnerId ?? document.getElementById('personId').value);
       const container = document.getElementById('linkedMembersList');
       if (!members.length) {
         container.innerHTML = '<span style="color:var(--texte-2); font-size:0.85em;">Aucune personne liée</span>';
