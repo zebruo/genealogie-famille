@@ -124,7 +124,7 @@
   <div class="modal-overlay" id="documentsModal">
     <div class="modal-content">
       <div class="modal-header-qv">
-        <h2><i class="fas fa-file-alt"></i><span id="modalPersonName"></span></h2>
+        <h2><i class="fas fa-file-alt"></i><span id="modalPersonName"></span><span id="modalPersonDates" class="qv-person-dates"></span></h2>
         <button class="modal-close-qv" onclick="closeDocumentsModal()">
           <i class="fas fa-times"></i>
         </button>
@@ -437,6 +437,7 @@
           id: Number(m.id), // Forcer en number dès le début
           nom: m.nom,
           prenom: m.prenom,
+          sex: m.sex,
           birthPlace: m.lieu_naissance,
           birthDate: m.date_naissance,
           birthDateDisplay: m.date_naissance_affichage ? m.date_naissance_affichage.replace(/^Le /, '') : null,
@@ -1054,8 +1055,176 @@
     // ========================================
     // GESTION DES MODALS GÉNÉRALES
     // ========================================
+    // ========================================
+    // FAMILLE (comme dans la fiche rapide)
+    // ========================================
+    const familleDM = { relations: null, spouseIds: [], historique: [] };
+
+    // Bouton retour : revient à la personne affichée avant le clic sur un proche
+    function retourFamilleDM() {
+      const id = familleDM.historique.pop();
+      if (id) openFamilyMemberDM(id, true);
+    }
+
+    function boutonRetourDM() {
+      const n = familleDM.historique.length;
+      if (!n) return '';
+      const p = state.members.find(m => m.id === familleDM.historique[n - 1]);
+      const nom = p ? escDM(`${p.prenom} ${p.nom}`) : 'la personne précédente';
+      return `<button type="button" class="qv-back-btn" onclick="retourFamilleDM()">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i> Retour à ${nom}
+        </button>`;
+    }
+
+    async function loadFamilyForManager(personId) {
+      try {
+        if (!familleDM.relations) {
+          const r = await fetch(`${CONFIG.apiEndpoint}?action=getRelations`);
+          const d = await r.json();
+          familleDM.relations = Array.isArray(d) ? d : [];
+        }
+        familleDM.spouseIds = [];
+        const r2 = await fetch(`${CONFIG.apiEndpoint}?action=getMariagesPersonne&personne_id=${personId}`);
+        const d2 = await r2.json();
+        if (d2 && d2.success && Array.isArray(d2.mariages)) {
+          familleDM.spouseIds = d2.mariages.map(m => Number(m.conjoint_id)).filter(id => id && id !== personId);
+        }
+      } catch (error) {
+        console.error('Erreur chargement famille:', error);
+        if (!familleDM.relations) familleDM.relations = [];
+      }
+    }
+
+    function anneeDM(dateIso, display) {
+      if (dateIso && /^\d{4}/.test(dateIso) && !String(dateIso).startsWith('0000')) return String(dateIso).substring(0, 4);
+      const m = display && String(display).match(/\d{4}/);
+      return m ? m[0] : '?';
+    }
+
+    function lifespanDM(p) {
+      const n = anneeDM(p.birthDate, p.birthDateDisplay);
+      const d = anneeDM(p.deathDate, p.deathDateDisplay);
+      if (n === '?' && d === '?') return '';
+      if (d === '?') return `${p.sex === 'F' ? 'née' : 'né'} en ${n}`;
+      return `${n} – ${d}`;
+    }
+
+    function escDM(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function sectionFamilleDM(titre, personnes, sousTitre) {
+      if (!personnes.length) return '';
+      let html = `<div class="qv-family-title"><span>${escDM(titre)}</span>${sousTitre ? `<span class="qv-family-sub">${escDM(sousTitre)}</span>` : ''}</div>`;
+      personnes.forEach(p => {
+        const nom = escDM(`${p.prenom || ''} ${p.nom || ''}`.trim());
+        html += `
+          <button type="button" class="document-item qv-family-item" onclick="openFamilyMemberDM(${p.id})" title="Voir les documents de ${nom}">
+            <span class="document-info">
+              <span class="qv-family-name">${nom}</span>
+              <span class="document-meta">${anneeDM(p.birthDate, p.birthDateDisplay)} – ${anneeDM(p.deathDate, p.deathDateDisplay)}</span>
+            </span>
+            <span class="document-actions"><i class="fas fa-eye btn-edit" aria-hidden="true"></i></span>
+          </button>`;
+      });
+      return html;
+    }
+
+    function blocFamilleDM(personId) {
+      const rels = familleDM.relations || [];
+      const byId = new Map(state.members.map(m => [m.id, m]));
+      const parents = new Set(), enfants = new Set(), fratrie = new Set();
+      rels.forEach(r => {
+        const e = Number(r.enfant_id), p = Number(r.parent_id);
+        if (r.type === 'parent') {
+          if (e === personId) parents.add(p);
+          if (p === personId) enfants.add(e);
+        } else if (r.type === 'sibling') {
+          if (e === personId) fratrie.add(p);
+          if (p === personId) fratrie.add(e);
+        }
+      });
+      rels.forEach(r => { if (r.type === 'parent' && parents.has(Number(r.parent_id))) fratrie.add(Number(r.enfant_id)); });
+      fratrie.delete(personId);
+      const liste = ids => [...ids].map(id => byId.get(id)).filter(Boolean)
+        .sort((a, b) => String(a.birthDate || '9999').localeCompare(String(b.birthDate || '9999')));
+      const lp = liste(parents), lf = liste(fratrie), le = liste(enfants);
+      const lc = [...new Set(familleDM.spouseIds)].map(id => byId.get(id)).filter(Boolean);
+
+      let tFr = `Frères et sœurs (${lf.length})`;
+      if (lf.length === 1) tFr = lf[0].sex === 'F' ? 'Sœur' : 'Frère';
+      let tCj = lc.length && lc.every(s => s.sex === 'F') ? `Conjointes (${lc.length})` : `Conjoints (${lc.length})`;
+      if (lc.length === 1) tCj = lc[0].sex === 'F' ? 'Conjointe' : 'Conjoint';
+
+      // Enfants regroupés par l'autre parent, dans l'ordre des mariages
+      const groupes = new Map();
+      le.forEach(c => {
+        const autre = rels.find(r => r.type === 'parent' && Number(r.enfant_id) === c.id && Number(r.parent_id) !== personId);
+        const k = autre ? Number(autre.parent_id) : 0;
+        if (!groupes.has(k)) groupes.set(k, []);
+        groupes.get(k).push(c);
+      });
+      const ordre = [
+        ...lc.map(s => s.id).filter(id => groupes.has(id)),
+        ...[...groupes.keys()].filter(k => k !== 0 && !lc.some(s => s.id === k)),
+        ...(groupes.has(0) ? [0] : [])
+      ];
+      const htmlEnfants = ordre.map(k => {
+        const p = byId.get(k);
+        const sous = p ? `de ${p.prenom} ${p.nom}` : (ordre.length > 1 ? 'autre parent inconnu' : '');
+        return `<div class="qv-family-children">${sectionFamilleDM(`Enfants (${groupes.get(k).length})`, groupes.get(k), sous)}</div>`;
+      }).join('');
+
+      return sectionFamilleDM('Parents', lp) + sectionFamilleDM(tFr, lf) + sectionFamilleDM(tCj, lc) + htmlEnfants;
+    }
+
+    // Clic sur un membre de la famille : affiche ses documents dans la même fenêtre
+    async function openFamilyMemberDM(personId, depuisRetour = false) {
+      const p = state.members.find(m => m.id === personId);
+      if (!p) return;
+      if (!depuisRetour && state.selectedPerson && state.selectedPerson.id !== personId) {
+        familleDM.historique.push(state.selectedPerson.id);
+      }
+      state.selectedPerson = p;
+      state.documentFilter = null;
+      state.currentViewType = null;
+      // Le tableau suit la sélection (comme un choix dans la recherche)
+      const recherche = document.querySelector('.search-input');
+      if (recherche) recherche.value = `${p.prenom} ${p.nom}`;
+      const effacer = document.querySelector('.clear-search');
+      if (effacer) effacer.style.display = '';
+      document.querySelectorAll('.letter-btn').forEach(btn => btn.classList.remove('active'));
+      state.filteredMembers = [p];
+      state.currentPage = 1;
+      renderTable();
+      renderPagination();
+      await loadPersonDocuments(personId);
+      document.getElementById('modalPersonName').textContent = `${p.prenom} ${p.nom}`;
+      renderDocumentsList(false);
+      const body = document.querySelector('#documentsModal .modal-body');
+      if (body) body.scrollTop = 0;
+      const list = document.getElementById('documentsList');
+      if (list) list.scrollTop = 0;
+    }
+
+    // Tri des actes : les siens d'abord, puis ceux où la personne est citée, chacun par ordre chronologique
+    function cleChronoDM(doc, person) {
+      const texte = `${doc.title || ''} ${doc.file_name || ''}`;
+      const an = texte.match(/\b(1[5-9]\d{2}|20\d{2})\b/);
+      const t = texte.toLowerCase();
+      const rang = /naissance|bapt[eê]me/.test(t) ? 1
+        : /publication|mariage|contrat/.test(t) ? 2
+        : /d[eé]c[eè]s|inhumation|s[eé]pulture/.test(t) ? 4 : 3;
+      const n = Number(anneeDM(person.birthDate, person.birthDateDisplay)) || 1000;
+      const d = Number(anneeDM(person.deathDate, person.deathDateDisplay)) || 3000;
+      const approx = rang === 1 ? n : rang === 4 ? d : rang === 2 ? n + 20 : n + 30;
+      return [an ? Number(an[1]) : approx, rang];
+    }
+
     async function loadPersonDocuments(personId) {
       state.documents = [];
+      await loadFamilyForManager(personId);
       try {
         const response = await fetch(`${CONFIG.apiEndpoint}?action=getDocuments&person_id=${personId}`);
         const result = await response.json();
@@ -1069,6 +1238,7 @@
     }
 
     function closeDocumentsModal() {
+      familleDM.historique = [];
       document.getElementById('documentsModal').style.display = 'none';
       resetDocumentFilters();
     }
@@ -1130,14 +1300,31 @@
           if (doc.type === 'photo') return 7;
           return 8;
         };
-        return getOrder(a) - getOrder(b);
+        const diff = getOrder(a) - getOrder(b);
+        if (diff !== 0) return diff;
+        // Actes PDF : les siens d'abord, puis ceux où la personne est citée, par ordre chronologique
+        if (a.type === 'pdf' && b.type === 'pdf') {
+          const cite = d => (d.role === 'cite' ? 1 : 0);
+          if (cite(a) !== cite(b)) return cite(a) - cite(b);
+          const ka = cleChronoDM(a, state.selectedPerson), kb = cleChronoDM(b, state.selectedPerson);
+          return (ka[0] - kb[0]) || (ka[1] - kb[1]) || String(a.title || '').localeCompare(String(b.title || ''));
+        }
+        return 0;
       });
+
+      // Dates sous le nom (ex. 1780 – 1845)
+      const datesEl = document.getElementById('modalPersonDates');
+      if (datesEl) datesEl.textContent = state.selectedPerson ? lifespanDM(state.selectedPerson) : '';
+
+      // Famille : affichée dans la liste complète (pas dans les listes simples d'une seule source)
+      const familleHtml = (!isSimpleList && state.selectedPerson) ? blocFamilleDM(state.selectedPerson.id) : '';
+      const retourHtml = isSimpleList ? '' : boutonRetourDM();
 
       if (filteredDocs.length === 0) {
         const filterText = state.documentFilter ?
           (state.documentFilter === 'photo' ? 'photos' : state.documentFilter === 'pdf' ? 'PDFs' : 'notes') :
           'documents';
-        container.innerHTML = `
+        container.innerHTML = retourHtml + familleHtml + `
           <div style="text-align: center; padding: 40px; color: var(--texte-2);">
             <i class="fas fa-inbox" style="font-size: 3em; margin-bottom: 15px; opacity: 0.3;"></i>
             <p>Aucun${state.documentFilter === 'photo' ? 'e' : ''} ${filterText} pour cette personne</p>
@@ -1154,8 +1341,15 @@
         }
         return;
       }
-      container.innerHTML = filteredDocs.map(doc => {
+      let familleMontree = false;
+      container.innerHTML = retourHtml + filteredDocs.map(doc => {
         const isTemp = doc.id.toString().startsWith('temp_');
+        // La famille s'affiche après naissance, mariages et décès, avant les documents
+        let avant = '';
+        if (!familleMontree && (!isTemp || doc.source === 'membre')) {
+          if (familleHtml) avant = familleHtml + '<div class="qv-family-title">Documents</div>';
+          familleMontree = true;
+        }
         let typeBadge = '';
         // Déterminer le badge selon le type et la source
         if (isTemp) {
@@ -1237,7 +1431,7 @@
         } else if (doc.type === 'photo' && doc.file_path) {
           viewButton = `<i class="fas fa-eye btn-edit" onclick="openPhotoModal('${doc.file_path}', '${(doc.title || 'Photo').replace(/'/g, "\\'")}')" title="Voir la photo"></i>`;
         }
-        return `
+        return avant + `
           <div class="document-item">
             <div class="document-info">
               ${typeBadge}
@@ -1252,6 +1446,8 @@
           </div>
         `;
       }).join('');
+      // Aucun document après les événements : la famille vient en dernier
+      if (!familleMontree && familleHtml) container.innerHTML += familleHtml;
       if (!isSimpleList && window.userRole !== 'viewer') {
         container.innerHTML += `
           <div style="border-top: 1px solid var(--bord); padding-top: 20px; margin-top: 20px;">
@@ -1826,22 +2022,59 @@
         container.innerHTML = '<span style="color:var(--texte-2); font-size:0.85em;">Aucune personne liée</span>';
         return;
       }
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       container.innerHTML = members.map(m => {
         const isOwner = Number.parseInt(m.id) === ownerId;
-        const name = `${m.prenom || ''} ${m.nom || ''}`.trim();
+        const name = esc(`${m.prenom || ''} ${m.nom || ''}`.trim());
+        const role = m.role || '';
         return `
-          <div style="display:flex; align-items:center; justify-content:space-between;
-            padding:6px 10px; margin-bottom:6px; border-radius:var(--r-petit);
+          <div style="padding:6px 10px; margin-bottom:6px; border-radius:var(--r-petit);
             background:var(--creux); border:1px solid var(--bord); font-size:0.88em;">
-            <span>
-              <i class="fas fa-user" style="color:var(--accent-color); margin-right:6px;"></i>
-              ${name}
-              ${isOwner ? '<span style="color:var(--texte-2); font-size:0.8em; margin-left:6px;">(propriétaire)</span>' : ''}
-            </span>
-            ${!isOwner ? `<i class="fas fa-times btn-delete" style="cursor:pointer;"
-              onclick="removeMemberLink(${documentId}, ${m.id})" title="Supprimer le lien"></i>` : ''}
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span>
+                <i class="fas fa-user" style="color:var(--accent-color); margin-right:6px;"></i>
+                ${name}
+                ${isOwner ? '<span style="color:var(--texte-2); font-size:0.8em; margin-left:6px;">(propriétaire)</span>' : ''}
+              </span>
+              ${!isOwner ? `<i class="fas fa-times btn-delete" style="cursor:pointer;"
+                onclick="removeMemberLink(${documentId}, ${m.id})" title="Supprimer le lien"></i>` : ''}
+            </div>
+            <div style="display:flex; gap:8px; margin-top:6px; align-items:center;">
+              <select class="form-control" id="lmRole-${m.id}" aria-label="Rôle de ${name} dans le document"
+                style="flex:0 0 140px; padding:4px 8px; font-size:0.95em;"
+                onchange="saveMemberLinkRole(${documentId}, ${m.id})">
+                <option value=""${role === '' ? ' selected' : ''}>— Rôle —</option>
+                <option value="concerne"${role === 'concerne' ? ' selected' : ''}>Son acte</option>
+                <option value="cite"${role === 'cite' ? ' selected' : ''}>Cité</option>
+              </select>
+              <input type="text" class="form-control" id="lmLien-${m.id}" maxlength="60"
+                aria-label="Lien de ${name} (père, mère, témoin…)"
+                placeholder="lien : père, mère, témoin…" value="${esc(m.lien)}"
+                style="flex:1; padding:4px 8px; font-size:0.95em;${role === 'cite' ? '' : ' display:none;'}"
+                onchange="saveMemberLinkRole(${documentId}, ${m.id})" />
+            </div>
           </div>`;
       }).join('');
+    }
+
+    // Enregistre le rôle (Son acte / Cité) et le lien d'une personne liée
+    async function saveMemberLinkRole(documentId, memberId) {
+      const role = document.getElementById(`lmRole-${memberId}`).value;
+      const lienInput = document.getElementById(`lmLien-${memberId}`);
+      lienInput.style.display = role === 'cite' ? '' : 'none';
+      try {
+        const res = await fetch(`${CONFIG.apiEndpoint}?action=updateDocumentLink`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ document_id: documentId, member_id: memberId, role, lien: lienInput.value })
+        });
+        const data = await res.json();
+        if (data.success) showTemporaryInfo('Rôle enregistré', 'success');
+        else showTemporaryInfo("Erreur lors de l'enregistrement du rôle", 'error');
+      } catch {
+        showTemporaryInfo('Erreur réseau', 'error');
+      }
     }
 
     async function removeMemberLink(documentId, memberId) {

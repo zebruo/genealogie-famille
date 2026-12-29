@@ -1327,7 +1327,7 @@ PANNEAU D'INFORMATIONS PERSONNELLES
 .panel-content-scroll {
   flex: 1;
   overflow-y: auto;
-  padding: 20px;
+  padding: 8px 20px 20px;
 }
 
 .panel-footer.fixed-footer {
@@ -1366,6 +1366,13 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   font-weight: 600;
 }
 
+/* Années de naissance et de décès sous le nom (ex. 1780 – 1845) */
+.panel-header-dates {
+  font-size: 0.75rem;
+  color: var(--texte-2);
+  margin-top: 2px;
+}
+
 .panel-header .quick-view-btn {
   display: flex;
   align-items: center;
@@ -1379,13 +1386,43 @@ PANNEAU D'INFORMATIONS PERSONNELLES
   transition: all var(--transition-fast);
 }
 
-.panel-header .quick-view-btn:hover {
-  color: var(--accent-color);
-  background: var(--bg-color);
-}
-
 .panel-header .quick-view-btn .qv-label {
   font-size: 0.7rem;
+}
+
+.panel-header .quick-view-btn {
+  position: relative;
+  color: var(--texte);
+}
+
+.panel-header .quick-view-btn > .fa-folder-open {
+  color: var(--accent-color);
+}
+
+.panel-header .quick-view-btn .qv-proches {
+  margin-left: 6px;
+  padding: 1px 7px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  border-radius: 999px;
+  color: var(--accent-color);
+  background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+}
+
+/* Compteur affiché seulement s'il y a des documents */
+.panel-header .quick-view-btn .qv-count {
+  display: none;
+}
+
+.panel-header .quick-view-btn .qv-count.qv-count-ok {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  border-radius: 999px;
+  color: var(--ok);
+  background: var(--ok-doux);
 }
 
 .panel-content h4 {
@@ -1713,6 +1750,39 @@ NŒUDS ET ÉLÉMENTS D'ARBRE (D3.js)
 
 .node.sibling-node:hover {
   opacity: 1;
+}
+
+/* Icône « centrer » au coin de la carte : cachée, visible au survol ou après un toucher */
+.node-center-btn {
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+
+.node:hover .node-center-btn,
+.node.node-active .node-center-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.node-center-btn circle {
+  fill: var(--accent-color);
+  stroke: var(--carte);
+  stroke-width: 2px;
+}
+
+.node-center-btn circle.node-center-ring {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.4px;
+}
+
+.node-center-btn path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.4px;
+  stroke-linecap: round;
 }
 
 /* Nœud racine avec bordure verte */

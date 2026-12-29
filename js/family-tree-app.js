@@ -686,15 +686,6 @@ class FamilyTreeApp {
         "</span></div>"
       );
     };
-    var getGenderIcon = function(sex) {
-      if (sex === "M") {
-        return '<i class="fas fa-mars" style="color: var(--accent-color);"></i>';
-      } else if (sex === "F") {
-        return '<i class="fas fa-venus" style="color: #e91e63;"></i>';
-      } else {
-        return '<i class="fas fa-genderless" style="color: var(--texte-2);"></i> Inconnu';
-      }
-    };
     // Bouton « Registre » : ouvre le registre de la commune et de l'année aux Archives
     var boutonRegistre = function(typeActe, date, lieu) {
       if (person.isConfidential) return "";
@@ -715,14 +706,35 @@ class FamilyTreeApp {
         if (marriage.notes) totalDocs++;
       });
     }
-    var initialTitle = totalDocs > 0 ? "Voir documents" : "Pas de documents";
+    // Nombre de proches (parents, frères et sœurs, conjoints, enfants) visibles dans la fenêtre
+    var db = this.familyDatabase || {};
+    var proches = new Set();
+    (person.parentIds || []).forEach(function(id) { proches.add(String(id)); });
+    (person.siblingIds || []).forEach(function(id) { proches.add(String(id)); });
+    (person.spouseIds || []).forEach(function(id) { proches.add(String(id)); });
+    var mesParents = (person.parentIds || []).map(String);
+    Object.keys(db).forEach(function(id) {
+      var p = db[id];
+      if (!p) return;
+      var sesParents = (p.parentIds || []).map(String);
+      // ses enfants
+      if (sesParents.indexOf(String(person.id)) !== -1) proches.add(String(id));
+      // frères et sœurs déduits d'un parent commun (comme dans la fenêtre)
+      if (sesParents.some(function(pid) { return mesParents.indexOf(pid) !== -1; })) proches.add(String(id));
+    });
+    proches.delete(String(person.id));
+    var nbProches = proches.size;
     // Le badge sera ajouté dynamiquement après le chargement des données API
     
-    // Construction du header
+    // Construction du header (nom, puis années de naissance et de décès en dessous)
+    var lifespan = FamilyMember.prototype.getDisplayDates.call(new FamilyMember(person));
     var headerHtml =
       '<div class="panel-header-left">' +
         '<div class="panel-header-title">' +
-          '<h3>' + getFullName(person) + '</h3>' +
+          '<div class="panel-header-name">' +
+            '<h3>' + getFullName(person) + '</h3>' +
+            (lifespan ? '<div class="panel-header-dates">' + lifespan.replace(" - ", " – ") + '</div>' : '') +
+          '</div>' +
           '<button id="close-panel-button" class="close-panel-button">' +
             '<i class="fas fa-times"></i>' +
           '</button>' +
@@ -730,7 +742,13 @@ class FamilyTreeApp {
         '<button class="quick-view-btn" id="qv-btn-' + person.id + '" data-person-id="' + person.id + '" onclick="openPersonQuickView(' + person.id + ')">' +
           '<i class="fas fa-folder-open"></i> ' +
           '<span class="doc-clip-container"></span>' +
-          '<span class="qv-label">' + initialTitle + '</span>' +
+          '<span class="qv-label">Famille et documents</span>' +
+          (nbProches > 0
+            ? '<span class="qv-proches">' + nbProches + (nbProches > 1 ? ' proches' : ' proche') + '</span>'
+            : '') +
+          '<span class="qv-count' + (totalDocs > 0 ? ' qv-count-ok' : '') + '">' +
+            (totalDocs > 0 ? totalDocs + (totalDocs > 1 ? ' docs' : ' doc') : '') +
+          '</span>' +
         '</button>' +
       '</div>';
     
@@ -739,7 +757,6 @@ class FamilyTreeApp {
     contentHtml += '<h4><i class="fas fa-user"></i> Lien</h4>';
     contentHtml += '<div class="panel-info-group">';
     //contentHtml += formatInfo("Prénoms", person.firstNames);
-    contentHtml += formatInfo("Genre", getGenderIcon(person.sex));
     contentHtml += formatInfo("Parenté", formatRelationship(person, referencePerson, depth, relationType));
     if (relationType === "ascendant" || relationType === "descendant") {
       contentHtml += formatInfo("Numéro de génération", Math.abs(depth));
@@ -1264,10 +1281,13 @@ class FamilyTreeApp {
       .attr("class", "node" + (isRoot ? " root-node" : "") + (person.isConfidential ? " confidential" : "") + (extraClass ? " " + extraClass : ""))
       .attr("transform", "translate(" + x + "," + y + ")")
       .style("cursor", "pointer")
+      // Clic sur la carte : ouvre seulement la fiche (sans recentrer l'arbre)
       .on("click", function() {
         self.masquerInfoBulle();
         self.nodeClickedFlag = true;  // Empêcher la fermeture du panneau
-        self.selectPerson(person.id);
+        d3.selectAll("#tree-container .node.node-active").classed("node-active", false);
+        d3.select(this).classed("node-active", true);
+        self.openPanel(person.id);
       })
       // Info-bulle au survol : nom complet, dates et lieux
       .on("mouseenter", function(event) { self.afficherInfoBulle(person, event); })
@@ -1290,6 +1310,24 @@ class FamilyTreeApp {
 
     // Ajouter le texte
     this.addNodeText(nodeG, person);
+
+    // Icône « centrer » au coin de la carte (visible au survol, ou après un toucher) :
+    // passe la personne en racine (vert), recentre l'arbre et ouvre sa fiche
+    if (!isRoot) {
+      var centrer = nodeG.append("g")
+        .attr("class", "node-center-btn")
+        .attr("transform", "translate(" + (CONFIG.node.width / 2 - 2) + "," + (-CONFIG.node.height / 2 + 2) + ")")
+        .on("click", function(event) {
+          event.stopPropagation();
+          self.masquerInfoBulle();
+          self.selectPerson(person.id);
+          self.openPanel(person.id);
+        });
+      centrer.append("title").text("Centrer l'arbre sur cette personne");
+      centrer.append("circle").attr("r", 8);
+      centrer.append("circle").attr("class", "node-center-ring").attr("r", 3.2);
+      centrer.append("path").attr("d", "M0,-5.8 V-3.6 M0,3.6 V5.8 M-5.8,0 H-3.6 M3.6,0 H5.8");
+    }
 
     return nodeG;
   }

@@ -16,14 +16,12 @@ function updateQuickViewButtonClip(personId) {
         const hasDocuments = docs.length > 0;
         const button = document.getElementById('qv-btn-' + personId);
         if (button) {
-          // Mettre à jour le title
-          const currentTitle = button.getAttribute('title');
-          const hasInitialDocs = currentTitle === "Voir documents";
-          const finalHasDocuments = hasInitialDocs || hasDocuments;
-          // Mettre à jour le tooltip
-          var label = button.querySelector('.qv-label');
-          if (label) {
-            label.textContent = finalHasDocuments ? 'Voir documents' : 'Pas de documents';
+          // Compteur : nombre d'éléments affichés dans la fenêtre « Famille et documents »
+          var count = button.querySelector('.qv-count');
+          if (count) {
+            const n = docs.length;
+            count.textContent = n === 0 ? 'aucun' : n + (n > 1 ? ' docs' : ' doc');
+            count.classList.toggle('qv-count-ok', n > 0);
           }
           // Ajouter le trombone si des documents existent
           if (hasDocuments) {

@@ -1,5 +1,7 @@
 <?php
 const MESSAGE_MARIAGE_MANQUANT = 'ID du mariage manquant';
+const MESSAGE_LIEN_INCOMPLET = 'document_id et member_id requis';
+const CORPS_REQUETE = 'php://input';
 
 // Erreur propre à l'API (données refusées, élément introuvable…)
 class ApiException extends Exception {}
@@ -208,6 +210,11 @@ class FamilyTreeAPI {
                     echo json_encode($this->addDocumentLink());
                     break;
 
+                case 'updateDocumentLink':
+                    requireAdmin();
+                    echo json_encode($this->updateDocumentLink());
+                    break;
+
                 case 'removeDocumentLink':
                     requireAdmin();
                     echo json_encode($this->removeDocumentLink());
@@ -325,7 +332,9 @@ class FamilyTreeAPI {
                         WHERE m.id = CAST(SUBSTRING(d.source, 9) AS UNSIGNED)
                     )
                     ELSE ''
-                END as source_label";
+                END as source_label,
+                'concerne' as role,
+                NULL as lien";
 
         $stmt = $this->pdo->prepare("SELECT $selectFields FROM documents d WHERE d.person_id = :person_id ORDER BY d.created_at DESC");
         $stmt->execute(['person_id' => $personId]);
@@ -335,7 +344,8 @@ class FamilyTreeAPI {
         $stmt2 = $this->pdo->prepare("
             SELECT d.id, d.type, d.source, d.title, d.content,
                    d.file_name, d.file_path, d.file_size, d.description,
-                   d.created_at, d.updated_at, '' as source_label
+                   d.created_at, d.updated_at, '' as source_label,
+                   dm.role, dm.lien
             FROM documents d
             INNER JOIN document_members dm ON dm.document_id = d.id
             WHERE dm.member_id = ?
@@ -1554,7 +1564,8 @@ class FamilyTreeAPI {
         }
         try {
             $stmt = $this->pdo->prepare("
-                SELECT m.id, m.prenom, m.nom, m.sex, m.date_naissance, m.date_deces
+                SELECT m.id, m.prenom, m.nom, m.sex, m.date_naissance, m.date_deces,
+                       dm.role, dm.lien
                 FROM document_members dm
                 JOIN membres m ON m.id = dm.member_id
                 WHERE dm.document_id = :document_id
@@ -1573,18 +1584,101 @@ class FamilyTreeAPI {
     }
 
     private function addDocumentLink() {
-        $data = json_decode(file_get_contents('php://input'), true) ?? [];
+        $data = json_decode(file_get_contents(CORPS_REQUETE), true) ?? [];
         $documentId = $data['document_id'] ?? 0;
         $memberId   = $data['member_id']   ?? 0;
         if (!$documentId || !$memberId) {
-            return ['success' => false, 'message' => 'document_id et member_id requis'];
+            return ['success' => false, 'message' => MESSAGE_LIEN_INCOMPLET];
+        }
+        try {
+            // Suggestion : « son acte » pour le propriétaire, sinon « cité » avec le lien deviné d'après l'arbre
+            $own = $this->pdo->prepare("SELECT person_id FROM documents WHERE id = ?");
+            $own->execute([$documentId]);
+            $ownerId = (int)$own->fetchColumn();
+            if ($ownerId === (int)$memberId) {
+                $role = 'concerne';
+                $lien = null;
+            } else {
+                $role = 'cite';
+                $lien = $this->devinerLien((int)$memberId, $ownerId);
+            }
+            $stmt = $this->pdo->prepare("
+                INSERT IGNORE INTO document_members (document_id, member_id, role, lien)
+                VALUES (:document_id, :member_id, :role, :lien)
+            ");
+            $stmt->execute([':document_id' => $documentId, ':member_id' => $memberId,
+                            ':role' => $role, ':lien' => $lien]);
+            return ['success' => true];
+        } catch (Exception $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    // Lien de $memberId par rapport à $ownerId (père, mère, fils, fille, frère, sœur, époux, épouse), ou null
+    private function devinerLien($memberId, $ownerId) {
+        if (!$ownerId) {
+            return null;
+        }
+        $sexe = $this->pdo->prepare("SELECT sex FROM membres WHERE id = ?");
+        $sexe->execute([$memberId]);
+        $f = $sexe->fetchColumn() === 'F';
+
+        $q = $this->pdo->prepare("SELECT 1 FROM relations WHERE type = 'parent' AND enfant_id = ? AND parent_id = ? LIMIT 1");
+        $q->execute([$ownerId, $memberId]);
+        if ($q->fetchColumn()) {
+            return $f ? 'mère' : 'père';
+        }
+        $q->execute([$memberId, $ownerId]);
+        if ($q->fetchColumn()) {
+            return $f ? 'fille' : 'fils';
+        }
+
+        $q = $this->pdo->prepare("
+            SELECT 1 FROM relations
+            WHERE (type = 'sibling' AND ((enfant_id = :a AND parent_id = :b) OR (enfant_id = :b2 AND parent_id = :a2)))
+               OR (type = 'parent' AND enfant_id = :a3 AND parent_id IN
+                   (SELECT parent_id FROM (SELECT parent_id FROM relations WHERE type = 'parent' AND enfant_id = :b3) x))
+            LIMIT 1");
+        $q->execute([':a' => $memberId, ':b' => $ownerId, ':b2' => $ownerId, ':a2' => $memberId,
+                     ':a3' => $memberId, ':b3' => $ownerId]);
+        if ($q->fetchColumn()) {
+            return $f ? 'sœur' : 'frère';
+        }
+
+        $q = $this->pdo->prepare("SELECT 1 FROM mariages WHERE (epoux_id = ? AND epouse_id = ?) OR (epoux_id = ? AND epouse_id = ?) LIMIT 1");
+        $q->execute([$memberId, $ownerId, $ownerId, $memberId]);
+        if ($q->fetchColumn()) {
+            return $f ? 'épouse' : 'époux';
+        }
+
+        return null;
+    }
+
+    private function updateDocumentLink() {
+        $data = json_decode(file_get_contents(CORPS_REQUETE), true) ?? [];
+        $documentId = $data['document_id'] ?? 0;
+        $memberId   = $data['member_id']   ?? 0;
+        $role = $data['role'] ?? null;
+        $lien = trim((string)($data['lien'] ?? ''));
+        if (!$documentId || !$memberId) {
+            return ['success' => false, 'message' => MESSAGE_LIEN_INCOMPLET];
+        }
+        if (!in_array($role, ['concerne', 'cite'], true)) {
+            $role = null;
+        }
+        if ($role !== 'cite' || $lien === '') {
+            $lien = null;
+        }
+        if ($lien !== null) {
+            $lien = mb_substr($lien, 0, 60);
         }
         try {
             $stmt = $this->pdo->prepare("
-                INSERT IGNORE INTO document_members (document_id, member_id)
-                VALUES (:document_id, :member_id)
+                UPDATE document_members SET role = :role, lien = :lien
+                WHERE document_id = :document_id AND member_id = :member_id
             ");
-            $stmt->execute([':document_id' => $documentId, ':member_id' => $memberId]);
+            $stmt->execute([':role' => $role, ':lien' => $lien,
+                            ':document_id' => $documentId, ':member_id' => $memberId]);
             return ['success' => true];
         } catch (Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
@@ -1592,11 +1686,11 @@ class FamilyTreeAPI {
     }
 
     private function removeDocumentLink() {
-        $data = json_decode(file_get_contents('php://input'), true) ?? [];
+        $data = json_decode(file_get_contents(CORPS_REQUETE), true) ?? [];
         $documentId = $data['document_id'] ?? 0;
         $memberId   = $data['member_id']   ?? 0;
         if (!$documentId || !$memberId) {
-            return ['success' => false, 'message' => 'document_id et member_id requis'];
+            return ['success' => false, 'message' => MESSAGE_LIEN_INCOMPLET];
         }
         try {
             $stmt = $this->pdo->prepare("
