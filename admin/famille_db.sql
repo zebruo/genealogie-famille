@@ -107,6 +107,8 @@ DROP TABLE IF EXISTS `document_members`;
 CREATE TABLE IF NOT EXISTS `document_members` (
   `document_id` int NOT NULL,
   `member_id`   int NOT NULL,
+  `role`        varchar(20) DEFAULT NULL,   -- concerne (son acte) ou cite
+  `lien`        varchar(60) DEFAULT NULL,   -- lien avec le propriétaire du document (père, épouse…)
   PRIMARY KEY (`document_id`, `member_id`),
   KEY `idx_member_id` (`member_id`),
   CONSTRAINT `fk_dm_document` FOREIGN KEY (`document_id`) REFERENCES `documents` (`id`) ON DELETE CASCADE,
