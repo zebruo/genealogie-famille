@@ -1,6 +1,6 @@
 # Arbre Généalogique Familial
 
-**Version 1.6.0**
+**Version 1.6.1**
 
 Application web professionnelle et interactive pour visualiser et gérer un arbre généalogique ascendant avec une interface moderne. Accès sécurisé par rôles (administrateur / visiteur).
 
@@ -252,6 +252,7 @@ Facultatif : l'application n'a besoin ni de Node.js ni d'étape de compilation.
 
 ## Historique des versions
 
+- **v1.6.1** - Fiche : rubrique « Lien avec l'individu racine », phrases de parenté sans gras ; aide mise à jour (fiche, famille et documents, rôles dans les documents, lien de parenté, disposition des couples) et liens lisibles en mode sombre
 - **v1.6.0** - Fiche : rubrique Parenté complète, avec le même calcul que la page Lien de parenté (tous les liens de sang et par alliance : belle-fille, gendre, grand-oncle…, termes aïeul, bisaïeul, trisaïeul), et schéma ouvert dans une fenêtre au-dessus de l'arbre ; arbre : quand une femme est au centre, son mari est à sa gauche et la fratrie à droite, comme les autres couples ; années des cartes plus discrètes
 - **v1.5.0** - Documents : rôle de chaque personne liée (« Son acte », « Cité : père… », lien deviné à l'ajout et modifiable), personnes liées selon le vrai propriétaire du document ; famille (parents, frères et sœurs, conjoints, enfants par union) dans la fiche rapide et le gestionnaire de documents, avec clic sur un proche et « Retour à … » ; arbre : recentrage depuis une carte ; icône Lien de parenté retirée de la barre latérale
 - **v1.4.0** - Nouvelle page « Lien de parenté » : liens de sang et par alliance entre deux personnes, en phrases et en schéma, depuis la barre de l'arbre ou les menus ; fiche avec événements en clair (« Le 16 septembre 1830 », lieu sur une ligne) ; « individu racine » à la place de « point de départ », fratries et mariages affichés par défaut ; redirection HTTPS et en-têtes de sécurité ; histoires réservées aux personnes connectées ; numéro de version sur les scripts et styles (`npm run versionner`) ; titres des onglets harmonisés ; corrections (tri par lettre, rôles époux/épouse à l'ajout d'un mariage)
