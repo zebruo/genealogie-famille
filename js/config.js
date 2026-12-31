@@ -5,7 +5,7 @@
  * Structure basée sur test.html
  */
 const CONFIG = {
-  version: "1.5.0",
+  version: "1.6.0",
 
   // Dimensions des nœuds (rectangles)
   node: {
