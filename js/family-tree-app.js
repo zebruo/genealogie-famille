@@ -549,7 +549,7 @@ class FamilyTreeApp {
     
     // Construction du content
     var contentHtml = '';
-    contentHtml += '<h4><i class="fas fa-user"></i> Lien</h4>';
+    contentHtml += '<h4><i class="fas fa-user"></i> Lien avec l\'individu racine</h4>';
     contentHtml += '<div class="panel-info-group">';
     //contentHtml += formatInfo("Prénoms", person.firstNames);
     contentHtml += formatInfo("Parenté", formatParente());

@@ -1583,7 +1583,7 @@ LIEN DE PARENTÉ (page parente.html et fenêtre de l'arbre, js/parente.js)
   color: var(--accent-color);
 }
 
-/* Rubrique Parenté de la fiche : phrases de js/parente.js, le lien en gras, lien vers le schéma */
+/* Rubrique Parenté de la fiche : phrases de js/parente.js (sans gras), lien vers le schéma */
 .parente-fiche {
   line-height: 1.6;
 }
@@ -1595,10 +1595,6 @@ LIEN DE PARENTÉ (page parente.html et fenêtre de l'arbre, js/parente.js)
 
 .parente-fiche strong {
   font-weight: normal;
-}
-
-.parente-fiche strong.parente-rel {
-  font-weight: 600;
 }
 
 .parente-fiche .parente-par {

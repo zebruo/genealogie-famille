@@ -107,6 +107,15 @@
 
     .aide-section p:last-child { margin-bottom: 0; }
 
+    /* Liens dans le texte : couleur d'accent, lisible en jour comme en nuit */
+    .aide-section a {
+      color: var(--accent-color);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .aide-section a:hover { color: var(--accent-hover); }
+
     /* ── Grille de fonctionnalités ─────────────────────────────────────── */
     .feature-grid {
       display: grid;
@@ -241,10 +250,8 @@
             <i class="fas fa-home"></i> Présentation
           </div>
           <p>
-            Ce site vous permet d'explorer l'arbre généalogique de la famille
-            <strong>familiale</strong>. Il rassemble les membres de la famille,
-            leurs relations, les lieux qui leur sont associés, les documents d'archives
-            et les statistiques de la généalogie.
+            Ce site présente l'arbre généalogique de la famille : ses membres et leurs liens,
+            les lieux où ils ont vécu, les documents d'archives et quelques statistiques.
           </p>
           <p>
             La navigation est accessible depuis le <strong>panneau latéral</strong>
@@ -312,6 +319,8 @@
           </div>
           <ul class="aide-list">
             <li><i class="fas fa-mouse-pointer"></i> <span><strong>Cliquer sur une carte</strong> le panel à gauche affiche le nom de la personne. Cliquez pour plus de détails.</span></li>
+            <li><i class="fas fa-crosshairs"></i> <span>La petite <strong>cible au coin d'une carte</strong> (au survol, ou après un toucher sur mobile) place cette personne au centre de l'arbre et ouvre sa fiche.</span></li>
+            <li><i class="fas fa-venus-mars"></i> <span>Dans chaque couple, <strong>l'homme est à gauche et la femme à droite</strong>, y compris pour la personne au centre : ses frères et sœurs se placent de l'autre côté.</span></li>
             <li><i class="fas fa-users"></i> <span>Le bouton <strong>Fratrie</strong> (une case en haut sur mobile) affiche ou masque les frères et sœurs de chaque génération.</span></li>
             <li><i class="fas fa-ring"></i> <span>Le bouton <strong>Mariages</strong> (une case en haut sur mobile) affiche ou masque les dates de mariage sur les liens conjugaux.</span></li>
             <li><i class="fas fa-flag"></i> <span>Le <strong>drapeau</strong> définit l'individu affiché comme individu racine ; il est plein quand vous y êtes déjà.</span></li>
@@ -336,8 +345,10 @@
             <li><i class="fas fa-cross"></i> <span>Date et lieu de décès le cas échéant.</span></li>
             <li><i class="fas fa-briefcase"></i> <span>Profession et notes libres.</span></li>
             <li><i class="fas fa-ring"></i> <span>Mariages : conjoint(e), date, lieu.</span></li>
-            <li><i class="fas fa-child"></i> <span>Enfants listés avec accès direct à leur fiche. <em style="color: var(--texte-2);">(non implémenté)</em></span></li>
-            <li><i class="fas fa-file-alt"></i> <span>Onglet <strong>Documents</strong> : sources et archives liées à la personne.</span></li>
+            <li><i class="fas fa-people-arrows"></i> <span><strong>Parenté</strong> : le lien avec l'individu racine, par le sang ou par alliance (grand-oncle, belle-fille, gendre…). Le bouton <strong>Voir le schéma</strong> ouvre le schéma dans une fenêtre, sans quitter la fiche (voir <a href="#parente">Lien de parenté</a>).</span></li>
+            <li><i class="fas fa-folder-open"></i> <span>Le bouton <strong>Famille et documents</strong> indique le nombre de proches et de documents, et ouvre une fenêtre avec :</span></li>
+            <li><i class="fas fa-users"></i> <span>la <strong>famille</strong> : parents, frères et sœurs, conjoints et enfants (regroupés par union). Cliquer sur un proche affiche sa fiche ; le bouton <strong>Retour à …</strong> ramène à la personne précédente ;</span></li>
+            <li><i class="fas fa-file-alt"></i> <span>les <strong>documents</strong> : sources et archives liées à la personne, avec son rôle dans chacun : <em>Son acte</em>, ou <em>Cité : père</em>, <em>Cité : épouse</em>…</span></li>
           </ul>
         </section>
 
@@ -349,15 +360,17 @@
           <p>
             La page <strong>Lien de parenté</strong> indique comment deux personnes de la famille sont liées.
             Elle s'ouvre depuis le bouton <i class="fas fa-people-arrows" style="color:var(--accent-color);"></i>
-            de la barre de l'arbre ou depuis le menu.
+            de la barre de l'arbre ou depuis le menu. Le même calcul apparaît dans la rubrique <strong>Parenté</strong>
+            de la fiche, avec un bouton <strong>Voir le schéma</strong> qui l'affiche dans une fenêtre au-dessus de l'arbre.
           </p>
           <ul class="aide-list">
             <li><i class="fas fa-user-check"></i> <span>Le champ <strong>Entre</strong> est pré-rempli avec l'individu racine ; depuis l'arbre, le champ <strong>Et</strong> reçoit la personne affichée. Les deux champs se modifient par recherche.</span></li>
             <li><i class="fas fa-right-left"></i> <span>Les <strong>flèches</strong> entre les deux champs inversent les deux personnes.</span></li>
-            <li><i class="fas fa-comment"></i> <span>Le lien est donné en <strong>deux phrases</strong>, une dans chaque sens : « Marie est la grand-mère de Luc », « Luc est un petit-fils de Marie ».</span></li>
+            <li><i class="fas fa-comment"></i> <span>Le lien est donné en <strong>deux phrases</strong>, une dans chaque sens, avec les noms complets : « Marie Alphonsine NAVET est une arrière-arrière-grand-mère (trisaïeule) de Luc Michel Paul DUREL », puis l'inverse. Les termes traditionnels <em>aïeul</em>, <em>bisaïeul</em> et <em>trisaïeul</em> accompagnent les grands-parents.</span></li>
             <li><i class="fas fa-tint"></i> <span><strong>Lien de sang</strong> : il passe par l'ancêtre commun le plus proche (parents, grands-parents, oncles, cousins germains, issus de germains…), avec le degré de parenté.</span></li>
             <li><i class="fas fa-ring"></i> <span><strong>Lien par alliance</strong> : sans lien de sang, il passe par un couple (beau-père, gendre, belle-sœur…) ou par plusieurs, expliqués étape par étape.</span></li>
-            <li><i class="fas fa-sitemap"></i> <span>Le <strong>schéma</strong> montre le chemin : l'ancêtre commun en haut, chaque génération avec son lien (Père, Grand-père…) et son conjoint, les deux personnes en couleur. Cliquer sur un nom ouvre l'arbre sur cette personne.</span></li>
+            <li><i class="fas fa-sitemap"></i> <span>Le <strong>schéma</strong> montre le chemin : l'ancêtre commun en haut, chaque génération avec son lien (Père, Grand-père…) et son conjoint, les deux personnes en couleur. Cliquer sur un nom affiche cette personne dans l'arbre ; dans la fenêtre de la fiche, la fenêtre se ferme et sa fiche s'ouvre.</span></li>
+            <li><i class="fas fa-up-right-from-square"></i> <span>Dans la fenêtre, le lien <strong>Comparer d'autres personnes</strong> ouvre la page, déjà remplie avec les deux personnes.</span></li>
           </ul>
           <div class="encart encart-info">
             <i class="fas fa-info-circle"></i>
@@ -389,8 +402,9 @@
           <p style="margin-top: 0.75rem;"><strong><i class="fas fa-file-alt" style="color:var(--accent-color);margin-right:5px;"></i>Documents</strong></p>
           <p>
             Bibliothèque de tous les documents numérisés (PDF, images). Chaque document est lié
-            à un ou plusieurs membres de la famille. Cliquer sur l'icône source ouvre un aperçu
-            ou télécharge le document.
+            à un ou plusieurs membres de la famille, avec le rôle de chacun : <em>Son acte</em> pour la personne
+            concernée, <em>Cité</em> pour les autres (le lien — père, épouse… — est proposé à l'ajout et reste modifiable).
+            Cliquer sur l'icône source ouvre un aperçu ou télécharge le document.
           </p>
 
           <p style="margin-top: 0.75rem;"><strong><i class="fas fa-chart-bar" style="color:var(--accent-color);margin-right:5px;"></i>Statistiques</strong></p>
