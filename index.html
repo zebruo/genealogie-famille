@@ -53,6 +53,19 @@
       </div>
     </div>
 
+    <!-- Lien de parenté : schéma au-dessus de l'arbre, ouvert depuis la fiche (js/parente.js) -->
+    <div class="modal-overlay" id="parenteModal" style="display: none">
+      <div class="modal-content-qv parente-modal">
+        <div class="modal-header-qv">
+          <h2><i class="fas fa-people-arrows"></i> Lien de parenté</h2>
+          <button class="modal-close-qv" id="parenteModalFermer" aria-label="Fermer">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body-qv" id="parenteModalContenu"></div>
+      </div>
+    </div>
+
     <div class="container">
       <div class="controls tree-header">
         <div class="controls-actions tree-toolbar">
@@ -176,6 +189,7 @@
     <script src="js/menu-loader.js?v=1.5.0" data-menu="menus/menu-navigation.html"></script>
     <script src="js/modal-system.js?v=1.5.0"></script>
     <script src="js/search-engine.js?v=1.5.0"></script>
+    <script src="js/parente.js?v=1.5.0"></script>
     <script src="js/photo-modal.js?v=1.5.0"></script>
     <script src="js/person-quick-view.js?v=1.5.0"></script>
     <script src="js/darkMode.js?v=1.5.0"></script>

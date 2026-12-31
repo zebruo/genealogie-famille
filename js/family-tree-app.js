@@ -416,229 +416,24 @@ class FamilyTreeApp {
       referencePersonId = this.currentPersonId;
       referencePerson = this.familyDatabase[referencePersonId];
     }
-    var depth = 0;
-    var relationType = "root";
-    if (person.id === referencePersonId) {
-      depth = 0;
-      relationType = "root";
-    } else {
-      var refPerson = this.familyDatabase[referencePersonId];
-      if (refPerson && refPerson.spouseIds && refPerson.spouseIds.includes(Number.parseInt(person.id))) {
-        relationType = "spouse";
-      } else if (refPerson && refPerson.siblingIds && refPerson.siblingIds.includes(Number.parseInt(person.id))) {
-        relationType = "sibling";
-      } else {
-        var isUncleAunt = false;
-        if (refPerson && refPerson.parentIds) {
-          for (var i = 0; i < refPerson.parentIds.length; i++) {
-            var parent = this.familyDatabase[refPerson.parentIds[i]];
-            if (parent && parent.siblingIds) {
-              if (parent.siblingIds.includes(Number.parseInt(person.id))) {
-                relationType = "uncle-aunt";
-                isUncleAunt = true;
-                break;
-              }
-            }
-          }
-        }
-        if (!isUncleAunt && person && person.parentIds) {
-          for (let i = 0; i < person.parentIds.length; i++) {
-            const personParent = this.familyDatabase[person.parentIds[i]];
-            if (personParent && refPerson && refPerson.siblingIds) {
-              if (refPerson.siblingIds.includes(Number.parseInt(personParent.id))) {
-                relationType = "nephew-niece";
-                isUncleAunt = true;
-                break;
-              }
-            }
-          }
-        }
-        if (!isUncleAunt) {
-          var isCousin = false;
-          if (person && person.parentIds) {
-            for (let i = 0; i < person.parentIds.length; i++) {
-              const personParent = this.familyDatabase[person.parentIds[i]];
-              if (personParent && refPerson && refPerson.parentIds) {
-                for (var j = 0; j < refPerson.parentIds.length; j++) {
-                  var refParent = this.familyDatabase[refPerson.parentIds[j]];
-                  if (refParent && refParent.siblingIds &&
-                    refParent.siblingIds.includes(Number.parseInt(personParent.id))) {
-                    relationType = "cousin";
-                    isCousin = true;
-                    break;
-                  }
-                  if (personParent && personParent.siblingIds &&
-                    personParent.siblingIds.includes(Number.parseInt(refParent.id))) {
-                    relationType = "cousin";
-                    isCousin = true;
-                    break;
-                  }
-                }
-              }
-              if (isCousin) break;
-            }
-          }
-          if (!isCousin) {
-            var tempTree = this.buildAncestralTree(referencePersonId, new Set(), 0);
-            var personInTempTree = this.findPersonInTree(tempTree, person.id);
-            if (personInTempTree) {
-              depth = personInTempTree.depth;
-              relationType = "ascendant";
-              if (tempTree.siblings && tempTree.siblings.some(s => s.id === person.id)) {
-                relationType = "sibling";
-              }
-            } else {
-              var reverseTree = this.buildAncestralTree(person.id, new Set(), 0);
-              var refInReverseTree = this.findPersonInTree(reverseTree, referencePersonId);
-              if (refInReverseTree) {
-                depth = -refInReverseTree.depth;
-                relationType = "descendant";
-              } else {
-                relationType = "none";
-              }
-            }
-          }
-        }
-      }
-    }
-    var getRelationship = function(depth, sex, isAscendant) {
-      if (depth === 0) return null;
-      var male = {
-        1: isAscendant ? "père" : "fils",
-        2: isAscendant ? "grand-père (aïeul)" : "petit-fils",
-        3: isAscendant ? "arrière-grand-père (bisaïeul)" : "arrière-petit-fils",
-        4: isAscendant ? "arrière-arrière-grand-père (trisaïeul)" : "arrière-arrière-petit-fils",
-        5: isAscendant ? "arrière-arrière-arrière-grand-père" : "arrière-arrière-arrière-petit-fils",
-        6: isAscendant ? "arrière-arrière-arrière-arrière-grand-père" : "arrière-arrière-arrière-arrière-petit-fils"
-      };
-      var female = {
-        1: isAscendant ? "mère" : "fille",
-        2: isAscendant ? "grand-mère (aïeule)" : "petite-fille",
-        3: isAscendant ? "arrière-grand-mère (bisaïeule)" : "arrière-petite-fille",
-        4: isAscendant ? "arrière-arrière-grand-mère (trisaïeule)" : "arrière-arrière-petite-fille",
-        5: isAscendant ? "arrière-arrière-arrière-grand-mère" : "arrière-arrière-arrière-petite-fille",
-        6: isAscendant ? "arrière-arrière-arrière-arrière-grand-mère" : "arrière-arrière-arrière-arrière-petite-fille"
-      };
-      var neutral = {
-        1: isAscendant ? "parent" : "enfant",
-        2: isAscendant ? "grand-parent" : "petit-enfant",
-        3: isAscendant ? "arrière-grand-parent" : "arrière-petit-enfant",
-        4: isAscendant ? "arrière-arrière-grand-parent" : "arrière-arrière-petit-enfant",
-        5: isAscendant ? "arrière-arrière-arrière-grand-parent" : "arrière-arrière-arrière-petit-enfant",
-        6: isAscendant ? "arrière-arrière-arrière-arrière-grand-parent" : "arrière-arrière-arrière-arrière-petit-enfant"
-      };
-      if (sex === "M") {
-        return male[depth] || (isAscendant ? "ancêtre (génération " + depth + ")" : "descendant (génération -" + depth + ")");
-      } else if (sex === "F") {
-        return female[depth] || (isAscendant ? "ancêtre (génération " + depth + ")" : "descendante (génération -" + depth + ")");
-      } else {
-        return neutral[depth] || (isAscendant ? "ancêtre (génération " + depth + ")" : "descendant (génération -" + depth + ")");
-      }
-    };
-    var formatRelationship = function(currentPerson, referencePerson, depth, relationType) {
-      var getArticleWithRelation = function(sex, relation) {
-        if (relation.startsWith("arrière") || /^[aeiouy]/i.test(relation)) {
-          return "l'";
-        }
-        return sex === "F" ? "la " : "le ";
-      };
-      var getPreposition = function(name) {
-        var firstChar = name.charAt(0).toLowerCase();
-        var voyelles = ['a', 'e', 'i', 'o', 'u', 'y', 'h', 'é', 'è', 'ê', 'ë', 'à', 'â'];
-        return voyelles.includes(firstChar) ? "d'" : "de ";
-      };
-      var currentFullName = getFullName(currentPerson);
-      var referenceFullName = getFullName(referencePerson);
-      var html = '<div style="line-height: 1.6;">';
-      if (relationType === "root") {
+    // Parenté avec l'individu racine : même calcul que la page Lien de parenté (js/parente.js)
+    var estReference = String(person.id) === String(referencePersonId);
+    var parente = !estReference && referencePerson && typeof Parente !== "undefined"
+      ? Parente.resume(this.familyDatabase, referencePersonId, person.id) : null;
+    var formatParente = function() {
+      if (estReference) {
         // Au centre de l'arbre : l'individu racine enregistré par le drapeau, ou une autre personne
-        var estIndividuRacine = localStorage.getItem("defaultPersonId") === String(currentPerson.id);
+        var estIndividuRacine = localStorage.getItem("defaultPersonId") === String(person.id);
         return estIndividuRacine ? "Individu racine" : "Personne de référence";
       }
-      if (relationType === "spouse") {
-        var spouseLabel = currentPerson.sex === "M" ? "conjoint" :
-          currentPerson.sex === "F" ? "conjointe" : "conjoint(e)";
-        var refSpouseLabel = referencePerson.sex === "M" ? "conjoint" :
-          referencePerson.sex === "F" ? "conjointe" : "conjoint(e)";
-        html += currentFullName + ' est <strong>' + getArticleWithRelation(currentPerson.sex, spouseLabel) + spouseLabel + '</strong> ' +
-          getPreposition(referenceFullName) + referenceFullName + '.<br>';
-        html += referenceFullName + ' est <strong>' + getArticleWithRelation(referencePerson.sex, refSpouseLabel) + refSpouseLabel + '</strong> ' +
-          getPreposition(currentFullName) + currentFullName + '.';
-        html += '</div>';
-        return html;
+      if (!parente) {
+        return "Aucun lien de parenté trouvé" + (referencePerson ? " avec " + getFullName(referencePerson) : "") + ".";
       }
-      if (relationType === "sibling") {
-        var siblingLabel = currentPerson.sex === "M" ? "frère" :
-          currentPerson.sex === "F" ? "sœur" : "frère/sœur";
-        var refSiblingLabel = referencePerson.sex === "M" ? "frère" :
-          referencePerson.sex === "F" ? "sœur" : "frère/sœur";
-        html += currentFullName + ' est <strong>' + getArticleWithRelation(currentPerson.sex, siblingLabel) + siblingLabel + '</strong> ' +
-          getPreposition(referenceFullName) + referenceFullName + '.<br>';
-        html += referenceFullName + ' est <strong>' + getArticleWithRelation(referencePerson.sex, refSiblingLabel) + refSiblingLabel + '</strong> ' +
-          getPreposition(currentFullName) + currentFullName + '.';
-        html += '</div>';
-        return html;
-      }
-      if (relationType === "uncle-aunt") {
-        const uncleLabel = currentPerson.sex === "M" ? "oncle" :
-          currentPerson.sex === "F" ? "tante" : "oncle/tante";
-        const nephewLabel = referencePerson.sex === "M" ? "neveu" :
-          referencePerson.sex === "F" ? "nièce" : "neveu/nièce";
-        html += currentFullName + ' est <strong>' + getArticleWithRelation(currentPerson.sex, uncleLabel) + uncleLabel + '</strong> ' +
-          getPreposition(referenceFullName) + referenceFullName + '.<br>';
-        html += referenceFullName + ' est <strong>' + getArticleWithRelation(referencePerson.sex, nephewLabel) + nephewLabel + '</strong> ' +
-          getPreposition(currentFullName) + currentFullName + '.';
-        html += '</div>';
-        return html;
-      }
-      if (relationType === "nephew-niece") {
-        const nephewLabel = currentPerson.sex === "M" ? "neveu" :
-          currentPerson.sex === "F" ? "nièce" : "neveu/nièce";
-        const uncleLabel = referencePerson.sex === "M" ? "oncle" :
-          referencePerson.sex === "F" ? "tante" : "oncle/tante";
-        html += currentFullName + ' est <strong>' + getArticleWithRelation(currentPerson.sex, nephewLabel) + nephewLabel + '</strong> ' +
-          getPreposition(referenceFullName) + referenceFullName + '.<br>';
-        html += referenceFullName + ' est <strong>' + getArticleWithRelation(referencePerson.sex, uncleLabel) + uncleLabel + '</strong> ' +
-          getPreposition(currentFullName) + currentFullName + '.';
-        html += '</div>';
-        return html;
-      }
-      if (relationType === "cousin") {
-        var cousinLabel = currentPerson.sex === "M" ? "cousin germain" :
-          currentPerson.sex === "F" ? "cousine germaine" : "cousin(e) germain(e)";
-        var refCousinLabel = referencePerson.sex === "M" ? "cousin germain" :
-          referencePerson.sex === "F" ? "cousine germaine" : "cousin(e) germain(e)";
-        html += currentFullName + ' est <strong>' + (currentPerson.sex === "F" ? "une " : "un ") + cousinLabel + '</strong> ' +
-          getPreposition(referenceFullName) + referenceFullName + '.<br>';
-        html += referenceFullName + ' est <strong>' + (referencePerson.sex === "F" ? "une " : "un ") + refCousinLabel + '</strong> ' +
-          getPreposition(currentFullName) + currentFullName + '.';
-        html += '</div>';
-        return html;
-      }
-      if (relationType === "none") {
-        html += "Aucun lien de parenté <strong>direct</strong> trouvé entre " + currentFullName + " et " + referenceFullName + ".";
-        html += '</div>';
-        return html;
-      }
-      if (depth > 0) {
-        const relationToReference = getRelationship(depth, currentPerson.sex, true);
-        const relationFromReference = getRelationship(depth, referencePerson.sex, false);
-        html += referenceFullName + ' est <strong>' + getArticleWithRelation(referencePerson.sex, relationFromReference) + relationFromReference + '</strong> ' +
-          getPreposition(currentFullName) + currentFullName + '.<br>';
-        html += currentFullName + ' est <strong>' + getArticleWithRelation(currentPerson.sex, relationToReference) + relationToReference + '</strong> ' +
-          getPreposition(referenceFullName) + referenceFullName + '.';
-      } else {
-        var absDepth = Math.abs(depth);
-        const relationToReference = getRelationship(absDepth, referencePerson.sex, true);
-        const relationFromReference = getRelationship(absDepth, currentPerson.sex, false);
-        html += currentFullName + ' est <strong>' + getArticleWithRelation(currentPerson.sex, relationFromReference) + relationFromReference + '</strong> ' +
-          getPreposition(referenceFullName) + referenceFullName + '.<br>';
-        html += referenceFullName + ' est <strong>' + getArticleWithRelation(referencePerson.sex, relationToReference) + relationToReference + '</strong> ' +
-          getPreposition(currentFullName) + currentFullName + '.';
-      }
-      html += '</div>';
-      return html;
-    }.bind(this);
+      return '<div class="parente-fiche">' + parente.phrases +
+        // Ouvre le schéma dans une fenêtre au-dessus de l'arbre (js/parente.js), sans quitter la fiche
+        '<button type="button" class="parente-fiche-lien" data-parente-de="' + referencePersonId +
+        '" data-parente-avec="' + person.id + '"><i class="fas fa-people-arrows" aria-hidden="true"></i> Voir le schéma</button></div>';
+    };
     // Événements (naissance, union, décès) : date en toutes lettres, puis lieu en dessous
     var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
       "août", "septembre", "octobre", "novembre", "décembre"];
@@ -757,9 +552,9 @@ class FamilyTreeApp {
     contentHtml += '<h4><i class="fas fa-user"></i> Lien</h4>';
     contentHtml += '<div class="panel-info-group">';
     //contentHtml += formatInfo("Prénoms", person.firstNames);
-    contentHtml += formatInfo("Parenté", formatRelationship(person, referencePerson, depth, relationType));
-    if (relationType === "ascendant" || relationType === "descendant") {
-      contentHtml += formatInfo("Numéro de génération", Math.abs(depth));
+    contentHtml += formatInfo("Parenté", formatParente());
+    if (parente && parente.generation) {
+      contentHtml += formatInfo("Numéro de génération", parente.generation);
     }
     contentHtml += "</div>";
     contentHtml += '<h4><i class="fas fa-baby"></i> Naissance' +
@@ -1042,20 +837,30 @@ class FamilyTreeApp {
     // Re-dessiner le nœud racine en dernier pour qu'il soit au-dessus de tous les liens
     this.drawNode(g, rootNode.x, rootNode.y, rootNode.data, true);
   }
+  /**
+   * Côté des conjoints de la personne centrée : 1 = à droite (homme ou sexe inconnu),
+   * -1 = à gauche (femme), comme les couples de l'arbre (l'homme à gauche, la femme à droite).
+   * La fratrie se place du côté opposé ; tree-visualizer.js suit le même sens pour le cadrage.
+   */
+  sensConjoints(personId) {
+    var person = this.familyDatabase[personId];
+    return person && person.sex === "F" ? -1 : 1;
+  }
   drawRootFamily(g, rootNode) {
     var self = this;
     var h = CONFIG.node.height;
     var w = CONFIG.node.width;
     var bendHeight = CONFIG.tree.bendHeight;
+    var sens = this.sensConjoints(rootNode.data.id);
 
-    // === 1. FRATRIES DE LA RACINE (à gauche, liées par le HAUT) ===
+    // === 1. FRATRIES DE LA RACINE (côté opposé aux conjoints, liées par le HAUT) ===
     var siblings = rootNode.data.siblings || [];
     if (siblings.length > 0) {
       var topY = rootNode.y - h / 2;
       var linkY = topY - bendHeight;
 
       siblings.forEach(function(sibling, index) {
-        var siblingX = rootNode.x - CONFIG.sibling.spacing * (index + 1);
+        var siblingX = rootNode.x - sens * CONFIG.sibling.spacing * (index + 1);
         var siblingY = rootNode.y;
 
         // Lien par le HAUT : monte depuis la case (indispensable si les parents sont inconnus),
@@ -1084,20 +889,19 @@ class FamilyTreeApp {
       return yearA - yearB;
     });
 
-    var spouseX = rootNode.x + CONFIG.spouse.spacing;
-
     sortedMarriages.forEach(function(item, index) {
       var spouseId = item[0];
       var spouseData = self.familyDatabase[spouseId];
       if (!spouseData) return;
 
-      var currentSpouseX = spouseX + index * CONFIG.spouse.spacing;
-      var prevX = index === 0 ? rootNode.x : currentSpouseX - CONFIG.spouse.spacing;
+      // Conjoints successifs en s'éloignant de la racine, du côté donné par sens
+      var currentSpouseX = rootNode.x + sens * CONFIG.spouse.spacing * (index + 1);
+      var prevX = index === 0 ? rootNode.x : currentSpouseX - sens * CONFIG.spouse.spacing;
 
-      // Lien mariage - du bord droit au bord gauche
+      // Lien mariage : du bord de la case précédente au bord du conjoint
       // Pointillés si plusieurs conjoints, trait plein sinon
-      var linkStartX = prevX + w / 2;
-      var linkEndX = currentSpouseX - w / 2;
+      var linkStartX = prevX + sens * w / 2;
+      var linkEndX = currentSpouseX - sens * w / 2;
       var marriageLinkClass = sortedMarriages.length > 1 ? "marriage-link-multiple" : "marriage-link";
       g.append("path")
         .attr("class", marriageLinkClass)
@@ -1140,7 +944,7 @@ class FamilyTreeApp {
       if (marriageChildren.length > 0) {
         var childY = rootNode.y + CONFIG.children.descent;
         // Centre entre le parent précédent et le conjoint actuel
-        const midX = (prevX + w / 2 + linkEndX) / 2;
+        const midX = (linkStartX + linkEndX) / 2;
         var topChildY = childY - h / 2;
         var horizontalY = topChildY - bendHeight;
 
@@ -1159,11 +963,11 @@ class FamilyTreeApp {
         marriageChildren.forEach(function(child, childIndex) {
           var childX;
           if (index === 0) {
-            // Premier mariage : enfants vers la GAUCHE (de droite à gauche)
-            childX = midX - childIndex * childSpacing;
+            // Premier mariage : enfants vers la racine (à gauche pour un homme, à droite pour une femme)
+            childX = midX - sens * childIndex * childSpacing;
           } else {
-            // Mariages suivants : enfants vers la DROITE (de gauche à droite)
-            childX = midX + childIndex * childSpacing;
+            // Mariages suivants : enfants vers l'extérieur, du côté des conjoints
+            childX = midX + sens * childIndex * childSpacing;
           }
 
           // Lien : horizontal depuis midX puis vertical vers l'enfant

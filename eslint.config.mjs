@@ -9,7 +9,7 @@ const partages = [
   'CONFIG', 'FamilyMember', 'getFirstNameWithInitials', 'FamilyTreeApp', 'getFullName', 'familyTreeApp',
   'updateQuickViewButtonClip', 'formatNotes', 'formatPersonDates', 'showTemporaryInfo', 'showConfirm',
   'showConfirmDelete', 'initBurgerMenu', 'loadDarkModeScript', 'openPhotoModal', 'UniversalSearchEngine',
-  'TreeVisualizer', 'UIManager',
+  'TreeVisualizer', 'UIManager', 'Parente',
   // js/person-quick-view.js
   'QUICK_VIEW_CONFIG', 'quickViewState', 'openPersonQuickView', 'loadMemberInfoForQuickView',
   'loadDocumentCountsForQuickView', 'loadPersonDocumentsForQuickView', 'renderAllDocumentsList',

@@ -140,7 +140,10 @@ const Parente = {
       if (gY === 1) return { article: le, nom: this.genre(x, "père", "mère") };
       if (gY <= 5) {
         const base = this.arrieres(gY - 2) + this.genre(x, "grand-père", "grand-mère");
-        return { article: gY === 2 ? le : un, nom: base + (gY === 2 ? this.cote(cheminY, x) : "") };
+        // Terme traditionnel jusqu'à la 4e génération : aïeul, bisaïeul, trisaïeul
+        const terme = { 2: "aïeul", 3: "bisaïeul", 4: "trisaïeul" }[gY];
+        const traditionnel = terme ? " (" + terme + this.genre(x, "", "e") + ")" : "";
+        return { article: gY === 2 ? le : un, nom: base + (gY === 2 ? this.cote(cheminY, x) : "") + traditionnel };
       }
       return { article: un, nom: this.genre(x, "ascendant", "ascendante") + " à la " + this.ordinal(gY) + " génération" };
     }
@@ -210,13 +213,6 @@ const Parente = {
     return ((m.firstNames || m.firstName || "") + " " + (m.lastName || "")).trim();
   },
 
-  prenom(id) {
-    const m = this.membres[id];
-    if (!m) return "Inconnu";
-    if (m.isConfidential) return "Personne confidentielle";
-    return m.firstName || m.firstNames || this.nomComplet(id);
-  },
-
   annees(id) {
     const m = this.membres[id];
     if (!m || m.isConfidential) return "";
@@ -233,9 +229,9 @@ const Parente = {
 
   phrase(x, y, lien) {
     const r = this.nommer(x, lien.gX, lien.gY, lien.cheminX, lien.cheminY, lien.demi);
-    return "<p class=\"parente-phrase\"><strong>" + this.echapper(this.prenom(x)) + "</strong> est " +
-      (r.article ? r.article + " " : "") + "<strong>" + this.echapper(r.nom) + "</strong> " + this.de(y) + "<strong>" +
-      this.echapper(this.prenom(y)) + "</strong></p>";
+    return "<p class=\"parente-phrase\"><strong>" + this.echapper(this.nomComplet(x)) + "</strong> est " +
+      (r.article ? r.article + " " : "") + "<strong class=\"parente-rel\">" + this.echapper(r.nom) + "</strong> " + this.de(y) + "<strong>" +
+      this.echapper(this.nomComplet(y)) + "</strong></p>";
   },
 
   // Nom et années sur une ligne
@@ -297,7 +293,8 @@ const Parente = {
 
   // Lien d'un ascendant avec l'extrémité de la branche, avec majuscule
   etiquette(id, generations, chemin) {
-    const nom = this.nommer(id, 0, generations, null, chemin, false).nom;
+    // Sans le terme traditionnel entre parenthèses, pour garder des cartes compactes
+    const nom = this.nommer(id, 0, generations, null, chemin, false).nom.replace(/ \(.*\)$/, "");
     return nom.charAt(0).toUpperCase() + nom.slice(1);
   },
 
@@ -381,7 +378,9 @@ const Parente = {
     while (ouverts.size) {
       // Plus petit coût parmi les états ouverts
       let choix = null;
-      ouverts.forEach((etat, k) => { if (choix === null || couts.get(k) < couts.get(choix)) choix = k; });
+      for (const k of ouverts.keys()) {
+        if (choix === null || couts.get(k) < couts.get(choix)) choix = k;
+      }
       const { id, descente } = ouverts.get(choix);
       ouverts.delete(choix);
       if (id === b) { arrivee = choix; break; }
@@ -454,15 +453,15 @@ const Parente = {
 
   // « de » ou « d' » devant un prénom
   de(id) {
-    return /^[aeiouyàâéèêëîïôöùûüœæ]/i.test(this.prenom(id)) ? "d'" : "de ";
+    return /^[aeiouyàâéèêëîïôöùûüœæ]/i.test(this.nomComplet(id)) ? "d'" : "de ";
   },
 
   // « Prénom est [article] [nom] de Prénom »
   phraseTexte(x, r, y) {
     const article = r.article ? r.article + (r.article.endsWith("'") ? "" : " ") : "";
-    return "<p class=\"parente-phrase\"><strong>" + this.echapper(this.prenom(x)) + "</strong> est " +
-      article + "<strong>" + this.echapper(r.nom) + "</strong> " + this.de(y) + "<strong>" +
-      this.echapper(this.prenom(y)) + "</strong></p>";
+    return "<p class=\"parente-phrase\"><strong>" + this.echapper(this.nomComplet(x)) + "</strong> est " +
+      article + "<strong class=\"parente-rel\">" + this.echapper(r.nom) + "</strong> " + this.de(y) + "<strong>" +
+      this.echapper(this.nomComplet(y)) + "</strong></p>";
   },
 
   // Lien de sang de x par rapport à y : { article, nom }
@@ -483,13 +482,13 @@ const Parente = {
     const nomB = this.nomDeSang(b, p);
     const nomP = this.nomDeSang(p, b);
     const article = nomB.article ? nomB.article + " " : "";
-    const ligne1 = "<p class=\"parente-phrase\"><strong>" + this.echapper(this.prenom(b)) + "</strong> est " + article +
-      "<strong>" + this.echapper(nomB.nom) + "</strong> " + this.de(p) + "<strong>" + this.echapper(this.prenom(p)) + "</strong>, " +
-      this.conjointDe(p, epoux) + " " + this.de(a) + "<strong>" + this.echapper(this.prenom(a)) + "</strong></p>";
-    const ligne2 = "<p class=\"parente-phrase\"><strong>" + this.echapper(this.prenom(a)) + "</strong> est " +
-      (epoux ? "l'" : this.genre(a, "le ", "la ")) + "<strong>" + this.conjointDe(a, epoux) + "</strong> " + this.de(p) +
-      "<strong>" + this.echapper(this.prenom(p)) + "</strong>, " + this.echapper(nomP.nom) + " " + this.de(b) +
-      "<strong>" + this.echapper(this.prenom(b)) + "</strong></p>";
+    const ligne1 = "<p class=\"parente-phrase\"><strong>" + this.echapper(this.nomComplet(b)) + "</strong> est " + article +
+      "<strong class=\"parente-rel\">" + this.echapper(nomB.nom) + "</strong> " + this.de(p) + "<strong>" + this.echapper(this.nomComplet(p)) + "</strong>, " +
+      this.conjointDe(p, epoux) + " " + this.de(a) + "<strong>" + this.echapper(this.nomComplet(a)) + "</strong></p>";
+    const ligne2 = "<p class=\"parente-phrase\"><strong>" + this.echapper(this.nomComplet(a)) + "</strong> est " +
+      (epoux ? "l'" : this.genre(a, "le ", "la ")) + "<strong class=\"parente-rel\">" + this.conjointDe(a, epoux) + "</strong> " + this.de(p) +
+      "<strong>" + this.echapper(this.nomComplet(p)) + "</strong>, " + "<strong class=\"parente-rel\">" + this.echapper(nomP.nom) + "</strong> " + this.de(b) +
+      "<strong>" + this.echapper(this.nomComplet(b)) + "</strong></p>";
     return [ligne1, ligne2];
   },
 
@@ -502,7 +501,7 @@ const Parente = {
 
   phraseConjoints(p, q) {
     return '<p class="parente-phrase parente-par">ce lien passe par les conjoints <strong>' +
-      this.echapper(this.prenom(p)) + "</strong> et <strong>" + this.echapper(this.prenom(q)) + "</strong></p>";
+      this.echapper(this.nomComplet(p)) + "</strong> et <strong>" + this.echapper(this.nomComplet(q)) + "</strong></p>";
   },
 
   /**
@@ -517,13 +516,39 @@ const Parente = {
         .join('<span class="parente-union"></span>') + "</div>" : "") + "</div>";
   },
 
-  afficherAlliance(a, b, zone) {
+  // Résultat d'un lien par alliance (phrases et schéma), en HTML
+  renduAlliance(a, b) {
     const chemin = this.cheminAlliance(a, b);
     if (!chemin) {
-      zone.innerHTML = '<div class="encart encart-alerte">Aucun lien trouvé entre ' +
+      return '<div class="encart encart-alerte">Aucun lien trouvé entre ' +
         this.echapper(this.nomComplet(a)) + " et " + this.echapper(this.nomComplet(b)) + ".</div>";
-      return;
     }
+    const { troncons, conjoints } = chemin;
+    const phrases = this.phrasesAlliance(a, b, chemin);
+
+    // Schéma : un conjoint dont le tronçon est vide s'attache à la carte de l'autre conjoint,
+    // sinon un bloc « Conjoints » relie les deux tronçons
+    this.attaches = {};
+    const blocs = conjoints.map(([p, q], i) => {
+      const videAvant = troncons[i].length === 1;
+      const videApres = troncons[i + 1].length === 1;
+      if (videAvant && !videApres) { this.attaches[q] = p; return ""; }
+      if (videApres && !videAvant) { this.attaches[p] = q; return ""; }
+      return this.blocConjoints(p, q, videAvant ? [p, q] : []);
+    });
+    const morceaux = [];
+    troncons.forEach((troncon, i) => {
+      if (troncon.length > 1) morceaux.push('<div class="parente-troncon">' + this.schema(this.lienDeSang(troncon[0], troncon[troncon.length - 1])) + "</div>");
+      if (blocs[i]) morceaux.push(blocs[i]);
+    });
+
+    return '<div class="parente-phrases">' + phrases +
+      '<p class="parente-degre">Lien par alliance' +
+      (conjoints.length > 1 ? " · " + conjoints.length + " passages entre conjoints" : "") + "</p></div>" + morceaux.join("");
+  },
+
+  // Phrases d'un lien par alliance (b par rapport à a, puis a par rapport à b)
+  phrasesAlliance(a, b, chemin) {
     const { troncons, conjoints } = chemin;
 
     // Un seul couple sur le chemin : un nom (beau-père…) ou une phrase « conjoint de » dans chaque sens
@@ -545,57 +570,99 @@ const Parente = {
     }
 
     // Sinon : une phrase par tronçon de sang, reliées par les conjoints
+    if (resume) return resume;
     let detail = "";
-    if (!resume) {
-      troncons.forEach((troncon, i) => {
-        if (troncon.length > 1) detail += this.phraseTroncon(troncon);
-        if (conjoints[i]) detail += this.phraseConjoints(conjoints[i][0], conjoints[i][1]);
-      });
-    }
-
-    // Schéma : un conjoint dont le tronçon est vide s'attache à la carte de l'autre conjoint,
-    // sinon un bloc « Conjoints » relie les deux tronçons
-    this.attaches = {};
-    const blocs = conjoints.map(([p, q], i) => {
-      const videAvant = troncons[i].length === 1;
-      const videApres = troncons[i + 1].length === 1;
-      if (videAvant && !videApres) { this.attaches[q] = p; return ""; }
-      if (videApres && !videAvant) { this.attaches[p] = q; return ""; }
-      return this.blocConjoints(p, q, videAvant ? [p, q] : []);
-    });
-    const morceaux = [];
     troncons.forEach((troncon, i) => {
-      if (troncon.length > 1) morceaux.push('<div class="parente-troncon">' + this.schema(this.lienDeSang(troncon[0], troncon[troncon.length - 1])) + "</div>");
-      if (blocs[i]) morceaux.push(blocs[i]);
+      if (troncon.length > 1) detail += this.phraseTroncon(troncon);
+      if (conjoints[i]) detail += this.phraseConjoints(conjoints[i][0], conjoints[i][1]);
     });
+    return detail;
+  },
 
-    zone.innerHTML = '<div class="parente-phrases">' + resume + detail +
-      '<p class="parente-degre">Lien par alliance' +
-      (conjoints.length > 1 ? " · " + conjoints.length + " passages entre conjoints" : "") + "</p></div>" + morceaux.join("");
+  // Phrases d'un lien de sang (b par rapport à a, puis a par rapport à b)
+  phrasesSang(r, a, b) {
+    return this.phrase(b, a, { gX: r.gB, gY: r.gA, cheminX: r.cheminB, cheminY: r.cheminA, demi: r.demi }) +
+      this.phrase(a, b, { gX: r.gA, gY: r.gB, cheminX: r.cheminA, cheminY: r.cheminB, demi: r.demi });
+  },
+
+  /**
+   * Phrases seules, pour la fiche de l'arbre : lien de b (personne affichée) avec a (individu racine)
+   * membres : données de getFamilyData déjà chargées. Retourne { phrases, generation } ou null.
+   */
+  resume(membres, a, b) {
+    if (this.membres !== membres) {
+      this.membres = membres;
+      this.indexer();
+    }
+    const de = String(a);
+    const avec = String(b);
+    if (de === avec || !this.membres[de] || !this.membres[avec]) return null;
+    const r = this.lienDeSang(de, avec);
+    if (r) return { phrases: this.phrasesSang(r, de, avec), generation: r.gA === 0 || r.gB === 0 ? r.gA + r.gB : null };
+    const chemin = this.cheminAlliance(de, avec);
+    return chemin ? { phrases: this.phrasesAlliance(de, avec, chemin), generation: null } : null;
+  },
+
+  // Résultat complet (phrases et schéma) entre a et b, en HTML
+  rendu(a, b) {
+    if (a === b) {
+      return '<div class="encart encart-info">Choisissez deux personnes différentes.</div>';
+    }
+    this.principales = new Set([a, b]);
+    this.attaches = {};
+    const r = this.lienDeSang(a, b);
+    if (!r) return this.renduAlliance(a, b);
+    const degre = '<p class="parente-degre">Degré de parenté : ' + (r.gA + r.gB) + "</p>";
+    return '<div class="parente-phrases">' + this.phrasesSang(r, a, b) + degre + "</div>" + this.schema(r);
   },
 
   afficher(a, b) {
     const zone = document.getElementById("parenteResultat");
-    if (!a || !b) { zone.innerHTML = ""; return; }
+    zone.innerHTML = a && b ? this.rendu(a, b) : "";
+  },
 
-    if (a === b) {
-      zone.innerHTML = '<div class="encart encart-info">Choisissez deux personnes différentes.</div>';
-      return;
-    }
+  // ── Fenêtre au-dessus de l'arbre (index.html) ─────────────
 
-    this.principales = new Set([a, b]);
-    this.attaches = {};
-    const r = this.lienDeSang(a, b);
-    if (!r) {
-      this.afficherAlliance(a, b, zone);
-      return;
-    }
+  ouvrirFenetre(a, b) {
+    const fenetre = document.getElementById("parenteModal");
+    if (!fenetre || !this.membres[a] || !this.membres[b]) return;
+    document.getElementById("parenteModalContenu").innerHTML = this.rendu(a, b) +
+      '<a class="parente-modal-page" href="parente.html?de=' + encodeURIComponent(a) + "&avec=" + encodeURIComponent(b) +
+      '"><i class="fas fa-up-right-from-square" aria-hidden="true"></i> Comparer d\'autres personnes</a>';
+    fenetre.classList.add("show");
+  },
 
-    const phrases =
-      this.phrase(b, a, { gX: r.gB, gY: r.gA, cheminX: r.cheminB, cheminY: r.cheminA, demi: r.demi }) +
-      this.phrase(a, b, { gX: r.gA, gY: r.gB, cheminX: r.cheminA, cheminY: r.cheminB, demi: r.demi });
-    const degre = '<p class="parente-degre">Degré de parenté : ' + (r.gA + r.gB) + "</p>";
-    zone.innerHTML = '<div class="parente-phrases">' + phrases + degre + "</div>" + this.schema(r);
+  fermerFenetre() {
+    const fenetre = document.getElementById("parenteModal");
+    if (fenetre) fenetre.classList.remove("show");
+  },
+
+  // Clics dans l'arbre : bouton « Voir le schéma » de la fiche, noms et fermeture de la fenêtre
+  brancherFenetre() {
+    const fenetre = document.getElementById("parenteModal");
+    if (!fenetre) return;
+    document.addEventListener("click", e => {
+      const bouton = e.target.closest("[data-parente-de]");
+      if (bouton) this.ouvrirFenetre(bouton.dataset.parenteDe, bouton.dataset.parenteAvec);
+    });
+    fenetre.addEventListener("click", e => {
+      if (e.target === fenetre || e.target.closest("#parenteModalFermer")) {
+        this.fermerFenetre();
+        return;
+      }
+      // Un nom du schéma : fermer la fenêtre et afficher la personne dans l'arbre, fiche ouverte
+      const nom = e.target.closest(".parente-nom");
+      const id = nom ? new URL(nom.href).searchParams.get("person") : null;
+      if (id && typeof familyTreeApp !== "undefined" && familyTreeApp.familyDatabase[id]) {
+        e.preventDefault();
+        this.fermerFenetre();
+        familyTreeApp.selectPerson(Number(id));
+        familyTreeApp.openPanel(Number(id));
+      }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") this.fermerFenetre();
+    });
   },
 
   // ── Champs de recherche ────────────────────────────────────
@@ -702,4 +769,11 @@ const Parente = {
   }
 };
 
-document.addEventListener("DOMContentLoaded", () => Parente.init());
+// Page Lien de parenté seulement (le fichier sert aussi à la fiche de l'arbre)
+document.addEventListener("DOMContentLoaded", () => {
+  // init gère lui-même l'erreur de chargement : la promesse peut être ignorée
+  if (document.getElementById("parenteResultat")) {
+    void Parente.init();
+  }
+  Parente.brancherFenetre();
+});

@@ -168,14 +168,20 @@ class TreeVisualizer {
       bounds.maxY = Math.max(bounds.maxY, d.y + h);
     });
 
-    // Famille de la racine, dessinée par drawRootFamily
+    // Famille de la racine, dessinée par drawRootFamily :
+    // conjoints du côté donné par sensConjoints (droite pour un homme, gauche pour une femme), fratrie à l'opposé
     var root = nodes[0];
+    var sens = this.app.sensConjoints(root.data.id);
+    var inclure = function(x) {
+      bounds.minX = Math.min(bounds.minX, x - w);
+      bounds.maxX = Math.max(bounds.maxX, x + w);
+    };
     var siblings = root.data.siblings || [];
-    bounds.minX = Math.min(bounds.minX, root.x - siblings.length * CONFIG.sibling.spacing - w);
+    inclure(root.x - sens * siblings.length * CONFIG.sibling.spacing);
 
     var person = this.app.familyDatabase[root.data.id];
     var spouseIds = person && person.marriages ? Object.keys(person.marriages) : [];
-    bounds.maxX = Math.max(bounds.maxX, root.x + spouseIds.length * CONFIG.spouse.spacing + w);
+    inclure(root.x + sens * spouseIds.length * CONFIG.spouse.spacing);
 
     var childSpacing = CONFIG.node.width + CONFIG.children.spacing;
     var self = this;
@@ -183,10 +189,10 @@ class TreeVisualizer {
       var nbEnfants = self.app.getMarriageChildren(root.data.id, spouseId).length;
       if (!nbEnfants) return;
       // Même placement que drawRootFamily (centre entre les deux conjoints)
-      var midX = root.x + (index + 0.5) * CONFIG.spouse.spacing;
+      var midX = root.x + sens * (index + 0.5) * CONFIG.spouse.spacing;
       var etendue = (nbEnfants - 1) * childSpacing;
-      bounds.minX = Math.min(bounds.minX, (index === 0 ? midX - etendue : midX) - w);
-      bounds.maxX = Math.max(bounds.maxX, (index === 0 ? midX : midX + etendue) + w);
+      inclure(midX);
+      inclure(index === 0 ? midX - sens * etendue : midX + sens * etendue);
       bounds.maxY = Math.max(bounds.maxY, root.y + CONFIG.children.descent + h + 20);
     });
 
@@ -216,11 +222,12 @@ class TreeVisualizer {
     bounds.minY -= nodeH + 50;
     bounds.maxY += nodeH + 50;
 
-    // Prendre en compte les fratries à gauche
-    bounds.minX -= CONFIG.sibling.spacing * 2;
+    // Fratrie d'un côté, conjoints de l'autre (inversés pour une femme, voir sensConjoints)
+    var feminin = nodes.length && this.app.sensConjoints(nodes[0].data.id) === -1;
+    bounds.minX -= feminin ? CONFIG.spouse.spacing * 2 : CONFIG.sibling.spacing * 2;
+    bounds.maxX += feminin ? CONFIG.sibling.spacing * 2 : CONFIG.spouse.spacing * 2;
 
-    // Prendre en compte les conjoints à droite et enfants en bas
-    bounds.maxX += CONFIG.spouse.spacing * 2;
+    // Enfants en bas
     bounds.maxY += CONFIG.children.descent + nodeH;
 
     return bounds;
